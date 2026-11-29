@@ -140,9 +140,14 @@ export function HomeOverview(props: HomeOverviewProps) {
   }
 
   const renderAction = (a: HomeAction, kind: 'primary' | 'secondary') => {
-    // Главное действие тянется на весь остаток ряда, второе — по ширине подписи:
-    // «Продлить» крупнее «Сменить тариф», а не наоборот из-за длины текста.
-    const cls = `${BUTTON_BASE} ${kind === 'primary' ? `${tone.primary} flex-1 lg:flex-none lg:min-w-[220px]` : `${tone.secondary} grow-0`}`;
+    // Главное действие всегда крупнее второго. На телефоне две подписи в ряд не
+    // влезают — главная во всю ширину, вторая под ней ниже и мельче. Шире —
+    // в один ряд, главной достаётся втрое больше свободного места.
+    const cls = `${BUTTON_BASE} ${
+      kind === 'primary'
+        ? `${tone.primary} basis-full sm:basis-auto sm:grow-[3] lg:grow-0 lg:min-w-[220px]`
+        : `${tone.secondary} max-sm:!min-h-11 max-sm:!text-[14px] lg:grow-0`
+    }`;
     const label =
       a.action === 'activateTrial' && props.trialPending
         ? t('home.action.activating')
