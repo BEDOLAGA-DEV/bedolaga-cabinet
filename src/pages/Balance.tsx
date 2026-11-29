@@ -17,12 +17,28 @@ import type {
   SubscriptionStatusResponse,
 } from '../types';
 
-import { Card } from '@/components/data-display/Card';
-import { Button } from '@/components/primitives/Button';
-import { ChevronDownIcon, ChevronRightIcon, CreditCardIcon, WalletIcon } from '@/components/icons';
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  ChevronDownIcon,
+  CreditCardIcon,
+  PlusIcon,
+  SubscriptionIcon,
+  WalletIcon,
+} from '@/components/icons';
+import {
+  ActionButton,
+  ActionLink,
+  EmptyState,
+  HeroActions,
+  HeroCard,
+  ListRow,
+  PageHeader,
+  Section,
+} from '@/components/page/PageKit';
 import { staggerContainer, staggerItem } from '@/components/motion/transitions';
 import { isPaidStatus, isFailedStatus } from '../utils/paymentStatus';
-import { transactionTypeBadge, transactionTypeLabelKey } from '../utils/transactionType';
+import { transactionTypeLabelKey } from '../utils/transactionType';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 
 const PREVIEW_COUNT = 5;
@@ -226,110 +242,116 @@ export default function Balance() {
     ? Math.max(0, (renewal30.price_kopeks - balanceKopeks) / 100)
     : null;
 
+  const lowForRenewal = renewal30 !== null && minDaysLeft !== null && minDaysLeft < 10;
+  const heroTone = lowForRenewal && !canRenew ? 'warning' : 'accent';
+  const topUpTo =
+    lowForRenewal && !canRenew && missingRubles
+      ? `/balance/top-up?amount=${missingRubles.toFixed(2)}`
+      : '/balance/top-up';
+  const money = (rubles: number, digits?: number) =>
+    `${formatAmount(rubles, digits)} ${currencySymbol}`;
+  const savedCards = savedCardsData?.cards ?? [];
+
   return (
     <motion.div
-      className="space-y-6"
+      className="space-y-4"
       variants={staggerContainer}
       initial="initial"
       animate="animate"
     >
       <motion.div variants={staggerItem}>
-        <h1 className="text-2xl font-bold text-dark-50 sm:text-3xl">{t('balance.title')}</h1>
+        <PageHeader title={t('balance.title')} />
       </motion.div>
 
-      {/* Balance Card — flat surface; the giant numeric carries the
-          weight. The previous accent gradient + glow leaked accent into
-          decoration (DESIGN.md Tunable-but-Scarce Rule) and read as the
-          SaaS hero-metric template. */}
+      {/* Плитка статуса — как на главной: сумма крупно, под ней — хватит ли
+          её на продление, и одна главная кнопка. */}
       <motion.div variants={staggerItem}>
-        <Card>
-          <div className="mb-2 text-sm text-dark-400">{t('balance.currentBalance')}</div>
-          <div className="text-4xl font-bold text-dark-50 sm:text-5xl">
-            {formatAmount(balanceData?.balance_rubles || 0)}
-            <span className="ml-2 text-2xl text-dark-400">{currencySymbol}</span>
-          </div>
-        </Card>
+        <HeroCard
+          tone={heroTone}
+          label={t('balance.currentBalance')}
+          status={t('balance.currentBalance')}
+          big={money(balanceData?.balance_rubles || 0)}
+          sub={
+            lowForRenewal ? (
+              canRenew ? (
+                <>
+                  {t('balance.renewal.sufficient', 'Хватает для продления на 30 дней')}
+                  {renewal30 && renewal30.discount_percent > 0 && (
+                    <span className="ml-1 text-dark-400">
+                      {t('balance.renewal.discountApplied', '(скидка {{pct}}%)', {
+                        pct: renewal30?.discount_percent,
+                      })}
+                    </span>
+                  )}
+                </>
+              ) : (
+                <>
+                  {t('balance.renewal.insufficient', 'Для продления на 30 дней не хватает')}{' '}
+                  <span className="whitespace-nowrap font-semibold text-warning-400">
+                    {money(missingRubles!, 2)}
+                  </span>
+                </>
+              )
+            ) : (
+              t('balance.hero.hint')
+            )
+          }
+        >
+          <HeroActions>
+            <ActionLink to={topUpTo} tone={heroTone}>
+              <PlusIcon />
+              {t('balance.topUp', 'Пополнить')}
+            </ActionLink>
+          </HeroActions>
+        </HeroCard>
       </motion.div>
 
-      {/* Renewal Hint */}
-      {renewal30 !== null && minDaysLeft !== null && minDaysLeft < 10 && (
-        <motion.div variants={staggerItem}>
-          {canRenew ? (
-            <div className="rounded-[var(--bento-radius)] border border-success-500/30 bg-success-500/10 px-4 py-3 text-sm text-success-400">
-              {t('balance.renewal.sufficient', 'Хватает для продления на 30 дней')}
-              {renewal30.discount_percent > 0 && (
-                <span className="ml-2 opacity-70">
-                  {t('balance.renewal.discountApplied', '(скидка {{pct}}%)', {
-                    pct: renewal30.discount_percent,
-                  })}
-                </span>
-              )}
-            </div>
-          ) : (
-            <div className="flex items-center gap-3 rounded-[var(--bento-radius)] border border-error-500/30 bg-error-500/10 px-4 py-3 text-sm text-error-400">
-              <span className="min-w-0 flex-1">
-                {t('balance.renewal.insufficient', 'Для продления на 30 дней не хватает')}{' '}
-                <span className="whitespace-nowrap font-semibold">
-                  {formatAmount(missingRubles!, 2)}
-                  {' '}
-                  {currencySymbol}
-                </span>
-              </span>
-              <Button
-                size="sm"
-                className="flex-shrink-0"
-                onClick={() => navigate(`/balance/top-up?amount=${missingRubles!.toFixed(2)}`)}
-              >
-                {t('balance.topUp', 'Пополнить')}
-              </Button>
-            </div>
-          )}
-        </motion.div>
-      )}
-
-      {/* Promo Code Section */}
+      {/* Промокод — сразу под балансом: за ним сюда чаще всего и приходят. */}
       <motion.div variants={staggerItem}>
-        <Card>
-          <h2 className="mb-4 text-lg font-semibold text-dark-100">
-            {t('balance.promocode.title')}
-          </h2>
+        <Section title={t('balance.promocode.title')} hint={t('balance.promocode.hint')}>
           {/* На телефоне поле во всю ширину, кнопка под ним: рядом с «Активировать»
               подсказка в поле обрезалась посреди слова. */}
-          <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex flex-col gap-2 sm:flex-row">
             <input
               type="text"
               value={promocode}
               onChange={(e) => setPromocode(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handlePromocodeActivate()}
               placeholder={t('balance.promocode.placeholder')}
-              className="input min-w-0 flex-1"
+              className="input min-h-12 min-w-0 flex-1 uppercase placeholder:normal-case"
+              autoCapitalize="characters"
+              autoComplete="off"
+              spellCheck={false}
               disabled={promocodeLoading}
             />
-            <Button
+            <ActionButton
+              className="sm:flex-none"
               onClick={() => handlePromocodeActivate()}
-              disabled={!promocode.trim()}
-              loading={promocodeLoading}
+              disabled={!promocode.trim() || promocodeLoading}
+              aria-busy={promocodeLoading}
             >
-              {t('balance.promocode.activate')}
-            </Button>
+              {promocodeLoading ? t('common.loading') : t('balance.promocode.activate')}
+            </ActionButton>
           </div>
           <AnimatePresence mode="wait">
             {promocodeError && (
               <motion.div
+                role="alert"
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="mt-3 rounded-linear border border-error-500/30 bg-error-500/10 p-3 text-sm text-error-400"
+                className="mt-3 rounded-xl border border-error-500/30 bg-error-500/10 p-3 text-sm text-error-400"
               >
                 {promocodeError}
               </motion.div>
             )}
             {promocodeSuccess && (
               <motion.div
+                role="status"
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="mt-3 rounded-linear border border-success-500/30 bg-success-500/10 p-3 text-sm text-success-400"
+                className="mt-3 rounded-xl border border-success-500/30 bg-success-500/10 p-3 text-sm text-success-400"
               >
                 <div className="font-medium">{promocodeSuccess.message}</div>
                 {promocodeSuccess.amount > 0 && (
@@ -346,106 +368,133 @@ export default function Balance() {
             <motion.div
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mt-3 space-y-2 rounded-linear border border-accent-500/30 bg-accent-500/10 p-3"
+              className="mt-3 rounded-xl border border-accent-500/30 bg-accent-500/[0.06] p-3"
             >
-              <div className="text-sm font-medium text-dark-200">
+              <div className="mb-2 text-sm font-medium text-dark-200">
                 {t('balance.promocode.selectSubscription', 'К какой подписке применить промокод?')}
               </div>
               {promoSelectSubs.map((sub) => (
-                <button
+                <ListRow
                   key={sub.id}
-                  onClick={() => handlePromocodeActivate(sub.id)}
+                  icon={<SubscriptionIcon />}
+                  iconTone="accent"
+                  title={sub.tariff_name}
+                  subtitle={t('balance.promocode.daysLeft', '{{count}} дн.', {
+                    count: sub.days_left,
+                  })}
+                  chevron
                   disabled={promocodeLoading}
-                  className="flex w-full min-w-0 items-center justify-between gap-3 rounded-linear border border-dark-600 bg-dark-700 px-3 py-2 text-sm text-dark-200 transition-colors hover:border-accent-500/50 hover:bg-dark-600"
-                >
-                  <span className="truncate">{sub.tariff_name}</span>
-                  <span className="shrink-0 text-dark-400">
-                    {t('balance.promocode.daysLeft', '{{count}} дн.', { count: sub.days_left })}
-                  </span>
-                </button>
+                  onClick={() => handlePromocodeActivate(sub.id)}
+                />
               ))}
               <button
+                type="button"
                 onClick={() => {
                   setPromoSelectSubs(null);
                   setPromoSelectCode(null);
                 }}
-                className="text-xs text-dark-400 hover:text-dark-200"
+                className="mt-2 text-[13px] font-medium text-dark-400 hover:text-dark-200"
               >
                 {t('common.cancel', 'Отмена')}
               </button>
             </motion.div>
           )}
-        </Card>
+        </Section>
       </motion.div>
+
+      {/* Автоплатёж с карты — только когда рекуррентные платежи включены в
+          админке. Self-animated: появляется после ответа запроса, когда общий
+          stagger уже отыграл. */}
+      {savedCardsData?.recurrent_enabled && (
+        <motion.div variants={staggerItem} initial="initial" animate="animate">
+          <Section>
+            <ListRow
+              to="/balance/saved-cards"
+              icon={<CreditCardIcon />}
+              iconTone={savedCards.length > 0 ? 'success' : 'accent'}
+              title={t('balance.autopay.title')}
+              subtitle={
+                savedCards.length > 0
+                  ? savedCards
+                      .map((c) =>
+                        c.card_last4
+                          ? `${c.card_type || c.title || t('balance.savedCards.card')} •• ${c.card_last4}`
+                          : c.title || t('balance.savedCards.card'),
+                      )
+                      .join(', ')
+                  : t('balance.savedCards.noCards')
+              }
+              trailing={
+                savedCards.length > 0 ? (
+                  <span className="text-[13px] font-semibold text-success-400">
+                    {t('balance.autopay.on')}
+                  </span>
+                ) : undefined
+              }
+              chevron
+            />
+          </Section>
+        </motion.div>
+      )}
 
       {/* Payment Methods */}
       {paymentMethodsLoading ? (
         <motion.div variants={staggerItem}>
-          <Card>
+          <Section>
             <SkeletonGroup>
-              <Skeleton className="mb-4 h-6 w-36" />
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {[1, 2, 3].map((i) => (
-                  <div
-                    key={i}
-                    className="rounded-[var(--bento-radius)] border border-dark-700/30 p-4"
-                  >
-                    <Skeleton className="mb-2 h-4 w-24" />
-                    <Skeleton className="h-3 w-32" />
+              <Skeleton className="mb-4 h-5 w-36" />
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="flex items-center gap-3 py-3">
+                  <Skeleton className="h-9 w-9 rounded-xl" />
+                  <div className="flex-1">
+                    <Skeleton className="mb-2 h-4 w-32" />
+                    <Skeleton className="h-3 w-24" />
                   </div>
-                ))}
-              </div>
+                </div>
+              ))}
             </SkeletonGroup>
-          </Card>
+          </Section>
         </motion.div>
       ) : (
         paymentMethods &&
         paymentMethods.length > 0 && (
           <motion.div variants={staggerItem}>
-            <Card>
-              <h2 className="mb-4 text-lg font-semibold text-dark-100">
-                {t('balance.topUpBalance')}
-              </h2>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {paymentMethods.map((method) => {
-                  const methodKey = method.id.toLowerCase().replace(/-/g, '_');
-                  const translatedName = t(`balance.paymentMethods.${methodKey}.name`, {
-                    defaultValue: '',
-                  });
-                  const translatedDesc = t(`balance.paymentMethods.${methodKey}.description`, {
-                    defaultValue: '',
-                  });
+            <Section id="top-up" title={t('balance.topUpBalance')}>
+              {paymentMethods.map((method) => {
+                const methodKey = method.id.toLowerCase().replace(/-/g, '_');
+                const translatedName = t(`balance.paymentMethods.${methodKey}.name`, {
+                  defaultValue: '',
+                });
+                const translatedDesc = t(`balance.paymentMethods.${methodKey}.description`, {
+                  defaultValue: '',
+                });
+                const desc = method.description || translatedDesc;
 
-                  return (
-                    <Card
-                      key={method.id}
-                      interactive={method.is_available}
-                      className={!method.is_available ? 'cursor-not-allowed opacity-50' : ''}
-                      onClick={() =>
-                        method.is_available && navigate(`/balance/top-up/${method.id}`)
-                      }
-                    >
-                      <div className="font-semibold text-dark-100">
-                        {method.name || translatedName}
-                      </div>
-                      {(method.description || translatedDesc) && (
-                        <div className="mt-1 text-sm text-dark-500">
-                          {method.description || translatedDesc}
-                        </div>
-                      )}
-                      <div className="mt-3 text-xs text-dark-600">
-                        {t('balance.paymentRange', {
-                          min: formatAmount(method.min_amount_kopeks / 100, 0),
-                          max: formatAmount(method.max_amount_kopeks / 100, 0),
-                        })}
-                        {' '}
-                        {currencySymbol}
-                      </div>
-                    </Card>
-                  );
-                })}
-              </div>
-            </Card>
+                return (
+                  <ListRow
+                    key={method.id}
+                    icon={<WalletIcon />}
+                    iconTone={method.is_available ? 'accent' : undefined}
+                    title={method.name || translatedName}
+                    subtitle={
+                      <>
+                        {desc && <span className="block">{desc}</span>}
+                        <span className="block tabular-nums text-dark-500">
+                          {t('balance.paymentRange', {
+                            min: formatAmount(method.min_amount_kopeks / 100, 0),
+                            max: formatAmount(method.max_amount_kopeks / 100, 0),
+                          })}{' '}
+                          {currencySymbol}
+                        </span>
+                      </>
+                    }
+                    chevron={method.is_available}
+                    disabled={!method.is_available}
+                    onClick={() => method.is_available && navigate(`/balance/top-up/${method.id}`)}
+                  />
+                );
+              })}
+            </Section>
           </motion.div>
         )
       )}
@@ -453,104 +502,80 @@ export default function Balance() {
       {/* Transaction History — превью первых PREVIEW_COUNT сразу видно, «показать
           все» переключает в постраничный режим (транзакций может быть сотни). */}
       <motion.div variants={staggerItem}>
-        <Card className="overflow-hidden">
-          <h2 className="mb-4 text-lg font-semibold text-dark-100">
-            {t('balance.transactionHistory')}
-          </h2>
-
+        <Section title={t('balance.transactionHistory')} className="overflow-hidden">
           {isLoading ? (
             <SkeletonGroup className="space-y-3">
-              <Skeleton variant="card" count={3} className="h-16" />
+              <Skeleton variant="card" count={3} className="h-14" />
             </SkeletonGroup>
           ) : visibleTransactions && visibleTransactions.length > 0 ? (
             <>
-              <motion.div
-                className="space-y-3"
-                variants={staggerContainer}
-                initial="initial"
-                animate="animate"
-              >
-                {visibleTransactions.map((tx) => {
-                  const isZero = tx.amount_rubles === 0;
-                  const isPositive = tx.amount_rubles > 0;
-                  const displayAmount = Math.abs(tx.amount_rubles);
-                  const sign = isZero ? '' : isPositive ? '+' : '-';
-                  const colorClass = isZero
-                    ? 'text-dark-400'
-                    : isPositive
-                      ? 'text-success-400'
-                      : 'text-error-400';
+              {visibleTransactions.map((tx) => {
+                const isZero = tx.amount_rubles === 0;
+                const isPositive = tx.amount_rubles > 0;
+                const displayAmount = Math.abs(tx.amount_rubles);
+                const sign = isZero ? '' : isPositive ? '+' : '−';
+                const colorClass = isZero
+                  ? 'text-dark-400'
+                  : isPositive
+                    ? 'text-success-400'
+                    : 'text-dark-50';
 
-                  return (
-                    <motion.div
-                      key={tx.id}
-                      variants={staggerItem}
-                      className="rounded-linear border border-dark-700/30 bg-dark-800/30 p-4"
-                    >
-                      {/* Сумма — в строке с типом и датой и держит свою ширину;
-                          описание — под ними во всю ширину. Рядом с суммой
-                          описание сжималось в узкий столбик, а без запрета
-                          сжатия сумму уводило за край карточки, и карточка
-                          её обрезала. */}
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-                          <span className={transactionTypeBadge(tx.type)}>
-                            {t(transactionTypeLabelKey(tx.type))}
-                          </span>
-                          <span className="text-xs text-dark-500">
-                            {new Date(tx.created_at).toLocaleDateString(uiLocale())}
-                          </span>
-                        </div>
-                        <div
-                          className={`shrink-0 whitespace-nowrap text-lg font-semibold ${colorClass}`}
-                        >
-                          {sign}
-                          {formatAmount(displayAmount)}
-                          {' '}
-                          {currencySymbol}
-                        </div>
-                      </div>
-                      {/* Почта, ник, номер счёта — без пробелов, переносятся где угодно. */}
-                      {tx.description && (
-                        <div className="mt-2 text-sm text-dark-400 [overflow-wrap:anywhere]">
-                          {tx.description}
-                        </div>
-                      )}
-                    </motion.div>
-                  );
-                })}
-              </motion.div>
+                return (
+                  <ListRow
+                    key={tx.id}
+                    icon={isPositive ? <ArrowDownIcon /> : <ArrowUpIcon />}
+                    iconTone={isPositive ? 'success' : undefined}
+                    title={t(transactionTypeLabelKey(tx.type))}
+                    // Почта, ник, номер счёта — без пробелов, переносятся где угодно.
+                    subtitle={
+                      <>
+                        {tx.description && <span className="block">{tx.description}</span>}
+                        <span className="block text-dark-500">
+                          {new Date(tx.created_at).toLocaleDateString(uiLocale())}
+                        </span>
+                      </>
+                    }
+                    trailing={
+                      <span
+                        className={`whitespace-nowrap text-[15px] font-bold tabular-nums ${colorClass}`}
+                      >
+                        {sign}
+                        {money(displayAmount)}
+                      </span>
+                    }
+                  />
+                );
+              })}
 
               {hasMore && (
-                <button
+                <ActionButton
+                  kind="neutral"
+                  className="mt-4 w-full"
                   onClick={() => setShowAllTransactions(true)}
-                  className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-linear border border-dark-700/30 py-2.5 text-sm font-medium text-dark-300 transition-colors hover:bg-dark-800/50 hover:text-dark-100"
                 >
                   {t('balance.showAll', 'Показать все')}
-                  <ChevronDownIcon className="h-4 w-4" />
-                </button>
+                  <ChevronDownIcon />
+                </ActionButton>
               )}
 
               {showAllTransactions && transactions && transactions.pages > 1 && (
                 // Три колонки: «Далее» не уезжает отдельной строкой на всю ширину.
                 <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-sm text-dark-500">
-                  <Button
-                    variant="secondary"
-                    size="sm"
+                  <ActionButton
+                    kind="neutral"
                     onClick={() => setTransactionsPage((prev) => Math.max(1, prev - 1))}
                     disabled={transactions.page <= 1}
                   >
                     {t('common.back')}
-                  </Button>
-                  <div className="whitespace-nowrap text-center">
+                  </ActionButton>
+                  <div className="whitespace-nowrap text-center tabular-nums">
                     {t('balance.page', {
                       current: transactions.page,
                       total: transactions.pages,
                     })}
                   </div>
-                  <Button
-                    variant="secondary"
-                    size="sm"
+                  <ActionButton
+                    kind="neutral"
                     onClick={() =>
                       setTransactionsPage((prev) =>
                         transactions.pages ? Math.min(transactions.pages, prev + 1) : prev + 1,
@@ -559,36 +584,15 @@ export default function Balance() {
                     disabled={transactions.page >= transactions.pages}
                   >
                     {t('common.next')}
-                  </Button>
+                  </ActionButton>
                 </div>
               )}
             </>
           ) : (
-            <div className="py-12 text-center">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-linear-lg bg-dark-800">
-                <WalletIcon className="h-8 w-8 text-dark-500" />
-              </div>
-              <div className="text-dark-400">{t('balance.noTransactions')}</div>
-            </div>
+            <EmptyState icon={<WalletIcon />}>{t('balance.noTransactions')}</EmptyState>
           )}
-        </Card>
+        </Section>
       </motion.div>
-
-      {/* Saved Cards Navigation — self-animated: mounts after its query resolves
-          (see Payment Methods above) */}
-      {savedCardsData?.recurrent_enabled && (
-        <motion.div variants={staggerItem} initial="initial" animate="animate">
-          <Card interactive onClick={() => navigate('/balance/saved-cards')}>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <CreditCardIcon className="h-5 w-5 text-dark-400" />
-                <span className="font-medium text-dark-100">{t('balance.savedCards.title')}</span>
-              </div>
-              <ChevronRightIcon className="h-5 w-5 text-dark-400" />
-            </div>
-          </Card>
-        </motion.div>
-      )}
     </motion.div>
   );
 }

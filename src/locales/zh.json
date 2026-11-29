@@ -45,7 +45,7 @@
       "trafficUnlimited": "不限流量",
       "balance": "余额",
       "topUp": "充值",
-      "friends": "好友",
+      "friends": "推荐",
       "invite": "邀请",
       "earned": "已赚 +{{amount}}"
     },
@@ -1051,7 +1051,8 @@
       "title": "连接地址",
       "search": "搜索地址",
       "empty": "未找到地址"
-    }
+    },
+    "linkSection": "订阅链接"
   },
   "balance": {
     "paymentEmail": "支付邮箱",
@@ -1204,7 +1205,8 @@
         "server_error": "服务器错误"
       },
       "daysLeft": "剩余天数：{{count}}",
-      "selectSubscription": "选择订阅"
+      "selectSubscription": "选择订阅",
+      "hint": "奖励、订阅天数或折扣——激活后立即生效。"
     },
     "minAmountError": "最小金额：{{amount}}",
     "maxAmountError": "最大金额：{{amount}}",
@@ -1272,7 +1274,14 @@
     "selectPaymentOption": "选择付款方式",
     "paymentPhone": "SberPay 手机号码",
     "paymentPhoneHelp": "请输入绑定 SberBank Online 的手机号码。仅用于本次付款。",
-    "paymentPhoneInvalid": "请输入 +7XXXXXXXXXX 格式的手机号码。"
+    "paymentPhoneInvalid": "请输入 +7XXXXXXXXXX 格式的手机号码。",
+    "hero": {
+      "hint": "余额用于续费、增购设备和流量。"
+    },
+    "autopay": {
+      "title": "银行卡自动扣款",
+      "on": "已开启"
+    }
   },
   "referral": {
     "title": "推荐计划",
@@ -1465,6 +1474,15 @@
       "saveError": "设置保存失败",
       "kindMoneyHint": "奖励以金额计入余额",
       "kindDaysHint": "奖励延长您的订阅"
+    },
+    "hero": {
+      "noneYet": "还没有邀请任何人",
+      "invited_other": "已邀请 {{count}} 人",
+      "active_other": "{{count}} 人活跃",
+      "emptySub": "来自被邀请人每次充值，计入您的余额"
+    },
+    "qr": {
+      "toggle": "二维码：{{label}}"
     }
   },
   "support": {
@@ -1515,7 +1533,11 @@
       "replyFailed": "发送回复失败，请重试。"
     },
     "useProfile": "如需帮助，请前往机器人个人资料页面",
-    "goToProfile": "前往个人资料"
+    "goToProfile": "前往个人资料",
+    "faq": {
+      "title": "常见问题",
+      "subtitle": "服务知识库"
+    }
   },
   "wheel": {
     "title": "幸运转盘",

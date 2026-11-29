@@ -4,14 +4,12 @@ import { MirrorSelector } from '@/components/connection/MirrorSelector';
 import { hasUnknownManagedTraffic } from '@/utils/trafficAccounting';
 import ManagedTrafficSummary from '@/components/subscription/ManagedTrafficSummary';
 import { uiLocale } from '@/utils/uiLocale';
-import { useState, useEffect, useRef, useCallback, useMemo, memo } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo, type ReactNode } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { subscriptionApi } from '../api/subscription';
-import { WebBackButton } from '../components/WebBackButton';
 import TrafficProgressBar from '../components/dashboard/TrafficProgressBar';
-import { HoverBorderGradient } from '../components/ui/hover-border-gradient';
 import { useTrafficZone } from '../hooks/useTrafficZone';
 import { formatTraffic } from '../utils/formatTraffic';
 import { getGlassColors } from '../utils/glassTheme';
@@ -23,13 +21,13 @@ import { planTitle, showsAddonOptions } from '../utils/legacySubscription';
 import {
   CalendarIcon,
   CheckIcon,
-  ClockIcon,
   CopyIcon,
   DevicesIcon,
   DownloadIcon,
+  PlusIcon,
   RefreshIcon,
-  TrashIcon,
-  WarningIcon,
+  ShuffleIcon,
+  SubscriptionIcon,
 } from '../components/icons';
 import { useHaptic } from '../platform';
 import { resolveConnectionUrlForUi } from '../utils/connectionLink';
@@ -51,149 +49,19 @@ import { ServerManagementSheet } from '../components/subscription/sheets/ServerM
 import { DeleteSubscriptionSheet } from '../components/subscription/sheets/DeleteSubscriptionSheet';
 import { PageSkeleton, Skeleton } from '@/components/ui/skeleton';
 import { safeLocal } from '../utils/safeStorage';
-
-/** Isolated countdown so 1s interval doesn't re-render the whole page */
-const CountdownTimer = memo(function CountdownTimer({
-  endDate,
-  isActive,
-  glassColors: g,
-}: {
-  endDate: string;
-  isActive: boolean;
-  glassColors: ReturnType<typeof getGlassColors>;
-}) {
-  const { t } = useTranslation();
-  const [countdown, setCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-
-  useEffect(() => {
-    const endTime = new Date(endDate).getTime();
-    const tick = () => {
-      const diff = Math.max(0, endTime - Date.now());
-      setCountdown({
-        days: Math.floor(diff / 86_400_000),
-        hours: Math.floor((diff % 86_400_000) / 3_600_000),
-        minutes: Math.floor((diff % 3_600_000) / 60_000),
-        seconds: Math.floor((diff % 60_000) / 1_000),
-      });
-    };
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
-  }, [endDate]);
-
-  const isExpired = !isActive;
-  const isUrgent = countdown.days <= 3;
-
-  const formattedDate = new Date(endDate).toLocaleDateString(uiLocale(), {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
-
-  return (
-    <div
-      className="min-w-0 overflow-hidden rounded-[14px] p-3.5"
-      style={{
-        background: isExpired
-          ? 'rgba(255,59,92,0.06)'
-          : isUrgent
-            ? 'rgba(255,184,0,0.06)'
-            : g.innerBg,
-        border: isExpired
-          ? '1px solid rgba(255,59,92,0.15)'
-          : isUrgent
-            ? '1px solid rgba(255,184,0,0.15)'
-            : `1px solid ${g.innerBorder}`,
-      }}
-    >
-      <div className="mb-2 flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-dark-400">
-        <div
-          className="flex h-6 w-6 items-center justify-center rounded-[7px]"
-          style={{
-            background: isExpired
-              ? 'rgba(255,59,92,0.1)'
-              : isUrgent
-                ? 'rgba(255,184,0,0.1)'
-                : g.hoverBg,
-          }}
-        >
-          <span
-            style={{
-              color: isExpired
-                ? 'rgb(var(--color-critical-500))'
-                : isUrgent
-                  ? 'rgb(var(--color-urgent-400))'
-                  : g.textSecondary,
-            }}
-          >
-            <CalendarIcon className="h-[13px] w-[13px]" />
-          </span>
-        </div>
-        {t('dashboard.remaining')}
-      </div>
-      {isExpired ? (
-        <div
-          className="text-[18px] font-bold tracking-tight"
-          style={{ color: 'rgb(var(--color-critical-500))' }}
-        >
-          {t('subscription.expired')}
-        </div>
-      ) : (
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-          {/* На телефоне дата уходит на свою строку: рядом с таймером ей не хватало места, и она ломалась посреди «23 сент. / 2026 г.» */}
-          <div className="flex items-baseline gap-1 font-mono tabular-nums">
-            {countdown.days > 0 && (
-              <>
-                <span
-                  className="text-[20px] font-bold tracking-tight"
-                  style={{ color: isUrgent ? 'rgb(var(--color-urgent-400))' : g.text }}
-                >
-                  {countdown.days}
-                </span>
-                <span className="mr-1 text-[10px] font-medium text-dark-400">
-                  {t('subscription.daysShort')}
-                </span>
-              </>
-            )}
-            <span
-              className="text-[20px] font-bold tracking-tight"
-              style={{ color: isUrgent ? 'rgb(var(--color-urgent-400))' : g.text }}
-            >
-              {String(countdown.hours).padStart(2, '0')}
-            </span>
-            <span
-              className="mx-[-1px] text-[16px] font-bold opacity-30"
-              style={{ color: isUrgent ? 'rgb(var(--color-urgent-400))' : g.text }}
-            >
-              :
-            </span>
-            <span
-              className="text-[20px] font-bold tracking-tight"
-              style={{ color: isUrgent ? 'rgb(var(--color-urgent-400))' : g.text }}
-            >
-              {String(countdown.minutes).padStart(2, '0')}
-            </span>
-            <span
-              className="mx-[-1px] text-[16px] font-bold opacity-30"
-              style={{ color: isUrgent ? 'rgb(var(--color-urgent-400))' : g.text }}
-            >
-              :
-            </span>
-            <span
-              className="text-[20px] font-bold tracking-tight"
-              style={{ color: isUrgent ? 'rgb(var(--color-urgent-400))' : g.text }}
-            >
-              {String(countdown.seconds).padStart(2, '0')}
-            </span>
-          </div>
-          <div className="text-[10px] font-medium text-dark-400">
-            {t('subscription.expiresAt')}: {formattedDate}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-});
+import {
+  ActionButton,
+  ActionLink,
+  EmptyState,
+  HeroCard,
+  ListRow,
+  PageHeader,
+  ProgressBar,
+  Section,
+  SectionLink,
+} from '@/components/page/PageKit';
+import { homeKind, homeState } from '@/components/dashboard/home/homeState';
+import { subscriptionActions } from '@/components/subscription/subscriptionActions';
 
 export default function Subscription() {
   const userId = useAuthStore((state) => state.user?.id);
@@ -436,644 +304,360 @@ export default function Subscription() {
     );
   }
 
-  return (
-    <div className="space-y-6">
-      {/* Page title */}
-      <div className="flex items-center gap-3">
-        <WebBackButton to={isMultiTariff ? '/subscriptions' : '/'} />
-        <h1 className="text-2xl font-bold text-dark-50 sm:text-3xl">
-          {isMultiTariff && subscription?.tariff_name
-            ? subscription.tariff_name
-            : t('subscription.title')}
-        </h1>
+  const pageTitle =
+    isMultiTariff && subscription?.tariff_name ? subscription.tariff_name : t('subscription.title');
+  const backTo = isMultiTariff ? '/subscriptions' : '/';
+
+  if (!subscription) {
+    return (
+      <div className="space-y-4">
+        <PageHeader title={pageTitle} back={backTo} />
+        <Section>
+          <EmptyState icon={<SubscriptionIcon />}>{t('subscription.noSubscription')}</EmptyState>
+        </Section>
+        <PurchaseCTAButton
+          subscription={subscription}
+          isMultiTariff={isMultiTariff}
+          isTariffsMode={isTariffsMode}
+        />
       </div>
+    );
+  }
 
-      {/* Current Subscription */}
-      {subscription ? (
-        (() => {
-          const unknownTraffic = hasUnknownManagedTraffic(subscription, trafficData);
-          const usedGb = trafficData?.traffic_used_gb ?? subscription.traffic_used_gb;
-          const isUnlimited =
-            (trafficData?.is_unlimited ?? false) || subscription.traffic_limit_gb === 0;
-          const connectedDevices = devicesData?.total ?? 0;
-          const isAtDeviceLimit =
-            subscription.device_limit > 0 && connectedDevices >= subscription.device_limit;
+  const unknownTraffic = hasUnknownManagedTraffic(subscription, trafficData);
+  const usedGb = trafficData?.traffic_used_gb ?? subscription.traffic_used_gb;
+  const isUnlimited = (trafficData?.is_unlimited ?? false) || subscription.traffic_limit_gb === 0;
+  const connectedDevices = devicesData?.total ?? 0;
+  const isAtDeviceLimit =
+    subscription.device_limit > 0 && connectedDevices >= subscription.device_limit;
 
-          return (
-            <div
-              className="relative overflow-hidden rounded-3xl lg:backdrop-blur-xl"
-              style={{
-                background: g.cardBg,
-                border: subscription.is_trial
-                  ? '1px solid rgba(var(--color-accent-400), 0.15)'
-                  : isDark
-                    ? `1px solid ${g.cardBorder}`
-                    : `1px solid ${zone.mainHex}25`,
-                boxShadow: isDark
-                  ? g.shadow
-                  : `0 2px 16px ${zone.mainHex}12, 0 0 0 1px ${zone.mainHex}08`,
-                padding: '28px 28px 24px',
-              }}
-            >
-              {/* Decorative ambient radial + trial shimmer border were
-                  removed: they carried no information, leaked zone/accent
-                  hue into pure decoration (violates DESIGN.md
-                  Tunable-but-Scarce + Status-Hue Lockout rules), and the
-                  same chrome was distilled out of SubscriptionCardActive
-                  earlier in this branch. Trial state is conveyed by the
-                  header badge. */}
+  // Плитка статуса — та же, что на главной: состояние, тон и крупное число
+  // решаются в homeState, здесь только кнопки управления.
+  const kind = homeKind(subscription);
+  const tone = homeState(subscription, {
+    trialAvailable: false,
+    atDeviceLimit: isAtDeviceLimit,
+  }).tone;
+  const statusText =
+    subscription.status === 'disabled'
+      ? t('subscription.pause.suspended')
+      : t(`home.status.${kind}`);
+  const endDate = formatLongDate(subscription.end_date);
 
-              {/* ─── Header ─── */}
-              <div className="mb-6 flex items-start justify-between">
-                <div>
-                  {/* Zone indicator */}
-                  <div className="mb-1 flex items-center gap-2">
-                    <div
-                      className="h-2 w-2 rounded-full"
-                      style={{
-                        background: zone.mainHex,
-                        boxShadow: `0 0 8px ${zone.mainHex}80`,
-                        transition: 'all 0.6s ease',
-                      }}
-                      aria-hidden="true"
-                    />
-                    <span
-                      className="font-mono text-[11px] font-semibold uppercase tracking-widest"
-                      style={{ color: zone.mainHex, transition: 'color 0.6s ease' }}
-                    >
-                      {isUnlimited ? t('dashboard.unlimited') : t(zone.labelKey)}
-                    </span>
-                  </div>
+  let big: string;
+  let sub: string;
+  if (kind === 'expired') {
+    big = t('home.big.paused');
+    sub = t('home.sub.endedOn', { date: endDate });
+  } else if (kind === 'limited') {
+    big = t('home.big.trafficOut');
+    sub = t('subscription.trafficLimitedDescription');
+  } else {
+    big =
+      subscription.days_left >= 1
+        ? t('home.big.days', { count: subscription.days_left })
+        : t('home.big.hours', { count: Math.max(1, subscription.hours_left) });
+    sub = [
+      t('home.sub.until', { date: endDate }),
+      subscription.is_trial
+        ? t('subscription.trialInfo.description')
+        : subscription.autopay_enabled
+          ? t('home.sub.autopayOn')
+          : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  }
 
-                  {/* Plan name */}
-                  <h2 className="text-lg font-bold tracking-tight text-dark-50">
-                    {planTitle(subscription, t)}
-                  </h2>
-                </div>
+  const actions = subscriptionActions(subscription, { isMultiTariff, isTariffsMode });
+  const canConnect = Boolean(subscription.subscription_url) && kind !== 'expired';
+  const canBuyDevices = showsAddonOptions(subscription);
+  // Главная кнопка по состоянию: кончается или кончилась — продлить, кончился
+  // трафик — сменить тариф, иначе — подключить устройство.
+  const primary: 'renew' | 'switch' | 'connect' | null =
+    (kind === 'expiring' || kind === 'expired') && actions.renew
+      ? 'renew'
+      : kind === 'limited' && actions.switchTariff
+        ? 'switch'
+        : canConnect
+          ? 'connect'
+          : actions.renew
+            ? 'renew'
+            : null;
 
-                {/* Status badge */}
-                <span
-                  className="max-w-[55%] shrink-0 rounded-full px-3 py-1 text-center font-mono text-[10px] font-semibold uppercase tracking-wider"
-                  style={{
-                    background: subscription.is_active
-                      ? `${zone.mainHex}15`
-                      : subscription.is_limited
-                        ? 'rgba(255,184,0,0.12)'
-                        : 'rgba(255,59,92,0.12)',
-                    border: subscription.is_active
-                      ? `1px solid ${zone.mainHex}30`
-                      : subscription.is_limited
-                        ? '1px solid rgba(255,184,0,0.25)'
-                        : '1px solid rgba(255,59,92,0.25)',
-                    color: subscription.is_active
-                      ? zone.mainHex
-                      : subscription.is_limited
-                        ? 'rgb(var(--color-urgent-400))'
-                        : 'rgb(var(--color-critical-500))',
-                  }}
-                >
-                  {subscription.is_active
-                    ? subscription.is_trial
-                      ? t('subscription.trialStatus')
-                      : t('subscription.active')
-                    : subscription.is_limited
-                      ? t('subscription.trafficLimited')
-                      : subscription.status === 'disabled'
-                        ? t('subscription.pause.suspended')
-                        : t('subscription.expired')}
-                </span>
-              </div>
+  const connect = () => {
+    if (isAtDeviceLimit) {
+      haptic.notification('error');
+      document.getElementById('devices')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    haptic.impact('medium');
+    navigate(subscriptionId ? `/connection?sub=${subscriptionId}` : '/connection');
+  };
+  const buyDevices = () => {
+    haptic.impact('light');
+    setShowDeviceTopup(true);
+    requestAnimationFrame(() =>
+      document.getElementById('addons')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+    );
+  };
 
-              {/* ─── Traffic Limited Banner ─── */}
-              {subscription.is_limited && (
-                <div
-                  className="mb-6 rounded-[14px] p-4"
-                  style={{
-                    background:
-                      'linear-gradient(135deg, rgba(255,184,0,0.08), rgba(255,184,0,0.03))',
-                    border: '1px solid rgba(255,184,0,0.2)',
-                  }}
-                >
-                  <div className="flex items-start gap-3">
-                    <div
-                      className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-[10px]"
-                      style={{ background: 'rgba(255,184,0,0.12)' }}
-                    >
-                      <WarningIcon className="h-4 w-4 text-urgent-400" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p
-                        className="text-sm font-semibold"
-                        style={{ color: 'rgb(var(--color-urgent-400))' }}
-                      >
-                        {t('subscription.trafficLimitedTitle')}
-                      </p>
-                      <p className="mt-1 text-xs text-dark-400">
-                        {t('subscription.trafficLimitedDescription')}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
+  const secondary: ReactNode[] = [];
+  if (primary !== 'renew' && actions.renew)
+    secondary.push(
+      <ActionLink key="renew" kind="neutral" to={actions.renew.to}>
+        <CalendarIcon />
+        {t(actions.renew.label)}
+      </ActionLink>,
+    );
+  if (primary !== 'switch' && actions.switchTariff)
+    secondary.push(
+      <ActionLink key="switch" kind="neutral" to={actions.switchTariff.to}>
+        <ShuffleIcon />
+        {t(actions.switchTariff.label)}
+      </ActionLink>,
+    );
+  if (canBuyDevices && kind !== 'expired')
+    secondary.push(
+      <ActionButton key="devices" kind="neutral" onClick={buyDevices}>
+        <PlusIcon />
+        {t('subscription.additionalOptions.buyDevices')}
+      </ActionButton>,
+    );
+  if (primary !== 'connect' && canConnect)
+    secondary.push(
+      <ActionButton key="connect" kind="neutral" onClick={connect}>
+        <DevicesIcon />
+        {t('dashboard.connectDevice')}
+      </ActionButton>,
+    );
 
-              {/* ─── Trial Info Banner ─── */}
-              {subscription.is_trial && subscription.is_active && (
-                <div
-                  className="mb-6 rounded-[14px] p-4"
-                  style={{
-                    background:
-                      'linear-gradient(135deg, rgba(var(--color-accent-400), 0.08), rgba(var(--color-accent-400), 0.03))',
-                    border: '1px solid rgba(var(--color-accent-400), 0.12)',
-                  }}
-                >
-                  <div className="flex items-start gap-3">
-                    <div
-                      className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-[10px]"
-                      style={{ background: 'rgba(var(--color-accent-400), 0.12)' }}
-                    >
-                      <ClockIcon className="h-4 w-4 text-accent-400" />
-                    </div>
-                    <div className="flex-1">
-                      <div
-                        className="text-sm font-semibold"
-                        style={{ color: 'rgb(var(--color-accent-400))' }}
-                      >
-                        {t('subscription.trialInfo.title')}
-                      </div>
-                      <div className="mt-1 text-[12px] text-dark-400">
-                        {t('subscription.trialInfo.description')}
-                      </div>
-                      <div className="mt-3 flex flex-wrap gap-4">
-                        <div className="flex items-center gap-1.5">
-                          <span
-                            className="font-mono text-[12px] font-semibold"
-                            style={{ color: 'rgb(var(--color-accent-400))' }}
-                          >
-                            {subscription.days_left > 0
-                              ? t('subscription.days', { count: subscription.days_left })
-                              : `${subscription.hours_left}${t('subscription.hours')} ${subscription.minutes_left}${t('subscription.minutes')}`}
-                          </span>
-                          <span className="text-[11px] text-dark-400">
-                            {t('subscription.trialInfo.remaining')}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <span
-                            className="font-mono text-[12px] font-semibold"
-                            style={{ color: 'rgb(var(--color-accent-400))' }}
-                          >
-                            {subscription.traffic_limit_gb || '∞'} {t('common.units.gb')}
-                          </span>
-                          <span className="text-[11px] text-dark-400">
-                            {t('subscription.traffic')}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <span
-                            className="font-mono text-[12px] font-semibold"
-                            style={{ color: 'rgb(var(--color-accent-400))' }}
-                          >
-                            {subscription.device_limit === 0 ? '∞' : subscription.device_limit}
-                          </span>
-                          {/* Слово по числу: было «1 Устройства». Безлимит — «∞ устройств». */}
-                          <span className="text-[11px] text-dark-400">
-                            {t('subscription.devicesWord', {
-                              count:
-                                subscription.device_limit === 0 ? 5 : subscription.device_limit,
-                            })}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
+  return (
+    <div className="space-y-4">
+      <PageHeader title={pageTitle} back={backTo} />
 
-              {/* ─── Traffic Progress ─── */}
-              <div className="mb-6">
-                <div className="mb-2.5 flex items-center justify-between">
-                  <span className="text-[11px] font-medium uppercase tracking-wider text-dark-400">
-                    {t('subscription.traffic')}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-[11px] text-dark-400">
-                      {unknownTraffic
-                        ? '—'
-                        : isUnlimited
-                          ? formatTraffic(usedGb)
-                          : `${formatTraffic(usedGb)} / ${formatTraffic(subscription.traffic_limit_gb)}`}
-                    </span>
-                    <button
-                      onClick={() => refreshTrafficMutation.mutate()}
-                      disabled={refreshTrafficMutation.isPending || trafficRefreshCooldown > 0}
-                      className="flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium text-dark-400 transition-colors hover:bg-dark-50/[0.05] hover:text-dark-50/50 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      <RefreshIcon
-                        className="h-3 w-3"
-                        spinning={refreshTrafficMutation.isPending}
-                      />
-                      {trafficRefreshCooldown > 0
-                        ? `${trafficRefreshCooldown}s`
-                        : t('common.refresh')}
-                    </button>
-                  </div>
-                </div>
-                {subscription.traffic_reset_mode &&
-                  subscription.traffic_reset_mode !== 'NO_RESET' && (
-                    <div className="mb-2 text-[10px] text-dark-400">
-                      {t(`subscription.trafficReset.${subscription.traffic_reset_mode}`)}
-                    </div>
-                  )}
-                {unknownTraffic ? (
-                  <div className="h-2" aria-hidden="true" />
-                ) : (
-                  <TrafficProgressBar
-                    usedGb={usedGb}
-                    limitGb={subscription.traffic_limit_gb}
-                    percent={usedPercent}
-                    isUnlimited={isUnlimited}
-                    compact
-                  />
-                )}
-                <ManagedTrafficSummary subscription={subscription} refreshed={trafficData} />
-              </div>
-
-              {/* ─── Connect Device Button ─── */}
-              {subscription.subscription_url && (
-                <HoverBorderGradient
-                  as="button"
-                  accentColor={zone.mainHex}
-                  disabled={isAtDeviceLimit}
-                  onClick={() => {
-                    if (isAtDeviceLimit) {
-                      haptic.notification('error');
-                      return;
-                    }
-                    navigate(subscriptionId ? `/connection?sub=${subscriptionId}` : '/connection');
-                  }}
-                  className={`mb-5 flex w-full items-center gap-3.5 rounded-[14px] p-3.5 text-left transition-shadow duration-300${isAtDeviceLimit ? 'cursor-not-allowed opacity-50' : ''}`}
-                  style={{ fontFamily: 'inherit' }}
-                >
-                  <div
-                    className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-[10px] transition-colors duration-500"
-                    style={{ background: `${zone.mainHex}12`, color: zone.mainHex }}
-                  >
-                    <DevicesIcon className="h-4 w-4" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-sm font-semibold tracking-tight text-dark-50">
-                      {t('dashboard.connectDevice')}
-                    </div>
-                    <div className="mt-0.5 text-[11px] text-dark-400">
-                      {subscription.device_limit === 0
-                        ? t('dashboard.devicesConnectedUnlimited', { used: connectedDevices })
-                        : t('dashboard.devicesOfMax', {
-                            used: connectedDevices,
-                            max: subscription.device_limit,
-                          })}
-                    </div>
-                    {isAtDeviceLimit && (
-                      <div
-                        className="mt-1 text-[10px] font-medium"
-                        style={{ color: 'rgb(var(--color-warning-400))' }}
-                      >
-                        {t('dashboard.deviceLimitReached')}
-                      </div>
-                    )}
-                  </div>
-                  {subscription.device_limit === 0 ? (
-                    <div
-                      className="flex flex-shrink-0 items-center text-lg text-dark-400"
-                      aria-hidden="true"
-                    >
-                      ∞
-                    </div>
-                  ) : subscription.device_limit <= 10 ? (
-                    // Больше пяти точек — в два ряда по пять: десять в ряд занимали
-                    // 124 px, и текст кнопки на телефоне шёл в 5–7 строк.
-                    <div
-                      className={
-                        subscription.device_limit > 5
-                          ? 'grid flex-shrink-0 grid-cols-5 gap-1'
-                          : 'flex flex-shrink-0 gap-1.5'
-                      }
-                      aria-hidden="true"
-                    >
-                      {Array.from({ length: subscription.device_limit }, (_, i) => (
-                        <div
-                          key={i}
-                          className="h-[7px] w-[7px] rounded-full transition-[background-color,box-shadow] duration-300"
-                          style={{
-                            background: i < connectedDevices ? zone.mainHex : g.textGhost,
-                            boxShadow: i < connectedDevices ? `0 0 6px ${zone.mainHex}50` : 'none',
-                          }}
-                        />
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="flex w-16 flex-shrink-0 items-center" aria-hidden="true">
-                      <div
-                        className="h-[6px] w-full overflow-hidden rounded-full"
-                        style={{ background: g.textGhost }}
-                      >
-                        {/* scaleX (compositor) instead of width (layout-thrash).
-                            Track is 64px (w-16), so 0.0625 floor = 4px minimum,
-                            preserving the prior minWidth behaviour. */}
-                        <div
-                          className="h-full w-full origin-left rounded-full transition-transform duration-500"
-                          style={{
-                            transform: `scaleX(${(() => {
-                              const pct = connectedDevices / subscription.device_limit;
-                              return connectedDevices > 0 ? Math.max(pct, 0.0625) : 0;
-                            })()})`,
-                            background: zone.mainHex,
-                            boxShadow: `0 0 8px ${zone.mainHex}40`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  )}
-                </HoverBorderGradient>
-              )}
-
-              {/* ─── Subscription URL ─── */}
-              {displayedConnectionUrl && !shouldHideConnectionLink && (
-                <div className="mb-5 flex flex-wrap gap-2">
-                  <MirrorSelector selection={mirrorSelection} />
-                  <code
-                    className="block min-w-0 flex-1 truncate whitespace-nowrap rounded-[10px] px-3 py-2 font-mono text-[11px] text-dark-400"
-                    style={{
-                      background: g.codeBg,
-                      border: `1px solid ${g.codeBorder}`,
-                    }}
-                    title={displayedConnectionUrl}
-                  >
-                    {displayedConnectionUrl}
-                  </code>
-                  <button
-                    onClick={copyUrl}
-                    className="flex h-auto items-center rounded-[10px] px-3 transition-colors duration-300"
-                    style={{
-                      background: copied ? 'rgba(var(--color-accent-400), 0.12)' : g.innerBorder,
-                      border: copied
-                        ? '1px solid rgba(var(--color-accent-400), 0.2)'
-                        : `1px solid ${g.trackBg}`,
-                      color: copied ? 'rgb(var(--color-accent-400))' : g.textMuted,
-                    }}
-                    aria-label={t('subscription.copyLink')}
-                    title={t('subscription.copyLink')}
-                  >
-                    {copied ? <CheckIcon /> : <CopyIcon />}
-                  </button>
-                </div>
-              )}
-
-              {/* ─── Countdown ─── */}
-              <div className="mb-5">
-                <CountdownTimer
-                  endDate={subscription.end_date}
-                  isActive={subscription.is_active || subscription.is_limited}
-                  glassColors={g}
-                />
-              </div>
-
-              {/* ─── Locations ─── */}
-              {subscription.servers && subscription.servers.length > 0 && (
-                <div className="mb-5">
-                  <div className="mb-2 text-[10px] font-medium uppercase tracking-wider text-dark-400">
-                    {t('subscription.locationsLabel')}
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {subscription.servers.map((server) => (
-                      <span
-                        key={server.uuid}
-                        className="inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1 text-[11px] font-medium text-dark-50/50"
-                        style={{
-                          background: g.innerBorder,
-                          border: `1px solid ${g.trackBg}`,
-                        }}
-                      >
-                        {server.country_code && (
-                          <span className="text-xs">{getFlagEmoji(server.country_code)}</span>
-                        )}
-                        <Twemoji
-                          tag="span"
-                          options={{ className: 'twemoji', folder: 'svg', ext: '.svg' }}
-                        >
-                          {server.name}
-                        </Twemoji>
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* ─── Purchased Traffic Packages ─── */}
-              {subscription.traffic_purchases && subscription.traffic_purchases.length > 0 && (
-                <div className="mb-5">
-                  <div className="mb-2 text-[10px] font-medium uppercase tracking-wider text-dark-400">
-                    {t('subscription.purchasedTraffic')}
-                  </div>
-                  <div className="space-y-2">
-                    {subscription.traffic_purchases.map((purchase) => (
-                      <div
-                        key={purchase.id}
-                        className="rounded-[12px] p-3"
-                        style={{
-                          background: g.innerBg,
-                          border: `1px solid ${g.innerBorder}`,
-                        }}
-                      >
-                        <div className="mb-2 flex flex-wrap items-start justify-between gap-3">
-                          <div className="flex items-center gap-2">
-                            <div
-                              className="flex h-7 w-7 items-center justify-center rounded-[8px]"
-                              style={{ background: `${zone.mainHex}12`, color: zone.mainHex }}
-                            >
-                              <DownloadIcon className="h-3.5 w-3.5" />
-                            </div>
-                            <span className="text-sm font-semibold text-dark-50">
-                              {purchase.traffic_gb} {t('common.units.gb')}
-                            </span>
-                          </div>
-                          <div className="min-w-0 text-end">
-                            <div
-                              className="text-[11px] font-medium"
-                              style={{
-                                color: purchase.days_remaining === 0 ? '#FF6B35' : g.textSecondary,
-                              }}
-                            >
-                              {purchase.days_remaining === 0
-                                ? t('subscription.expired')
-                                : t('subscription.days', { count: purchase.days_remaining })}
-                            </div>
-                            <div className="mt-0.5 font-mono text-[9px] text-dark-400">
-                              {t('subscription.accounting.packageExpires')}:{' '}
-                              {new Date(purchase.expires_at).toLocaleDateString(uiLocale(), {
-                                day: '2-digit',
-                                month: '2-digit',
-                                year: 'numeric',
-                              })}
-                            </div>
-                          </div>
-                        </div>
-                        {subscription.traffic_accounting_mode === 'managed' &&
-                          typeof purchase.remaining_gb === 'number' &&
-                          Number.isFinite(purchase.remaining_gb) &&
-                          purchase.remaining_gb >= 0 && (
-                            <p className="mb-2 text-sm tabular-nums text-dark-300">
-                              {t('subscription.accounting.packageRemaining', {
-                                amount: formatTraffic(purchase.remaining_gb),
-                              })}
-                            </p>
-                          )}
-                        <div
-                          className="relative h-1.5 overflow-hidden rounded-full"
-                          style={{ background: g.trackBg }}
-                        >
-                          <div
-                            className="absolute inset-0 origin-left rounded-full bg-accent-500 transition-transform duration-500"
-                            style={{
-                              transform: `scaleX(${purchase.progress_percent / 100})`,
-                            }}
-                          />
-                        </div>
-                        <div className="mt-1 flex justify-between font-mono text-[9px] text-dark-400">
-                          <span>
-                            {new Date(purchase.created_at).toLocaleDateString(uiLocale())}
-                          </span>
-                          <span>
-                            {new Date(purchase.expires_at).toLocaleDateString(uiLocale())}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* ─── Autopay Toggle ─── */}
-              <FocusAnchor id="autopay">
-                <AutopayToggle
-                  subscription={subscription}
-                  subscriptionId={subscriptionId}
-                  accentColor={zone.mainHex}
-                  offColor={g.textGhost}
-                  surface={{ background: g.innerBg, border: g.innerBorder }}
-                />
-              </FocusAnchor>
-
-              <RecurringPanels subscription={subscription} subscriptionId={subscriptionId} />
-            </div>
-          );
-        })()
-      ) : (
-        <div
-          className="relative overflow-hidden rounded-3xl py-12 text-center"
-          style={{
-            background: g.cardBg,
-            border: `1px solid ${g.cardBorder}`,
-            boxShadow: g.shadow,
-          }}
-        >
-          <div
-            className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl"
-            style={{ background: g.hoverBg, color: g.textFaint }}
-          >
-            <TrashIcon className="h-8 w-8" />
+      <HeroCard
+        tone={tone}
+        statusTone={kind === 'active' ? 'success' : undefined}
+        label={statusText}
+        status={statusText}
+        meta={planTitle(subscription, t)}
+        big={big}
+        sub={sub}
+      >
+        {primary && (
+          <div className="mt-5" data-onboarding="connect-devices">
+            {primary === 'connect' ? (
+              <ActionButton
+                tone={tone}
+                className="w-full"
+                onClick={connect}
+                aria-disabled={isAtDeviceLimit}
+              >
+                <DevicesIcon />
+                {t('dashboard.connectDevice')}
+              </ActionButton>
+            ) : primary === 'renew' && actions.renew ? (
+              <ActionLink tone={tone} className="w-full" to={actions.renew.to}>
+                {t(actions.renew.label)}
+              </ActionLink>
+            ) : actions.switchTariff ? (
+              <ActionLink tone={tone} className="w-full" to={actions.switchTariff.to}>
+                {t(actions.switchTariff.label)}
+              </ActionLink>
+            ) : null}
           </div>
-          <div className="text-sm text-dark-400">{t('subscription.noSubscription')}</div>
-        </div>
+        )}
+        {primary === 'connect' && (
+          <p className="mt-2 text-[13px] text-dark-400">
+            {subscription.device_limit === 0
+              ? t('dashboard.devicesConnectedUnlimited', { used: connectedDevices })
+              : t('dashboard.devicesOfMax', {
+                  used: connectedDevices,
+                  max: subscription.device_limit,
+                })}
+            {isAtDeviceLimit && (
+              <span className="text-warning-400"> · {t('dashboard.deviceLimitReached')}</span>
+            )}
+          </p>
+        )}
+        {secondary.length > 0 && (
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 sm:[&>*:last-child:nth-child(odd)]:col-span-full">
+            {secondary}
+          </div>
+        )}
+      </HeroCard>
+
+      {/* ─── Subscription URL ─── */}
+      {displayedConnectionUrl && !shouldHideConnectionLink && (
+        <Section title={t('subscription.linkSection')}>
+          <div className="flex flex-wrap gap-2">
+            <MirrorSelector selection={mirrorSelection} />
+            <code
+              className="flex min-h-11 min-w-0 flex-1 items-center truncate whitespace-nowrap rounded-xl border border-dark-700/40 bg-dark-800/40 px-3 font-mono text-[12px] text-dark-300"
+              title={displayedConnectionUrl}
+            >
+              <span className="truncate">{displayedConnectionUrl}</span>
+            </code>
+            <button
+              type="button"
+              onClick={copyUrl}
+              className={`flex min-h-11 items-center gap-2 rounded-xl px-4 text-[13px] font-semibold transition-colors ${
+                copied
+                  ? 'bg-success-500/15 text-success-400'
+                  : 'bg-dark-800 text-dark-100 hover:bg-dark-700'
+              }`}
+              aria-label={t('subscription.copyLink')}
+              title={t('subscription.copyLink')}
+            >
+              {copied ? <CheckIcon /> : <CopyIcon />}
+            </button>
+          </div>
+          {canReissueLink(subscription) && (
+            <div className="mt-4 border-t border-dark-700/40 pt-4">
+              <ReissueLinkButton subscription={subscription} subscriptionId={subscriptionId} />
+            </div>
+          )}
+        </Section>
       )}
 
-      {/* Daily Subscription Pause */}
-      {subscription && subscription.is_daily && !subscription.is_trial && (
-        <div
-          className="relative overflow-hidden rounded-3xl"
-          style={{
-            background: g.cardBg,
-            border: `1px solid ${g.cardBorder}`,
-            boxShadow: g.shadow,
-            padding: '24px 28px',
-          }}
-        >
-          <DailyPausePanel subscription={subscription} subscriptionId={subscriptionId} />
+      {/* ─── Traffic ─── */}
+      <Section
+        title={t('subscription.traffic')}
+        action={
+          <SectionLink
+            onClick={() => refreshTrafficMutation.mutate()}
+            disabled={refreshTrafficMutation.isPending || trafficRefreshCooldown > 0}
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <RefreshIcon className="h-3.5 w-3.5" spinning={refreshTrafficMutation.isPending} />
+              {trafficRefreshCooldown > 0 ? `${trafficRefreshCooldown}s` : t('common.refresh')}
+            </span>
+          </SectionLink>
+        }
+      >
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="text-[22px] font-extrabold tracking-[-0.02em] text-dark-50 tabular-nums">
+            {unknownTraffic ? '—' : formatTraffic(usedGb)}
+          </span>
+          <span className="text-[13px] text-dark-400 tabular-nums">
+            {isUnlimited
+              ? t('home.tile.trafficUnlimited')
+              : t('home.tile.trafficLimit', {
+                  limit: formatTraffic(subscription.traffic_limit_gb),
+                })}
+          </span>
         </div>
-      )}
-
-      {/* Purchase / Renewal CTA */}
-      <PurchaseCTAButton
-        subscription={subscription}
-        isMultiTariff={isMultiTariff}
-        isTariffsMode={isTariffsMode}
-      />
-
-      {/* Delete expired subscription */}
-      {isMultiTariff &&
-        subscription &&
-        !subscription.is_active &&
-        !subscription.is_trial &&
-        !subscription.is_limited && (
-          <div className="space-y-3">
-            <DeleteSubscriptionSheet
-              subscriptionId={subscription.id}
-              open={showDeleteSheet}
-              onOpen={() => setShowDeleteSheet(true)}
-              onClose={() => setShowDeleteSheet(false)}
-              textSecondary={g.textSecondary}
-              onDeleted={() => {
-                queryClient.invalidateQueries({ queryKey: ['subscriptions-list'] });
-                navigate('/subscriptions', { replace: true });
-              }}
+        {!unknownTraffic && !isUnlimited && (
+          <div className="mt-3">
+            <TrafficProgressBar
+              usedGb={usedGb}
+              limitGb={subscription.traffic_limit_gb}
+              percent={usedPercent}
+              isUnlimited={isUnlimited}
+              compact
             />
           </div>
         )}
+        {subscription.traffic_reset_mode && subscription.traffic_reset_mode !== 'NO_RESET' && (
+          <p className="mt-2 text-[13px] text-dark-400">
+            {t(`subscription.trafficReset.${subscription.traffic_reset_mode}`)}
+          </p>
+        )}
+        <ManagedTrafficSummary subscription={subscription} refreshed={trafficData} />
 
-      {/* Additional Options (Buy Devices) */}
-      {subscription && showsAddonOptions(subscription) && (
-        <div
-          className="relative overflow-hidden rounded-3xl"
-          style={{
-            background: g.cardBg,
-            border: `1px solid ${g.cardBorder}`,
-            boxShadow: g.shadow,
-            padding: '24px 28px',
-          }}
-        >
-          <h2 className="mb-4 text-base font-bold tracking-tight text-dark-50">
-            {t('subscription.additionalOptions.title')}
-          </h2>
+        {/* ─── Purchased Traffic Packages ─── */}
+        {subscription.traffic_purchases && subscription.traffic_purchases.length > 0 && (
+          <div className="mt-4 border-t border-dark-700/40 pt-4">
+            <div className="mb-1 text-[13px] font-medium text-dark-400">
+              {t('subscription.purchasedTraffic')}
+            </div>
+            {subscription.traffic_purchases.map((purchase) => (
+              <div key={purchase.id} className="py-2">
+                <ListRow
+                  icon={<DownloadIcon />}
+                  iconTone="accent"
+                  title={`${purchase.traffic_gb} ${t('common.units.gb')}`}
+                  subtitle={
+                    <>
+                      {t('subscription.accounting.packageExpires')}:{' '}
+                      {new Date(purchase.expires_at).toLocaleDateString(uiLocale())}
+                      {subscription.traffic_accounting_mode === 'managed' &&
+                        typeof purchase.remaining_gb === 'number' &&
+                        Number.isFinite(purchase.remaining_gb) &&
+                        purchase.remaining_gb >= 0 && (
+                          <span className="block text-dark-300">
+                            {t('subscription.accounting.packageRemaining', {
+                              amount: formatTraffic(purchase.remaining_gb),
+                            })}
+                          </span>
+                        )}
+                    </>
+                  }
+                  trailing={
+                    <span
+                      className={`text-[13px] font-semibold ${purchase.days_remaining === 0 ? 'text-error-400' : 'text-dark-300'}`}
+                    >
+                      {purchase.days_remaining === 0
+                        ? t('subscription.expired')
+                        : t('subscription.days', { count: purchase.days_remaining })}
+                    </span>
+                  }
+                />
+                <div className="mt-2">
+                  <ProgressBar percent={purchase.progress_percent} />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Section>
 
-          {/* Buy Devices */}
-          <DeviceTopupSheet
-            open={showDeviceTopup}
-            onOpen={() => setShowDeviceTopup(true)}
-            onClose={() => setShowDeviceTopup(false)}
-            subscription={subscription}
-            subscriptionId={subscriptionId}
-            devicesToAdd={devicesToAdd}
-            onDevicesToAddChange={setDevicesToAdd}
-            purchaseOptions={purchaseOptions}
-            isDark={isDark}
-          />
+      {/* ─── Autopay ─── */}
+      <FocusAnchor id="autopay">
+        <AutopayToggle
+          subscription={subscription}
+          subscriptionId={subscriptionId}
+          accentColor={zone.mainHex}
+          offColor={g.textGhost}
+          surface={{ background: g.innerBg, border: g.innerBorder }}
+        />
+      </FocusAnchor>
+      <RecurringPanels subscription={subscription} subscriptionId={subscriptionId} />
 
-          {/* Reduce Devices */}
-          <div className="mt-4">
+      {/* Daily Subscription Pause */}
+      {subscription.is_daily && !subscription.is_trial && (
+        <Section>
+          <DailyPausePanel subscription={subscription} subscriptionId={subscriptionId} />
+        </Section>
+      )}
+
+      {/* Additional Options: devices, traffic, locations */}
+      {canBuyDevices && (
+        <Section id="addons" title={t('subscription.additionalOptions.title')}>
+          <div className="space-y-3">
+            <DeviceTopupSheet
+              open={showDeviceTopup}
+              onOpen={() => setShowDeviceTopup(true)}
+              onClose={() => setShowDeviceTopup(false)}
+              subscription={subscription}
+              subscriptionId={subscriptionId}
+              devicesToAdd={devicesToAdd}
+              onDevicesToAddChange={setDevicesToAdd}
+              purchaseOptions={purchaseOptions}
+              isDark={isDark}
+            />
             <DeviceReductionSheet
               open={showDeviceReduction}
               onOpen={() => setShowDeviceReduction(true)}
               onClose={() => setShowDeviceReduction(false)}
-              subscriptionPresent={!!subscription}
+              subscriptionPresent
               subscriptionId={subscriptionId}
               targetDeviceLimit={targetDeviceLimit}
               onTargetDeviceLimitChange={setTargetDeviceLimit}
               isDark={isDark}
             />
-          </div>
-
-          {/* Buy Traffic */}
-          {subscription.traffic_limit_gb > 0 && (
-            <div className="mt-4">
+            {subscription.traffic_limit_gb > 0 && (
               <TrafficTopupSheet
                 open={showTrafficTopup}
                 onOpen={() => setShowTrafficTopup(true)}
@@ -1085,12 +669,9 @@ export default function Subscription() {
                 purchaseOptions={purchaseOptions}
                 isDark={isDark}
               />
-            </div>
-          )}
-
-          {/* Server Management - only in classic mode */}
-          {!isTariffsMode && (
-            <div className="mt-4">
+            )}
+            {/* Server Management - only in classic mode */}
+            {!isTariffsMode && (
               <ServerManagementSheet
                 open={showServerManagement}
                 onOpen={() => setShowServerManagement(true)}
@@ -1102,33 +683,71 @@ export default function Subscription() {
                 purchaseOptions={purchaseOptions}
                 isDark={isDark}
               />
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        </Section>
       )}
 
-      {/* Reissue Subscription — standalone block, not dependent on device_limit */}
-      {subscription && canReissueLink(subscription) && (
-        <div
-          className="relative overflow-hidden rounded-3xl"
-          style={{
-            background: g.cardBg,
-            border: `1px solid ${g.cardBorder}`,
-            boxShadow: g.shadow,
-            padding: '16px 20px',
-          }}
-        >
+      {/* ─── Locations ─── */}
+      {subscription.servers && subscription.servers.length > 0 && (
+        <Section title={t('subscription.locationsLabel')}>
+          <div className="flex flex-wrap gap-2">
+            {subscription.servers.map((server) => (
+              <span
+                key={server.uuid}
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-xl bg-dark-800/60 px-3 text-[13px] font-medium text-dark-200"
+              >
+                {server.country_code && <span>{getFlagEmoji(server.country_code)}</span>}
+                <Twemoji tag="span" options={{ className: 'twemoji', folder: 'svg', ext: '.svg' }}>
+                  {server.name}
+                </Twemoji>
+              </span>
+            ))}
+          </div>
+        </Section>
+      )}
+
+      {/* Reissue — когда ссылка скрыта, перевыпуск живёт отдельной карточкой. */}
+      {canReissueLink(subscription) && !(displayedConnectionUrl && !shouldHideConnectionLink) && (
+        <Section>
           <ReissueLinkButton subscription={subscription} subscriptionId={subscriptionId} />
-        </div>
+        </Section>
       )}
 
       {/* My Devices Section */}
-      {subscription && (
-        // Без внешней карточки: каждое устройство уже карточка, вложенность лишняя.
-        <FocusAnchor id="devices" className="px-1">
-          <DevicesPanel subscription={subscription} subscriptionId={subscriptionId} />
-        </FocusAnchor>
-      )}
+      {/* Без внешней карточки: каждое устройство уже карточка, вложенность лишняя. */}
+      <FocusAnchor id="devices" className="scroll-mt-24 px-1">
+        <DevicesPanel subscription={subscription} subscriptionId={subscriptionId} />
+      </FocusAnchor>
+
+      {/* Delete expired subscription */}
+      {isMultiTariff &&
+        !subscription.is_active &&
+        !subscription.is_trial &&
+        !subscription.is_limited && (
+          <DeleteSubscriptionSheet
+            subscriptionId={subscription.id}
+            open={showDeleteSheet}
+            onOpen={() => setShowDeleteSheet(true)}
+            onClose={() => setShowDeleteSheet(false)}
+            textSecondary={g.textSecondary}
+            onDeleted={() => {
+              queryClient.invalidateQueries({ queryKey: ['subscriptions-list'] });
+              navigate('/subscriptions', { replace: true });
+            }}
+          />
+        )}
     </div>
   );
+}
+
+function formatLongDate(iso: string | null | undefined): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString(uiLocale(), {
+    day: 'numeric',
+    month: 'long',
+    year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric',
+  });
 }

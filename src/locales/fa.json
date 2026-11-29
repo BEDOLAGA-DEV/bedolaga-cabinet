@@ -49,7 +49,7 @@
       "trafficUnlimited": "نامحدود",
       "balance": "موجودی",
       "topUp": "افزایش موجودی",
-      "friends": "دوستان",
+      "friends": "زیرمجموعه‌ها",
       "invite": "دعوت",
       "earned": "+{{amount}} درآمد"
     },
@@ -1096,7 +1096,8 @@
       "title": "نشانی اتصال",
       "search": "جستجوی نشانی",
       "empty": "نشانی یافت نشد"
-    }
+    },
+    "linkSection": "لینک اشتراک"
   },
   "balance": {
     "paymentEmail": "ایمیل پرداخت",
@@ -1249,7 +1250,8 @@
         "server_error": "خطای سرور"
       },
       "daysLeft": "روزهای باقی‌مانده: {{count}}",
-      "selectSubscription": "اشتراک را انتخاب کنید"
+      "selectSubscription": "اشتراک را انتخاب کنید",
+      "hint": "پاداش، روز اشتراک یا تخفیف — بلافاصله پس از فعال‌سازی."
     },
     "minAmountError": "حداقل مبلغ: {{amount}}",
     "maxAmountError": "حداکثر مبلغ: {{amount}}",
@@ -1317,7 +1319,14 @@
     "selectPaymentOption": "روش پرداخت را انتخاب کنید",
     "paymentPhone": "شماره تلفن برای SberPay",
     "paymentPhoneHelp": "شماره متصل به SberBank Online را وارد کنید. فقط برای همین پرداخت استفاده می‌شود.",
-    "paymentPhoneInvalid": "شماره را با قالب ‎+7XXXXXXXXXX وارد کنید."
+    "paymentPhoneInvalid": "شماره را با قالب ‎+7XXXXXXXXXX وارد کنید.",
+    "hero": {
+      "hint": "موجودی برای تمدید، دستگاه و ترافیک اضافه استفاده می‌شود."
+    },
+    "autopay": {
+      "title": "پرداخت خودکار با کارت",
+      "on": "فعال"
+    }
   },
   "referral": {
     "title": "برنامه معرفی",
@@ -1510,6 +1519,17 @@
       "saveError": "ذخیره تنظیمات ممکن نشد",
       "kindMoneyHint": "پاداش به صورت مبلغ به موجودی شما اضافه می‌شود",
       "kindDaysHint": "پاداش اشتراک شما را تمدید می‌کند"
+    },
+    "hero": {
+      "noneYet": "هنوز کسی دعوت نشده",
+      "invited_one": "{{count}} زیرمجموعه",
+      "invited_other": "{{count}} زیرمجموعه",
+      "active_one": "{{count}} فعال",
+      "active_other": "{{count}} فعال",
+      "emptySub": "از هر شارژ زیرمجموعه‌ها به موجودی شما"
+    },
+    "qr": {
+      "toggle": "کد QR: {{label}}"
     }
   },
   "support": {
@@ -1560,7 +1580,11 @@
       "replyFailed": "ارسال پاسخ ناموفق بود. لطفاً دوباره تلاش کنید."
     },
     "useProfile": "برای دریافت پشتیبانی به پروفایل ربات بروید",
-    "goToProfile": "رفتن به پروفایل"
+    "goToProfile": "رفتن به پروفایل",
+    "faq": {
+      "title": "سؤالات متداول",
+      "subtitle": "پایگاه دانش سرویس"
+    }
   },
   "wheel": {
     "title": "چرخ شانس",

@@ -1,7 +1,7 @@
 import { getLocalizedApiErrorMessage } from '../utils/api-error-display';
 import { uiLocale } from '@/utils/uiLocale';
 import { useState, useRef, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { usePlatform } from '@/platform';
 import { copyToClipboard } from '@/utils/clipboard';
@@ -26,8 +26,16 @@ import { InfoRow } from '@/components/data-display/InfoRow';
 import { Button } from '@/components/primitives/Button';
 import { Switch } from '@/components/primitives/Switch';
 import { staggerContainer, staggerItem } from '@/components/motion/transitions';
-import { CopyIcon, CheckIcon, ShareIcon, ArrowRightIcon, PencilIcon } from '@/components/icons';
+import {
+  CopyIcon,
+  CheckIcon,
+  ShareIcon,
+  PencilIcon,
+  LinkIcon,
+  UsersIcon,
+} from '@/components/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
+import { ActionButton, ListRow, PageHeader, Section } from '@/components/page/PageKit';
 
 export default function Profile() {
   const { t } = useTranslation();
@@ -76,10 +84,13 @@ export default function Profile() {
   const isEmailAuthEnabled = emailAuthConfig?.enabled ?? true;
   const isEmailVerificationEnabled = emailAuthConfig?.verification_enabled ?? true;
 
-  // Build referral link for cabinet
-  const referralLink = referralInfo?.referral_code
-    ? `${window.location.origin}/login?ref=${referralInfo.referral_code}`
-    : '';
+  // Главная реферальная ссылка — на бота: через него регистрируется
+  // большинство. Без бота — ссылка на кабинет.
+  const referralLink =
+    referralInfo?.bot_referral_link ||
+    (referralInfo?.referral_code
+      ? `${window.location.origin}/login?ref=${referralInfo.referral_code}`
+      : '');
 
   const copyReferralLink = () => {
     if (referralLink) {
@@ -260,48 +271,63 @@ export default function Profile() {
 
   return (
     <motion.div
-      className="space-y-6"
+      className="space-y-4"
       variants={staggerContainer}
       initial="initial"
       animate="animate"
     >
       <motion.div variants={staggerItem}>
-        <h1 className="text-2xl font-bold text-dark-50 sm:text-3xl">{t('profile.title')}</h1>
+        <PageHeader title={t('profile.title')} />
       </motion.div>
 
-      {/* User Info Card */}
+      {/* Плитка аккаунта — как плитка статуса на главной: кто вы, без таблицы. */}
       <motion.div variants={staggerItem}>
-        <Card>
-          <h2 className="mb-6 text-lg font-semibold text-dark-100">{t('profile.accountInfo')}</h2>
-          <div className="space-y-4">
-            <InfoRow divider label={t('profile.telegramId')} value={user?.telegram_id} />
-            {user?.username && (
-              <InfoRow divider label={t('profile.username')} value={`@${user.username}`} />
-            )}
-            <InfoRow divider label={t('profile.name')} value={displayName(user)} />
-            <InfoRow
-              label={t('profile.registeredAt')}
-              value={
-                user?.created_at ? new Date(user.created_at).toLocaleDateString(uiLocale()) : '-'
-              }
-            />
+        <section aria-label={t('profile.accountInfo')} className="bento-card">
+          <div className="flex items-center gap-4">
+            <span
+              aria-hidden="true"
+              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent-500/15 text-[22px] font-extrabold text-accent-400"
+            >
+              {(displayName(user) || '?').trim().charAt(0).toUpperCase()}
+            </span>
+            <div className="min-w-0">
+              <div className="truncate text-[22px] font-extrabold tracking-[-0.02em] text-dark-50">
+                {displayName(user)}
+              </div>
+              {user?.username && (
+                <div className="truncate text-[15px] text-dark-300">@{user.username}</div>
+              )}
+            </div>
           </div>
-        </Card>
+          <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-dark-700/40 pt-4 text-[13px]">
+            <div className="min-w-0">
+              <dt className="text-dark-400">{t('profile.telegramId')}</dt>
+              <dd className="mt-0.5 truncate text-[15px] font-semibold text-dark-50 tabular-nums">
+                {user?.telegram_id ?? '—'}
+              </dd>
+            </div>
+            <div className="min-w-0">
+              <dt className="text-dark-400">{t('profile.registeredAt')}</dt>
+              <dd className="mt-0.5 text-[15px] font-semibold text-dark-50 tabular-nums">
+                {user?.created_at ? new Date(user.created_at).toLocaleDateString(uiLocale()) : '—'}
+              </dd>
+            </div>
+          </dl>
+        </section>
       </motion.div>
 
       {/* Connected Accounts Link */}
       <motion.div variants={staggerItem}>
-        <Card interactive onClick={() => navigate('/profile/accounts')}>
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-semibold text-dark-100">
-                {t('profile.accounts.goToAccounts')}
-              </h2>
-              <p className="text-sm text-dark-400">{t('profile.accounts.subtitle')}</p>
-            </div>
-            <ArrowRightIcon className="h-5 w-5 text-dark-400" />
-          </div>
-        </Card>
+        <Section>
+          <ListRow
+            to="/profile/accounts"
+            icon={<LinkIcon />}
+            iconTone="accent"
+            title={t('profile.accounts.goToAccounts')}
+            subtitle={t('profile.accounts.subtitle')}
+            chevron
+          />
+        </Section>
       </motion.div>
 
       {/* Referral Link Widget — self-animated: mounts after the referral queries
@@ -309,42 +335,31 @@ export default function Profile() {
           would leave it stuck at opacity 0 */}
       {referralTerms?.is_enabled && referralLink && (
         <motion.div variants={staggerItem} initial="initial" animate="animate">
-          <Card>
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-dark-100">{t('referral.yourLink')}</h2>
-              <Link
-                to="/referral"
-                className="flex items-center gap-1 text-accent-400 transition-colors hover:text-accent-300"
+          <Section>
+            <ListRow
+              to="/referral"
+              icon={<UsersIcon />}
+              iconTone="accent"
+              title={t('nav.referral')}
+              subtitle={t('referral.shareHint', { percent: referralInfo?.commission_percent || 0 })}
+              chevron
+            />
+            <div className="mt-4 flex gap-2">
+              <ActionButton
+                kind={copied ? 'secondary' : 'neutral'}
+                tone="success"
+                onClick={copyReferralLink}
               >
-                <span className="text-sm">{t('referral.title')}</span>
-                <ArrowRightIcon className="h-4 w-4" />
-              </Link>
+                {copied ? <CheckIcon /> : <CopyIcon />}
+                {copied ? t('referral.copied') : t('referral.copyLink')}
+              </ActionButton>
+              <ActionButton kind="neutral" className="grow-0" onClick={shareReferralLink}>
+                <ShareIcon />
+                <span className="hidden sm:inline">{t('referral.shareButton')}</span>
+                <span className="sr-only sm:hidden">{t('referral.shareButton')}</span>
+              </ActionButton>
             </div>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <div className="flex-1">
-                <input type="text" readOnly value={referralLink} className="input w-full text-sm" />
-              </div>
-              <div className="flex gap-2">
-                <Button
-                  onClick={copyReferralLink}
-                  variant={copied ? 'primary' : 'primary'}
-                  className={copied ? 'bg-success-500 hover:bg-success-500' : ''}
-                >
-                  {copied ? <CheckIcon /> : <CopyIcon />}
-                  <span className="ml-2">
-                    {copied ? t('referral.copied') : t('referral.copyLink')}
-                  </span>
-                </Button>
-                <Button onClick={shareReferralLink} variant="secondary">
-                  <ShareIcon className="h-4 w-4" />
-                  <span className="ml-2 hidden sm:inline">{t('referral.shareButton')}</span>
-                </Button>
-              </div>
-            </div>
-            <p className="mt-3 text-sm text-dark-500">
-              {t('referral.shareHint', { percent: referralInfo?.commission_percent || 0 })}
-            </p>
-          </Card>
+          </Section>
         </motion.div>
       )}
 
@@ -352,7 +367,9 @@ export default function Profile() {
       {isEmailAuthEnabled && (
         <motion.div variants={staggerItem}>
           <Card>
-            <h2 className="mb-6 text-lg font-semibold text-dark-100">{t('profile.emailAuth')}</h2>
+            <h2 className="mb-6 text-[17px] font-bold tracking-[-0.01em] text-dark-50">
+              {t('profile.emailAuth')}
+            </h2>
 
             {user?.email ? (
               <div className="space-y-4">
@@ -578,7 +595,7 @@ export default function Profile() {
       {/* Notification Settings */}
       <motion.div variants={staggerItem}>
         <Card>
-          <h2 className="mb-6 text-lg font-semibold text-dark-100">
+          <h2 className="mb-6 text-[17px] font-bold tracking-[-0.01em] text-dark-50">
             {t('profile.notifications.title')}
           </h2>
 
@@ -743,7 +760,7 @@ export default function Profile() {
       {/* ─── Документы ─── */}
       <motion.div variants={staggerItem}>
         <Card className="p-6">
-          <h2 className="mb-4 text-lg font-semibold text-dark-50">Документы</h2>
+          <h2 className="mb-4 text-[17px] font-bold tracking-[-0.01em] text-dark-50">Документы</h2>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <a
               href="https://berlin-connection.ru/docs/#agreement"

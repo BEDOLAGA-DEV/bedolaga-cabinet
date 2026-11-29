@@ -49,7 +49,7 @@
       "trafficUnlimited": "unlimited",
       "balance": "Balance",
       "topUp": "Top up",
-      "friends": "Friends",
+      "friends": "Referrals",
       "invite": "Invite",
       "earned": "+{{amount}} earned"
     },
@@ -1103,7 +1103,8 @@
       "title": "Connection address",
       "search": "Find address",
       "empty": "No address found"
-    }
+    },
+    "linkSection": "Subscription link"
   },
   "balance": {
     "paymentEmail": "Payment email",
@@ -1256,7 +1257,8 @@
         "server_error": "Server error"
       },
       "daysLeft": "Days left: {{count}}",
-      "selectSubscription": "Select a subscription"
+      "selectSubscription": "Select a subscription",
+      "hint": "A bonus, subscription days or a discount — applied right after activation."
     },
     "minAmountError": "Minimum amount: {{amount}} ₽",
     "maxAmountError": "Maximum amount: {{amount}} ₽",
@@ -1324,7 +1326,14 @@
     "scanQrToPay": "Scan the QR code in your banking app or open the payment page",
     "paymentPhone": "Phone number for SberPay",
     "paymentPhoneHelp": "Enter the number linked to SberBank Online. It is used only for this payment.",
-    "paymentPhoneInvalid": "Enter a phone number in the format +7XXXXXXXXXX."
+    "paymentPhoneInvalid": "Enter a phone number in the format +7XXXXXXXXXX.",
+    "hero": {
+      "hint": "Your balance pays for renewals, extra devices and traffic."
+    },
+    "autopay": {
+      "title": "Card autopay",
+      "on": "On"
+    }
   },
   "referral": {
     "title": "Referral Program",
@@ -1517,6 +1526,17 @@
       "saveError": "Could not save the setting",
       "kindMoneyHint": "The reward arrives as an amount on your balance",
       "kindDaysHint": "The reward extends your subscription"
+    },
+    "hero": {
+      "noneYet": "No referrals yet",
+      "invited_one": "{{count}} referral",
+      "invited_other": "{{count}} referrals",
+      "active_one": "{{count}} active",
+      "active_other": "{{count}} active",
+      "emptySub": "of every top-up your referrals make goes to your balance"
+    },
+    "qr": {
+      "toggle": "QR code: {{label}}"
     }
   },
   "support": {
@@ -1567,6 +1587,10 @@
       "alreadyOpenTicket": "You already have an open ticket. Please continue the conversation there — a new ticket can be created once the current one is closed.",
       "createFailed": "Could not create the ticket. Please try again.",
       "replyFailed": "Could not send the reply. Please try again."
+    },
+    "faq": {
+      "title": "FAQ",
+      "subtitle": "Service knowledge base"
     }
   },
   "wheel": {

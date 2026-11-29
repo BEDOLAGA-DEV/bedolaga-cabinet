@@ -18,6 +18,7 @@ import type { Subscription, TrialInfo } from '@/types';
 import i18n from '@/i18n';
 import { formatTraffic } from '@/utils/formatTraffic';
 import { uiLocale } from '@/utils/uiLocale';
+import { BUTTON_BASE, TONE } from '@/components/page/tone';
 import {
   connectPath,
   homeState,
@@ -25,7 +26,6 @@ import {
   tariffPath,
   type HomeAction,
   type HomeKind,
-  type HomeTone,
 } from './homeState';
 
 export interface HomeOverviewProps {
@@ -44,41 +44,6 @@ export interface HomeOverviewProps {
   /** Промо-предложения: под плиткой статуса, над плитками — на телефоне иначе их не видно. */
   promo?: ReactNode;
 }
-
-/**
- * Классы палитр строками целиком — Tailwind видит только литералы.
- * Палитры берутся из админки (Тема): акцент, warning, error. В светлой теме
- * 300/400 ремапятся на тёмные шейды в globals.css, контраст держится сам.
- */
-const TONE: Record<
-  HomeTone,
-  { hero: string; label: string; dot: string; primary: string; secondary: string; bar: string }
-> = {
-  accent: {
-    hero: 'border-accent-500/30 bg-accent-500/[0.08]',
-    label: 'text-accent-400',
-    dot: 'bg-accent-500',
-    primary: 'bg-accent-500 text-on-accent hover:bg-accent-600',
-    secondary: 'bg-accent-500/15 text-accent-400 hover:bg-accent-500/25',
-    bar: 'bg-accent-500',
-  },
-  warning: {
-    hero: 'border-warning-500/40 bg-warning-500/[0.08]',
-    label: 'text-warning-400',
-    dot: 'bg-warning-500',
-    primary: 'bg-warning-500 text-on-warning hover:bg-warning-600',
-    secondary: 'bg-warning-500/15 text-warning-400 hover:bg-warning-500/25',
-    bar: 'bg-warning-500',
-  },
-  error: {
-    hero: 'border-error-500/40 bg-error-500/[0.08]',
-    label: 'text-error-400',
-    dot: 'bg-error-500',
-    primary: 'bg-error-500 text-on-error hover:bg-error-600',
-    secondary: 'bg-error-500/15 text-error-400 hover:bg-error-500/25',
-    bar: 'bg-error-500',
-  },
-};
 
 /** Активная подписка — «зелёная точка»; остальное по цвету состояния. */
 const STATUS_DOT: Partial<Record<HomeKind, string>> = { active: 'bg-success-500' };
@@ -106,11 +71,6 @@ function compactTraffic(gb: number): string {
   );
   return `${n} ${i18n.t('common.units.gb', 'GB')}`;
 }
-
-// whitespace-nowrap + flex-wrap у ряда: не влезли две кнопки — вторая уходит
-// на свою строку целиком, подпись не ломается посередине.
-const BUTTON_BASE =
-  'inline-flex min-h-12 grow items-center justify-center whitespace-nowrap rounded-2xl px-5 text-[15px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-dark-950 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60';
 
 export function HomeOverview(props: HomeOverviewProps) {
   const { t } = useTranslation();
@@ -194,6 +154,8 @@ export function HomeOverview(props: HomeOverviewProps) {
         className={cls}
         onClick={() => haptic.impact(kind === 'primary' ? 'medium' : 'light')}
       >
+        {/* Как на странице подписки: у подключения — значок устройств. */}
+        {a.label === 'connect' && <DevicesIcon />}
         {label}
       </Link>
     );

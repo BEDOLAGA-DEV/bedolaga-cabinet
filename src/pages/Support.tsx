@@ -16,7 +16,18 @@ import type { SupportConfig, TicketDetail } from '../types';
 import { Card } from '@/components/data-display/Card';
 import { Button } from '@/components/primitives/Button';
 import { staggerContainer, staggerItem } from '@/components/motion/transitions';
-import { ChatIcon, CloseIcon, ImageIcon, PlusIcon, SendIcon } from '@/components/icons';
+import {
+  ChatIcon,
+  ChevronRightIcon,
+  CloseIcon,
+  ImageIcon,
+  PlusIcon,
+  SendIcon,
+} from '@/components/icons';
+import { ActionButton, EmptyState, IconChip, PageHeader } from '@/components/page/PageKit';
+
+/** Своя база знаний сервиса — на лендинге. */
+const FAQ_URL = 'https://berlin-connection.ru/faq';
 import { usePlatform } from '@/platform';
 import { linkifyText } from '../utils/linkify';
 import { InfoIcon } from '@/components/icons';
@@ -352,83 +363,88 @@ export default function Support() {
 
   return (
     <motion.div
-      className="space-y-6"
+      className="space-y-4"
       variants={staggerContainer}
       initial="initial"
       animate="animate"
     >
+      <motion.div variants={staggerItem}>
+        <PageHeader
+          title={t('support.title')}
+          aside={
+            <ActionButton
+              className="min-h-10 grow-0 rounded-xl px-4 text-[14px]"
+              onClick={() => {
+                setShowCreateForm(true);
+                setSelectedTicket(null);
+                setFormError(null);
+                clearCreateAttachments();
+              }}
+            >
+              <PlusIcon />
+              {t('support.newTicket')}
+            </ActionButton>
+          }
+        />
+      </motion.div>
+
+      {/* Быстрые пути: своя база знаний (FAQ) и, в режиме «оба», прямой контакт.
+          Self-animated: контакт появляется после ответа конфига, когда общий
+          stagger уже отыграл и оставил бы его на opacity 0. */}
       <motion.div
         variants={staggerItem}
-        className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+        initial="initial"
+        animate="animate"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-2"
       >
-        <h1 className="text-2xl font-bold text-dark-50 sm:text-3xl">{t('support.title')}</h1>
-        <Button
-          onClick={() => {
-            setShowCreateForm(true);
-            setSelectedTicket(null);
-            setFormError(null);
-            clearCreateAttachments();
-          }}
+        <button
+          type="button"
+          onClick={() => openLink(FAQ_URL)}
+          className="bento-card-hover flex items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/60"
         >
-          <PlusIcon />
-          <span className="ml-2">{t('support.newTicket')}</span>
-        </Button>
+          <IconChip tone="accent">
+            <InfoIcon />
+          </IconChip>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-semibold text-dark-50">
+              {t('support.faq.title')}
+            </span>
+            <span className="block text-[13px] text-dark-400">{t('support.faq.subtitle')}</span>
+          </span>
+          <ChevronRightIcon className="h-4 w-4 shrink-0 text-dark-500" />
+        </button>
+
+        {supportConfig?.support_type === 'both' &&
+          supportConfig.support_username &&
+          resolveSupportContact(supportConfig) && (
+            <button
+              type="button"
+              onClick={() => openSupportContact(supportConfig)}
+              className="bento-card-hover flex items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/60"
+            >
+              <IconChip>
+                <ChatIcon />
+              </IconChip>
+              {/* Длинный ник поддержки сжимается и обрезается, стрелка — нет. */}
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-semibold text-dark-50">
+                  {t('support.writeButton', 'Написать')}
+                </span>
+                <span className="block truncate text-[13px] text-dark-400">
+                  {supportConfig.support_username}
+                </span>
+              </span>
+              <ChevronRightIcon className="h-4 w-4 shrink-0 text-dark-500" />
+            </button>
+          )}
       </motion.div>
 
-      {/* Contact support card for "both" mode — self-animated: mounts after the
-          config query resolves, when the parent stagger orchestration has already
-          finished and would leave it stuck at opacity 0 */}
-      {supportConfig?.support_type === 'both' &&
-        supportConfig.support_username &&
-        resolveSupportContact(supportConfig) && (
-          <motion.div variants={staggerItem} initial="initial" animate="animate">
-            {/* Длинный ник поддержки уводил «Написать» за край карточки, а карточка
-                обрезает всё, что за краем: текст сжимается, кнопка — нет. */}
-            <Card className="flex items-center justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-dark-800">
-                  <ChatIcon className="h-5 w-5 text-dark-400" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-sm font-medium text-dark-100">{t('support.contactUs')}</div>
-                  <div className="truncate text-xs text-dark-400">
-                    {supportConfig.support_username}
-                  </div>
-                </div>
-              </div>
-              <Button
-                variant="secondary"
-                className="shrink-0 whitespace-nowrap"
-                onClick={() => openSupportContact(supportConfig)}
-              >
-                {t('support.writeButton', 'Написать')}
-              </Button>
-            </Card>
-          </motion.div>
-        )}
-
-      {/* FAQ Link */}
-      <motion.div variants={staggerItem}>
-        <Card className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-dark-800">
-              <InfoIcon className="h-5 w-5 text-dark-400" />
-            </div>
-            <div>
-              <div className="text-sm font-medium text-dark-100">Часто задаваемые вопросы</div>
-              <div className="text-xs text-dark-400">База знаний сервиса</div>
-            </div>
-          </div>
-          <Button variant="secondary" onClick={() => openLink('https://berlin-connection.ru/faq')}>
-            Открыть FAQ
-          </Button>
-        </Card>
-      </motion.div>
-
-      <motion.div variants={staggerItem} className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <motion.div variants={staggerItem} className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Tickets List */}
         <Card className="lg:col-span-1">
-          <h2 className="mb-4 text-lg font-semibold text-dark-100">{t('support.yourTickets')}</h2>
+          <h2 className="mb-4 text-[17px] font-bold tracking-[-0.01em] text-dark-50">
+            {t('support.yourTickets')}
+          </h2>
 
           {isLoading ? (
             <SkeletonGroup className="space-y-3">
@@ -445,14 +461,16 @@ export default function Support() {
                     setFormError(null);
                     clearReplyAttachments();
                   }}
-                  className={`w-full rounded-bento border p-4 text-left transition-all ${
+                  className={`w-full rounded-2xl border p-3.5 text-left transition-colors ${
                     selectedTicket?.id === ticket.id
-                      ? 'border-accent-500 bg-accent-500/10'
-                      : 'border-dark-700/50 bg-dark-800/30 hover:border-dark-600'
+                      ? 'border-accent-500/50 bg-accent-500/10'
+                      : 'border-dark-700/40 bg-dark-800/30 hover:border-dark-600'
                   }`}
                 >
                   <div className="mb-2 flex items-start justify-between gap-2">
-                    <div className="truncate font-medium text-dark-100">{ticket.title}</div>
+                    <div className="truncate text-[15px] font-semibold text-dark-50">
+                      {ticket.title}
+                    </div>
                     <span className={`${getStatusBadge(ticket.status)} flex-shrink-0`}>
                       {getStatusLabel(ticket.status)}
                     </span>
@@ -464,12 +482,7 @@ export default function Support() {
               ))}
             </div>
           ) : (
-            <div className="py-12 text-center">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-dark-800">
-                <ChatIcon className="h-8 w-8 text-dark-500" />
-              </div>
-              <div className="text-dark-400">{t('support.noTickets')}</div>
-            </div>
+            <EmptyState icon={<ChatIcon />}>{t('support.noTickets')}</EmptyState>
           )}
         </Card>
 
@@ -477,7 +490,7 @@ export default function Support() {
         <Card className="lg:col-span-2">
           {showCreateForm ? (
             <div>
-              <h2 className="mb-6 text-lg font-semibold text-dark-100">
+              <h2 className="mb-6 text-[17px] font-bold tracking-[-0.01em] text-dark-50">
                 {t('support.createTicket')}
               </h2>
               <form
@@ -597,7 +610,7 @@ export default function Support() {
             <div className="flex h-full flex-col">
               <div className="mb-6 flex flex-col gap-2 border-b border-dark-800/50 pb-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <h2 className="text-lg font-semibold text-dark-100">
+                  <h2 className="text-[17px] font-bold tracking-[-0.01em] text-dark-50">
                     {ticketDetail?.title || selectedTicket.title}
                   </h2>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -748,11 +761,8 @@ export default function Support() {
               )}
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center py-16">
-              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-dark-800">
-                <ChatIcon className="h-8 w-8 text-dark-500" />
-              </div>
-              <div className="text-dark-400">{t('support.selectTicket')}</div>
+            <div className="flex h-full items-center justify-center py-8">
+              <EmptyState icon={<ChatIcon />}>{t('support.selectTicket')}</EmptyState>
             </div>
           )}
         </Card>
