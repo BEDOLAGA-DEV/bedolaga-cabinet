@@ -7,6 +7,8 @@ import {
   PiAppleLogo,
   PiDesktop,
   PiDeviceMobile,
+  PiDeviceTablet,
+  PiLaptop,
   PiLinuxLogo,
   PiTelevisionSimple,
   PiWindowsLogo,
@@ -36,10 +38,21 @@ type Device = {
   local_name?: string | null;
 };
 
-type PlatformKind = 'apple' | 'android' | 'windows' | 'linux' | 'tv' | 'desktop' | 'other';
+type PlatformKind =
+  | 'iphone'
+  | 'ipad'
+  | 'mac'
+  | 'android'
+  | 'windows'
+  | 'linux'
+  | 'tv'
+  | 'desktop'
+  | 'other';
 
 const PLATFORM_ICONS: Record<PlatformKind, ComponentType<{ className?: string }>> = {
-  apple: PiAppleLogo,
+  iphone: PiAppleLogo,
+  ipad: PiDeviceTablet,
+  mac: PiLaptop,
   android: PiAndroidLogo,
   windows: PiWindowsLogo,
   linux: PiLinuxLogo,
@@ -56,7 +69,9 @@ const PLATFORM_ICONS: Record<PlatformKind, ComponentType<{ className?: string }>
 export function platformKind(device: Pick<Device, 'platform' | 'device_model'>): PlatformKind {
   const s = `${device.platform} ${device.device_model}`.toLowerCase();
   if (/\btv\b|tv\b|television|tvos/.test(s)) return 'tv';
-  if (/ios|iphone|ipad|mac|darwin|apple/.test(s)) return 'apple';
+  if (/ipad/.test(s)) return 'ipad';
+  if (/darwin|\bmac/.test(s)) return 'mac';
+  if (/ios|iphone|apple/.test(s)) return 'iphone';
   if (/android/.test(s)) return 'android';
   if (/windows|win\d/.test(s)) return 'windows';
   if (/linux|ubuntu|debian|fedora/.test(s)) return 'linux';
@@ -173,11 +188,11 @@ export function DeviceCards({ subscription, subscriptionId }: DeviceCardsProps) 
       )}
 
       {isLoading ? (
-        <SkeletonGroup className="grid gap-2 sm:grid-cols-2">
+        <SkeletonGroup className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <Skeleton variant="card" count={2} className="h-[132px]" />
         </SkeletonGroup>
       ) : (
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {devices.map((device) => {
             const kind = platformKind(device);
             const Icon = PLATFORM_ICONS[kind];
@@ -194,7 +209,7 @@ export function DeviceCards({ subscription, subscriptionId }: DeviceCardsProps) 
             return (
               <article
                 key={device.hwid}
-                className="flex flex-col rounded-2xl p-4 transition-opacity duration-300"
+                className="flex min-w-0 flex-col rounded-2xl p-4 transition-opacity duration-300"
                 style={{
                   background: g.innerBg,
                   border: `1px solid ${g.innerBorder}`,
@@ -315,7 +330,7 @@ export function DeviceCards({ subscription, subscriptionId }: DeviceCardsProps) 
             <button
               type="button"
               onClick={goConnect}
-              className="group flex min-h-[88px] items-center gap-3 rounded-2xl border border-dashed p-4 text-left transition-colors duration-200 hover:bg-accent-500/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/50"
+              className="group flex min-h-[88px] min-w-0 items-center gap-3 rounded-2xl border border-dashed p-4 text-left transition-colors duration-200 hover:bg-accent-500/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/50"
               style={{ borderColor: 'rgba(var(--color-accent-500), 0.35)' }}
             >
               <span

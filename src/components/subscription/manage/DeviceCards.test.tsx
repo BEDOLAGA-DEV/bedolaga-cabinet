@@ -95,8 +95,12 @@ describe('DeviceCards', () => {
 
 describe('platformKind', () => {
   it.each([
-    ['iOS', 'iPhone15,2', 'apple'],
-    ['macOS', 'MacBookPro', 'apple'],
+    ['iOS', 'iPhone15,2', 'iphone'],
+    ['iOS', 'iPad13,1', 'ipad'],
+    ['iPadOS', 'iPad Pro', 'ipad'],
+    ['macOS', 'MacBookPro', 'mac'],
+    ['macOS', 'Mac14,2', 'mac'],
+    ['Darwin', '', 'mac'],
     ['Android', 'Pixel 8', 'android'],
     ['AndroidTV', 'Chromecast', 'tv'],
     ['Windows', 'DESKTOP-1', 'windows'],

@@ -10,6 +10,7 @@ import {
   TrafficIcon,
   UsersIcon,
 } from '@/components/icons';
+import { CountUpText } from './CountUpText';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useHaptic } from '@/platform';
@@ -129,8 +130,11 @@ export function HomeOverview(props: HomeOverviewProps) {
   const tariffName = sub && !sub.is_trial ? sub.tariff_name : null;
 
   let big: string;
+  /** Число внутри big для подсчёта; null — в строке числа нет. */
+  let bigCount: number | null = null;
   let sub1: string;
   if (!sub) {
+    bigCount = props.freeTrial ? props.freeTrial.duration_days : null;
     big = props.freeTrial
       ? t('home.big.trialDays', { count: props.freeTrial.duration_days })
       : t('home.big.noSub');
@@ -147,6 +151,7 @@ export function HomeOverview(props: HomeOverviewProps) {
     big = t('home.big.trafficOut');
     sub1 = t('home.sub.limited', { date: formatDate(sub.end_date) });
   } else {
+    bigCount = sub.days_left >= 1 ? sub.days_left : Math.max(1, sub.hours_left);
     big =
       sub.days_left >= 1
         ? t('home.big.days', { count: sub.days_left })
@@ -226,7 +231,7 @@ export function HomeOverview(props: HomeOverviewProps) {
               {tariffName && <span className="truncate text-dark-400">· {tariffName}</span>}
             </div>
             <div className="mt-3 text-[40px] font-extrabold leading-none tracking-[-0.03em] text-dark-50 tabular-nums sm:text-5xl">
-              {big}
+              {bigCount === null ? big : <CountUpText text={big} value={bigCount} />}
             </div>
             <p className="mt-3 max-w-[52ch] text-[15px] leading-snug text-dark-300">{sub1}</p>
           </div>
