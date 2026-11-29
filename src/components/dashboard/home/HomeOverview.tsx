@@ -3,10 +3,14 @@ import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 
 import {
+  CalendarIcon,
   CardIcon,
   ChevronRightIcon,
   DevicesIcon,
+  GiftIcon,
   PlusIcon,
+  ShuffleIcon,
+  TagIcon,
   TrafficIcon,
   UsersIcon,
 } from '@/components/icons';
@@ -27,6 +31,17 @@ import {
   type HomeAction,
   type HomeKind,
 } from './homeState';
+
+/** Значки кнопок плитки статуса — те же, что у этих действий на странице подписки. */
+const ACTION_ICON: Record<HomeAction['label'], ReactNode> = {
+  connect: <DevicesIcon />,
+  renew: <CalendarIcon />,
+  switchTariff: <ShuffleIcon />,
+  autopay: <CardIcon />,
+  buyTariff: <TagIcon />,
+  plans: <TagIcon />,
+  tryFree: <GiftIcon />,
+};
 
 export interface HomeOverviewProps {
   loading: boolean;
@@ -125,7 +140,9 @@ export function HomeOverview(props: HomeOverviewProps) {
   }
 
   const renderAction = (a: HomeAction, kind: 'primary' | 'secondary') => {
-    const cls = `${BUTTON_BASE} ${kind === 'primary' ? `${tone.primary} flex-1 lg:flex-none lg:min-w-[220px]` : tone.secondary}`;
+    // Главное действие тянется на весь остаток ряда, второе — по ширине подписи:
+    // «Продлить» крупнее «Сменить тариф», а не наоборот из-за длины текста.
+    const cls = `${BUTTON_BASE} ${kind === 'primary' ? `${tone.primary} flex-1 lg:flex-none lg:min-w-[220px]` : `${tone.secondary} grow-0`}`;
     const label =
       a.action === 'activateTrial' && props.trialPending
         ? t('home.action.activating')
@@ -143,6 +160,7 @@ export function HomeOverview(props: HomeOverviewProps) {
             props.onActivateTrial();
           }}
         >
+          {ACTION_ICON[a.label]}
           {label}
         </button>
       );
@@ -154,8 +172,8 @@ export function HomeOverview(props: HomeOverviewProps) {
         className={cls}
         onClick={() => haptic.impact(kind === 'primary' ? 'medium' : 'light')}
       >
-        {/* Как на странице подписки: у подключения — значок устройств. */}
-        {a.label === 'connect' && <DevicesIcon />}
+        {/* Значки те же, что у этих кнопок на странице подписки. */}
+        {ACTION_ICON[a.label]}
         {label}
       </Link>
     );

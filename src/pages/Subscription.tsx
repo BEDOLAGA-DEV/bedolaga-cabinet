@@ -459,10 +459,12 @@ export default function Subscription() {
               </ActionButton>
             ) : primary === 'renew' && actions.renew ? (
               <ActionLink tone={tone} className="w-full" to={actions.renew.to}>
+                <CalendarIcon />
                 {t(actions.renew.label)}
               </ActionLink>
             ) : actions.switchTariff ? (
               <ActionLink tone={tone} className="w-full" to={actions.switchTariff.to}>
+                <ShuffleIcon />
                 {t(actions.switchTariff.label)}
               </ActionLink>
             ) : null}

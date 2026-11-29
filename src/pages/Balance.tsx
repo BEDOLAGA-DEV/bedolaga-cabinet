@@ -40,6 +40,7 @@ import { staggerContainer, staggerItem } from '@/components/motion/transitions';
 import { isPaidStatus, isFailedStatus } from '../utils/paymentStatus';
 import { transactionTypeLabelKey } from '../utils/transactionType';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
+import PromoOffersSection from '@/components/PromoOffersSection';
 
 const PREVIEW_COUNT = 5;
 
@@ -190,6 +191,9 @@ export default function Balance() {
         queryClient.invalidateQueries({ queryKey: ['purchase-options'] });
         queryClient.invalidateQueries({ queryKey: ['subscriptions-list'] });
         queryClient.invalidateQueries({ queryKey: ['subscription'] });
+        // Промокод на скидку — сразу показать её блоком ниже.
+        queryClient.invalidateQueries({ queryKey: ['active-discount'] });
+        queryClient.invalidateQueries({ queryKey: ['promo-offers'] });
       }
     } catch (error: unknown) {
       // Backend returns a structured error: detail = { code, message }. We map
@@ -400,6 +404,12 @@ export default function Balance() {
             </motion.div>
           )}
         </Section>
+      </motion.div>
+
+      {/* Активная скидка и доступные предложения — тот же блок, что на главной.
+          Сам прячется, если показывать нечего. */}
+      <motion.div variants={staggerItem} className="empty:hidden">
+        <PromoOffersSection />
       </motion.div>
 
       {/* Автоплатёж с карты — только когда рекуррентные платежи включены в
