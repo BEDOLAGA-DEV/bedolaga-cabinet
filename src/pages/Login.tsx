@@ -31,6 +31,7 @@ import LegalConsent from '../components/LegalConsent';
 import LegalConsentGate from '../components/LegalConsentGate';
 import { useLegalConsentGate } from '../hooks/useLegalConsentGate';
 import { infoApi } from '../api/info';
+import { LoginFooter } from '../components/SiteLegalLinks';
 import type { LegalConsentConfig } from '../types';
 import { safeLocal, safeSession } from '../utils/safeStorage';
 import { BrandName } from '../components/BrandName';
@@ -135,6 +136,12 @@ export default function Login() {
     staleTime: 60000,
   });
   const isEmailAuthEnabled = emailAuthConfig?.enabled ?? true;
+
+  const { data: footerEnabled } = useQuery({
+    queryKey: ['footer-enabled'],
+    queryFn: brandingApi.getFooterEnabled,
+    staleTime: 60000,
+  });
 
   // Fetch enabled OAuth providers
   const { data: oauthData } = useQuery({
@@ -839,74 +846,7 @@ export default function Login() {
         )}
       </div>
 
-      {/* ─── Юридические ссылки ─── */}
-      <div className="relative w-full max-w-md space-y-2 pb-6 pt-2 text-center">
-        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
-          <a
-            href="https://t.me/berlinconnection_news"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs text-dark-400 transition-colors hover:text-dark-200"
-          >
-            Новости
-          </a>
-          <span className="text-xs text-dark-600">·</span>
-          <a
-            href="https://berlin-connection.ru/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs text-dark-400 transition-colors hover:text-dark-200"
-          >
-            Сайт
-          </a>
-          <span className="text-xs text-dark-600">·</span>
-          <a
-            href="https://t.me/berlinazure"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs text-dark-400 transition-colors hover:text-dark-200"
-          >
-            Поддержка
-          </a>
-        </div>
-        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
-          <a
-            href="https://berlin-connection.ru/docs/#agreement"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs text-dark-400 transition-colors hover:text-dark-200"
-          >
-            Публичная оферта
-          </a>
-          <span className="text-xs text-dark-600">·</span>
-          <a
-            href="https://berlin-connection.ru/docs/#policy"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs text-dark-400 transition-colors hover:text-dark-200"
-          >
-            Политика конфиденциальности
-          </a>
-          <span className="text-xs text-dark-600">·</span>
-          <a
-            href="https://berlin-connection.ru/docs/#soglasie"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs text-dark-400 transition-colors hover:text-dark-200"
-          >
-            Согласие на обработку ПДн
-          </a>
-          <span className="text-xs text-dark-600">·</span>
-          <a
-            href="https://berlin-connection.ru/docs/#contacts"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs text-dark-400 transition-colors hover:text-dark-200"
-          >
-            Контакты и реквизиты
-          </a>
-        </div>
-      </div>
+      <LoginFooter showDocuments={footerEnabled !== false} />
     </div>
   );
 }

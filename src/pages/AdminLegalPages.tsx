@@ -10,6 +10,7 @@ import {
 } from '../api/adminLegalPages';
 import { AdminBackButton } from '../components/admin';
 import { Toggle } from '../components/admin/Toggle';
+import { LegalExternalLinkCard } from '../components/admin/LegalExternalLinkCard';
 import { useHapticFeedback } from '../platform/hooks/useHaptic';
 import { useDestructiveConfirm } from '../platform/hooks/useNativeDialog';
 import { cn } from '../lib/utils';
@@ -815,6 +816,21 @@ export default function AdminLegalPages() {
         ))}
       </div>
 
+      {activeTab !== 'faq' && (
+        <LegalExternalLinkCard
+          key={activeTab}
+          doc={
+            (
+              {
+                privacy: 'privacy_policy',
+                offer: 'public_offer',
+                recurrent: 'recurrent_payments',
+                rules: 'rules',
+              } as const
+            )[activeTab]
+          }
+        />
+      )}
       {activeTab === 'privacy' && (
         <DocumentEditor key="privacy" kind="privacy-policy" onDirtyChange={setDirty} />
       )}

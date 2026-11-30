@@ -10,6 +10,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuthStore } from '../store/auth';
 import { displayName } from '../utils/displayName';
 import { authApi } from '../api/auth';
+import { LegalDocumentLinks } from '../components/SiteLegalLinks';
 import { isValidEmail } from '../utils/validation';
 import { useCountdown } from '../hooks/useCountdown';
 import { getApiErrorMessage } from '../utils/api-error';
@@ -761,43 +762,7 @@ export default function Profile() {
       <motion.div variants={staggerItem}>
         <Card className="p-6">
           <h2 className="mb-4 text-[17px] font-bold tracking-[-0.01em] text-dark-50">Документы</h2>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <a
-              href="https://berlin-connection.ru/docs/#agreement"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm text-dark-400 transition-colors hover:text-dark-200"
-            >
-              Публичная оферта
-            </a>
-            <span className="text-dark-700">·</span>
-            <a
-              href="https://berlin-connection.ru/docs/#policy"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm text-dark-400 transition-colors hover:text-dark-200"
-            >
-              Политика конфиденциальности
-            </a>
-            <span className="text-dark-700">·</span>
-            <a
-              href="https://berlin-connection.ru/docs/#soglasie"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm text-dark-400 transition-colors hover:text-dark-200"
-            >
-              Согласие на обработку ПДн
-            </a>
-            <span className="text-dark-700">·</span>
-            <a
-              href="https://berlin-connection.ru/docs/#contacts"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm text-dark-400 transition-colors hover:text-dark-200"
-            >
-              Контакты и реквизиты
-            </a>
-          </div>
+          <LegalDocumentLinks />
         </Card>
       </motion.div>
     </motion.div>
