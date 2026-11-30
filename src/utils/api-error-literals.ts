@@ -197,4 +197,6 @@ export const PURCHASE_ERROR_LITERAL_KEYS: readonly (readonly [string, string])[]
   ['Autopay is not available for daily subscriptions', 'purchase187'],
   ['lava recurrent disabled', 'purchase188'],
   ['Could not create Lava subscription', 'purchase189'],
+  ['Payred payment method is unavailable', 'purchase190'],
+  ['Failed to create Payred payment', 'purchase191'],
 ];

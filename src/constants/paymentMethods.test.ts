@@ -25,6 +25,7 @@ describe('payment method labels', () => {
     expect(getPaymentMethodLabel('manual', i18n.t)).toBe(manual);
     expect(getPaymentMethodLabel('freekassa_card', i18n.t)).toBe(card);
     expect(getPaymentMethodLabel('cispay', i18n.t)).toBe('CisPay');
+    expect(getPaymentMethodLabel('payred', i18n.t)).toBe('Payred');
     expect(getPaymentMethodLabel('unknown-provider', i18n.t)).toBeUndefined();
   });
 });

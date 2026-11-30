@@ -1042,6 +1042,9 @@
       "heleket": {
         "description": "通过 Heleket 使用加密货币付款"
       },
+      "payred": {
+        "description": "通过 Payred 使用加密货币付款"
+      },
       "mulenpay": {
         "description": "通过 MulenPay 付款"
       },
@@ -2629,6 +2632,7 @@
         "payments_platega": "Platega",
         "payments_pal24": "PAL24",
         "payments_heleket": "Heleket",
+        "payments_payred": "Payred",
         "payments_mulenpay": "MulenPay",
         "payments_tribute": "Tribute",
         "payments_wata": "Wata",
@@ -2705,6 +2709,7 @@
         "YOOKASSA": "YooKassa",
         "CRYPTOBOT": "CryptoBot",
         "HELEKET": "Heleket",
+        "PAYRED": "Payred",
         "PLATEGA": "Platega",
         "TRIBUTE": "Tribute",
         "MULENPAY": "MulenPay",
@@ -2901,6 +2906,13 @@
         "Cryptobot Webhook Path": "Webhook 路径",
         "Cryptobot Webhook Port": "Webhook 端口",
         "Cryptobot Webhook Secret": "Webhook 密钥",
+        "Payred Enabled": "启用 Payred",
+        "Payred Api Key": "项目 API 密钥",
+        "Payred Webhook Secret": "Webhook 签名密钥",
+        "Payred Webhook Url": "公开 Webhook URL",
+        "Payred Webhook Path": "Webhook 路径",
+        "Payred Min Amount Kopeks": "最低金额（戈比）",
+        "Payred Max Amount Kopeks": "最高金额（戈比）",
         "Heleket Api Key": "API 密钥",
         "Heleket Base Url": "基础 URL",
         "Heleket Callback Url": "回调 URL",
@@ -9379,6 +9391,8 @@
     "purchase187": "按日订阅不支持自动付款",
     "purchase188": "Lava 自动付款已关闭",
     "purchase189": "无法创建 Lava 订阅",
+    "purchase190": "Payred 付款方式不可用",
+    "purchase191": "无法创建 Payred 付款",
     "user001": "未找到优惠",
     "user002": "此优惠已领取",
     "user003": "此优惠已过期",

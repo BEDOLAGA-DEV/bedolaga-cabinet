@@ -166,3 +166,34 @@ it('sends payer phone only for HOT Pay SberPay, clears it when method changes', 
     ),
   );
 });
+
+it('offers Payred crypto checkout from the landing page with its own icon', async () => {
+  state.config = config([tariff({ id: 1, name: 'Test', periods: [period(30)] })]);
+  state.config.payment_methods = [
+    {
+      method_id: 'payred',
+      display_name: 'Payred',
+      description: null,
+      icon_url: null,
+      sort_order: 0,
+      min_amount_kopeks: null,
+      max_amount_kopeks: null,
+      currency: 'RUB',
+      sub_options: null,
+    },
+  ];
+  await renderLanding();
+  const method = await screen.findByRole('radio', { name: /Payred/ });
+  expect(method.textContent).toContain(ru('balance.paymentMethods.payred.description'));
+  expect(method.querySelector('img[alt=""]')).not.toBeNull();
+  fireEvent.change(await screen.findByPlaceholderText(ru('landing.contactPlaceholder')), {
+    target: { value: 'payer@example.com' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(ru('landing.pay')) }));
+  await waitFor(() =>
+    expect(createPurchase).toHaveBeenCalledWith(
+      'promo',
+      expect.objectContaining({ payment_method: 'payred', contact_value: 'payer@example.com' }),
+    ),
+  );
+});

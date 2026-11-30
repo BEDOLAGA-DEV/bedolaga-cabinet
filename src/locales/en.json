@@ -1051,6 +1051,9 @@
       "heleket": {
         "description": "Pay with cryptocurrency via Heleket"
       },
+      "payred": {
+        "description": "Pay with cryptocurrency via Payred"
+      },
       "mulenpay": {
         "description": "Pay via MulenPay"
       },
@@ -3468,6 +3471,7 @@
         "payments_platega": "Platega",
         "payments_pal24": "PAL24",
         "payments_heleket": "Heleket",
+        "payments_payred": "Payred",
         "payments_mulenpay": "MulenPay",
         "payments_tribute": "Tribute",
         "payments_wata": "Wata",
@@ -3544,6 +3548,7 @@
         "YOOKASSA": "YooKassa",
         "CRYPTOBOT": "CryptoBot",
         "HELEKET": "Heleket",
+        "PAYRED": "Payred",
         "PLATEGA": "Platega",
         "TRIBUTE": "Tribute",
         "MULENPAY": "MulenPay",
@@ -3740,6 +3745,13 @@
         "Cryptobot Webhook Path": "Webhook Path",
         "Cryptobot Webhook Port": "Webhook Port",
         "Cryptobot Webhook Secret": "Webhook Secret",
+        "Payred Enabled": "Enable Payred",
+        "Payred Api Key": "Project API key",
+        "Payred Webhook Secret": "Webhook signing secret",
+        "Payred Webhook Url": "Public webhook URL",
+        "Payred Webhook Path": "Webhook path",
+        "Payred Min Amount Kopeks": "Minimum amount (kopecks)",
+        "Payred Max Amount Kopeks": "Maximum amount (kopecks)",
         "Heleket Api Key": "API Key",
         "Heleket Base Url": "Base URL",
         "Heleket Callback Url": "Callback URL",
@@ -9507,6 +9519,8 @@
     "purchase187": "Autopay is not available for daily subscriptions",
     "purchase188": "Lava auto-payment is disabled",
     "purchase189": "Could not create Lava subscription",
+    "purchase190": "Payred payment method is unavailable",
+    "purchase191": "Failed to create Payred payment",
     "user001": "Offer not found",
     "user002": "This offer has already been claimed",
     "user003": "This offer has expired",
