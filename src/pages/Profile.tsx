@@ -768,7 +768,7 @@ export default function Profile() {
               rel="noopener noreferrer"
               className="text-sm text-dark-400 transition-colors hover:text-dark-200"
             >
-              Пользовательское соглашение
+              Публичная оферта
             </a>
             <span className="text-dark-700">·</span>
             <a
@@ -787,6 +787,15 @@ export default function Profile() {
               className="text-sm text-dark-400 transition-colors hover:text-dark-200"
             >
               Согласие на обработку ПДн
+            </a>
+            <span className="text-dark-700">·</span>
+            <a
+              href="https://berlin-connection.ru/docs/#contacts"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm text-dark-400 transition-colors hover:text-dark-200"
+            >
+              Контакты и реквизиты
             </a>
           </div>
         </Card>

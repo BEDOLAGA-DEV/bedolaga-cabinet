@@ -876,7 +876,7 @@ export default function Login() {
             rel="noopener noreferrer"
             className="text-xs text-dark-400 transition-colors hover:text-dark-200"
           >
-            Пользовательское соглашение
+            Публичная оферта
           </a>
           <span className="text-xs text-dark-600">·</span>
           <a
@@ -895,6 +895,15 @@ export default function Login() {
             className="text-xs text-dark-400 transition-colors hover:text-dark-200"
           >
             Согласие на обработку ПДн
+          </a>
+          <span className="text-xs text-dark-600">·</span>
+          <a
+            href="https://berlin-connection.ru/docs/#contacts"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs text-dark-400 transition-colors hover:text-dark-200"
+          >
+            Контакты и реквизиты
           </a>
         </div>
       </div>
