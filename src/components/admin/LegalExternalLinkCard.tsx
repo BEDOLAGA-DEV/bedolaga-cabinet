@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
+  DEFAULT_LEGAL_URLS,
   legalLinksApi,
   refreshLegalLinks,
   type LegalLinkDoc,
@@ -165,7 +166,7 @@ function LegalExternalLinkForm({
             setError(null);
             setUrl(e.target.value);
           }}
-          placeholder="https://berlin-connection.ru/docs/#agreement"
+          placeholder={DEFAULT_LEGAL_URLS[doc] ?? 'https://berlin-connection.ru/docs/'}
           className="input w-full text-base sm:text-sm"
         />
         {(error ?? (isDirty ? localError : null)) && (

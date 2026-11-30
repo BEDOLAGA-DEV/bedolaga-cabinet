@@ -818,7 +818,9 @@ export default function AdminLegalPages() {
 
       {activeTab !== 'faq' && (
         <LegalExternalLinkCard
-          key={activeTab}
+          // Свой префикс: ключи «privacy»/«offer»/«recurrent» уже заняты редакторами рядом,
+          // и при совпадении React оставлял на странице карточку от прошлой вкладки.
+          key={`external-link-${activeTab}`}
           doc={
             (
               {
