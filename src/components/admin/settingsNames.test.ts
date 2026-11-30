@@ -4,6 +4,7 @@ import en from '../../locales/en.json';
 import fa from '../../locales/fa.json';
 import ru from '../../locales/ru.json';
 import zh from '../../locales/zh.json';
+import { findTreeLocation } from './constants';
 import { formatSettingKey } from './utils';
 
 // Representative display_name values from the backend setting registry. These are
@@ -24,6 +25,7 @@ const displayNames = [
   'Oauth Google Client Id',
   'Ban Msg Enabled',
   'Dpichecker Reference Subscription',
+  'Payred Webhook Secret',
 ];
 
 const resources = { ru, en, zh, fa };
@@ -47,6 +49,17 @@ describe('runtime setting display names', () => {
       }
     },
   );
+
+  it('shows Payred in the payment settings across locales', () => {
+    expect(findTreeLocation('PAYRED')).toEqual({
+      groupId: 'payments',
+      subItemId: 'payments_payred',
+    });
+    for (const locale of Object.values(resources)) {
+      expect(locale.admin.settings.tree.payments_payred).toBe('Payred');
+      expect(locale.admin.settings.categories.PAYRED).toBe('Payred');
+    }
+  });
 
   it('keeps permission and notification labels distinct from API field names', () => {
     expect(en.admin.settings.settingNames['Ban Msg Enabled']).toBe('Unban message');

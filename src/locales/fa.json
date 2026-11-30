@@ -1083,6 +1083,9 @@
       "heleket": {
         "description": "پرداخت با رمزارز از طریق Heleket"
       },
+      "payred": {
+        "description": "پرداخت با رمزارز از طریق Payred"
+      },
       "mulenpay": {
         "description": "پرداخت از طریق MulenPay"
       },
@@ -2603,6 +2606,7 @@
         "payments_platega": "Platega",
         "payments_pal24": "PAL24",
         "payments_heleket": "Heleket",
+        "payments_payred": "Payred",
         "payments_mulenpay": "MulenPay",
         "payments_tribute": "Tribute",
         "payments_wata": "Wata",
@@ -2678,6 +2682,7 @@
         "YOOKASSA": "YooKassa",
         "CRYPTOBOT": "CryptoBot",
         "HELEKET": "Heleket",
+        "PAYRED": "Payred",
         "PLATEGA": "Platega",
         "TRIBUTE": "Tribute",
         "MULENPAY": "MulenPay",
@@ -2914,6 +2919,13 @@
         "Cryptobot Webhook Path": "مسیر وب‌هوک",
         "Cryptobot Webhook Port": "درگاه وب‌هوک",
         "Cryptobot Webhook Secret": "رمز وب‌هوک",
+        "Payred Enabled": "فعال‌سازی Payred",
+        "Payred Api Key": "کلید API پروژه",
+        "Payred Webhook Secret": "رمز امضای وب‌هوک",
+        "Payred Webhook Url": "نشانی عمومی وب‌هوک",
+        "Payred Webhook Path": "مسیر وب‌هوک",
+        "Payred Min Amount Kopeks": "حداقل مبلغ (کوپک)",
+        "Payred Max Amount Kopeks": "حداکثر مبلغ (کوپک)",
         "Heleket Api Key": "کلید API",
         "Heleket Base Url": "نشانی پایه",
         "Heleket Callback Url": "نشانی فراخوان بازگشتی",
@@ -9516,6 +9528,8 @@
     "purchase187": "پرداخت خودکار برای اشتراک روزانه در دسترس نیست",
     "purchase188": "پرداخت خودکار Lava غیرفعال است",
     "purchase189": "ایجاد اشتراک Lava ممکن نشد",
+    "purchase190": "روش پرداخت Payred در دسترس نیست",
+    "purchase191": "ایجاد پرداخت Payred ممکن نشد",
     "user001": "پیشنهاد پیدا نشد",
     "user002": "این پیشنهاد قبلاً دریافت شده است",
     "user003": "این پیشنهاد منقضی شده است",

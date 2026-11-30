@@ -1079,6 +1079,9 @@
       "heleket": {
         "description": "Оплата криптовалютой через Heleket"
       },
+      "payred": {
+        "description": "Оплата криптовалютой через Payred"
+      },
       "mulenpay": {
         "description": "Оплата через MulenPay"
       },
@@ -3514,6 +3517,7 @@
         "payments_platega": "Platega",
         "payments_pal24": "PAL24",
         "payments_heleket": "Heleket",
+        "payments_payred": "Payred",
         "payments_mulenpay": "MulenPay",
         "payments_tribute": "Tribute",
         "payments_wata": "Wata",
@@ -3739,6 +3743,13 @@
         "Cryptobot Webhook Path": "Путь вебхука",
         "Cryptobot Webhook Port": "Порт вебхука",
         "Cryptobot Webhook Secret": "Секрет вебхука",
+        "Payred Enabled": "Включить Payred",
+        "Payred Api Key": "Ключ API проекта",
+        "Payred Webhook Secret": "Секрет подписи вебхуков",
+        "Payred Webhook Url": "Публичный URL вебхука",
+        "Payred Webhook Path": "Путь вебхука",
+        "Payred Min Amount Kopeks": "Минимальная сумма (копейки)",
+        "Payred Max Amount Kopeks": "Максимальная сумма (копейки)",
         "Heleket Api Key": "API ключ",
         "Heleket Base Url": "Базовый URL",
         "Heleket Callback Url": "URL callback",
@@ -4636,6 +4647,7 @@
         "YOOKASSA": "YooKassa",
         "CRYPTOBOT": "CryptoBot",
         "HELEKET": "Heleket",
+        "PAYRED": "Payred",
         "PLATEGA": "Platega",
         "TRIBUTE": "Tribute",
         "MULENPAY": "MulenPay",
@@ -9632,6 +9644,8 @@
     "purchase187": "Автооплата недоступна для суточных подписок",
     "purchase188": "Автооплата Lava отключена",
     "purchase189": "Не удалось создать подписку Lava",
+    "purchase190": "Способ оплаты Payred недоступен",
+    "purchase191": "Не удалось создать платёж Payred",
     "user001": "Предложение не найдено",
     "user002": "Это предложение уже получено",
     "user003": "Срок действия предложения истёк",
