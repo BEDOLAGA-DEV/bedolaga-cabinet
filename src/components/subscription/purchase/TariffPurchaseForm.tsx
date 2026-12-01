@@ -1,3 +1,4 @@
+import { BoltIcon } from '@/components/icons';
 import { periodLabel } from '@/utils/periodLabel';
 import { PayHotPurchaseButton } from './PayHotPurchaseButton';
 import { CisPayPurchaseButton } from './CisPayPurchaseButton';
@@ -421,7 +422,10 @@ export function TariffPurchaseForm({
               {t('common.loading')}
             </span>
           ) : (
-            t('subscription.sbpRecurring.purchaseButton')
+            <span className="flex items-center justify-center gap-2">
+              <BoltIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {t('subscription.sbpRecurring.purchaseButton')}
+            </span>
           )}
         </button>
         <div className="mt-1.5 text-center text-[11px] text-dark-500">
@@ -472,7 +476,10 @@ export function TariffPurchaseForm({
               {t('common.loading')}
             </span>
           ) : (
-            t('subscription.lavaRecurring.purchaseButton')
+            <span className="flex items-center justify-center gap-2">
+              <BoltIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {t('subscription.lavaRecurring.purchaseButton')}
+            </span>
           )}
         </button>
         <div className="mt-1.5 text-center text-[11px] text-dark-500">
@@ -523,7 +530,10 @@ export function TariffPurchaseForm({
               {t('common.loading')}
             </span>
           ) : (
-            t('subscription.casheraRecurring.purchaseButton')
+            <span className="flex items-center justify-center gap-2">
+              <BoltIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {t('subscription.casheraRecurring.purchaseButton')}
+            </span>
           )}
         </button>
         <div className="mt-1.5 text-center text-[11px] text-dark-500">

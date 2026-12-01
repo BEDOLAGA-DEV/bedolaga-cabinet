@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { contestsApi, type ContestInfo, type ContestGameData } from '../api/contests';
-import { GamepadIcon, TrophyIcon, XIcon } from '@/components/icons';
+import { AdjustmentsIcon, GamepadIcon, LockIcon, TrophyIcon, XIcon } from '@/components/icons';
 import { PageSkeleton, Skeleton } from '@/components/ui/skeleton';
 
 export default function Contests() {
@@ -126,7 +126,11 @@ export default function Contests() {
                         disabled={submitAnswerMutation.isPending}
                         className="flex aspect-square items-center justify-center rounded-lg bg-dark-700 text-2xl transition-colors hover:bg-dark-600"
                       >
-                        {gameData.game_type === 'locks' ? '🔒' : '🎛'}
+                        {gameData.game_type === 'locks' ? (
+                          <LockIcon className="h-6 w-6 text-dark-300" />
+                        ) : (
+                          <AdjustmentsIcon className="h-6 w-6 text-dark-300" />
+                        )}
                       </button>
                     ))}
                   </div>

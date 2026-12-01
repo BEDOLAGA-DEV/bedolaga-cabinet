@@ -665,9 +665,10 @@ export default function Wheel() {
                     </button>
                     <button
                       onClick={handleDirectStarsPay}
-                      className="rounded-full bg-accent-500 px-4 py-2.5 text-sm font-medium text-on-accent transition-colors hover:bg-accent-600"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-full bg-accent-500 px-4 py-2.5 text-sm font-medium text-on-accent transition-colors hover:bg-accent-600"
                     >
                       {t('wheel.payStars', { count: config.spin_cost_stars ?? 0 })}
+                      <StarIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -839,11 +840,16 @@ export default function Wheel() {
                             </div>
                           </div>
                         </div>
-                        <div className="shrink-0 whitespace-nowrap text-sm text-dark-400">
+                        <div className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-sm text-dark-400">
                           -
-                          {item.payment_type === 'telegram_stars'
-                            ? `${item.payment_amount} ⭐`
-                            : `${item.payment_amount}${t('wheel.days').charAt(0)}`}
+                          {item.payment_type === 'telegram_stars' ? (
+                            <>
+                              {item.payment_amount}
+                              <StarIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                            </>
+                          ) : (
+                            `${item.payment_amount}${t('wheel.days').charAt(0)}`
+                          )}
                         </div>
                       </motion.div>
                     ))}

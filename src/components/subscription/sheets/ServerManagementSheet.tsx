@@ -125,7 +125,25 @@ export function ServerManagementSheet({
           <div
             className={`rounded-2xl px-3 py-2.5 text-xs ${isDark ? 'bg-dark-700/30 text-dark-500' : 'bg-champagne-300/40 text-champagne-600'}`}
           >
-            {t('subscription.serverManagement.statusLegend')}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+              {(
+                [
+                  ['legendConnected', CheckIcon, 'bg-accent-500 text-white'],
+                  ['legendAdded', PlusIcon, 'bg-success-500 text-white'],
+                  ['legendRemoved', MinusIcon, 'bg-error-500/20 text-error-400'],
+                ] as const
+              ).map(([key, Icon, tone]) => (
+                <span key={key} className="inline-flex items-center gap-1.5">
+                  <span
+                    className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${tone}`}
+                    aria-hidden="true"
+                  >
+                    <Icon className="h-2.5 w-2.5" />
+                  </span>
+                  {t(`subscription.serverManagement.${key}`)}
+                </span>
+              ))}
+            </div>
           </div>
 
           {countriesData.discount_percent > 0 && (

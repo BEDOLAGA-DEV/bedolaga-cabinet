@@ -805,7 +805,9 @@
       "newDeviceLimit": "New device limit"
     },
     "serverManagement": {
-      "statusLegend": "✅ — connected • ➕ — will be added (paid) • ➖ — will be disconnected",
+      "legendConnected": "connected",
+      "legendAdded": "will be added (paid)",
+      "legendRemoved": "will be disconnected",
       "discountBanner": "Your server discount: -{{percent}}%",
       "forDays": "(for {{days}} days)",
       "perMonth": "/mo",
@@ -888,7 +890,7 @@
         "year": "yearly"
       },
       "autopayHint": "Your subscription will be charged automatically via SBP, no card required",
-      "purchaseButton": "⚡ Subscribe with SBP auto-payment",
+      "purchaseButton": "Subscribe with SBP auto-payment",
       "purchaseHint": "First charge confirms the binding in your bank app; renewals are charged automatically per the tariff cadence."
     },
     "lavaRecurring": {
@@ -915,7 +917,7 @@
         "year": "yearly"
       },
       "autopayHint": "The subscription will renew automatically via Lava",
-      "purchaseButton": "⚡ Subscribe with Lava auto-renewal",
+      "purchaseButton": "Subscribe with Lava auto-renewal",
       "purchaseHint": "The first invoice is paid via a Lava link; renewals are then charged automatically on the product’s schedule."
     },
     "backToList": "Back to subscriptions",
@@ -969,7 +971,7 @@
         "yearly": "yearly"
       },
       "autopayHint": "Your subscription will renew automatically via Cashera",
-      "purchaseButton": "⚡ Subscribe with Cashera auto-pay",
+      "purchaseButton": "Subscribe with Cashera auto-pay",
       "purchaseHint": "Confirm auto-charges via the Cashera link; renewals are then charged automatically."
     },
     "purchaseDevices": {
@@ -1644,7 +1646,7 @@
     "starsPaymentRedirected": "Telegram will open for payment. Refresh the page after payment.",
     "starsNotAvailable": "Star payments are currently unavailable. Contact support.",
     "confirmStarsPayment": "You will be redirected to Telegram to pay for one wheel spin.",
-    "payStars": "Pay {{count}} ⭐",
+    "payStars": "Pay {{count}}",
     "youWon": "You won",
     "noPrize": "No luck this time...",
     "noHistory": "No spin history yet",
@@ -9172,7 +9174,7 @@
     "copyMessage": "Copy message",
     "shareToastCopied": "Message copied",
     "qrHint": "Scan to activate the gift",
-    "scanButton": "📷 Scan QR",
+    "scanButton": "Scan QR",
     "scanInProgress": "Scanning…",
     "scanCancel": "Stop scanning",
     "scanDescription": "Point the camera at the gift QR code",
@@ -10210,7 +10212,7 @@
     "invalidPrize": "Error: invalid prize value",
     "prizeNoSubscription": "Error: subscription not found",
     "prizeNoUser": "Error: user not found",
-    "contestWon": "🎉 Congratulations! You won! {{prize}}",
+    "contestWon": "Congratulations! You won! {{prize}}",
     "prizeDays": "Subscription extended by {{days}} days",
     "prizeBalance": "Balance increased by {{amount}}",
     "prizeUnsupported": "Prize type '{{type}}' not supported",

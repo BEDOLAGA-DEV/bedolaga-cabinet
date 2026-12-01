@@ -660,7 +660,9 @@
       "newDeviceLimit_other": "سقف جدید: {{count}} دستگاه"
     },
     "serverManagement": {
-      "statusLegend": "✅ — متصل • ➕ — اضافه خواهد شد (پولی) • ➖ — قطع خواهد شد",
+      "legendConnected": "متصل",
+      "legendAdded": "اضافه خواهد شد (پولی)",
+      "legendRemoved": "قطع خواهد شد",
       "discountBanner": "تخفیف سرور شما: -{{percent}}%",
       "forDays": "(برای {{days}} روز)",
       "perMonth": "/ماه",
@@ -828,7 +830,7 @@
         "year": "سالانه"
       },
       "autopayHint": "اشتراک شما به‌صورت خودکار از طریق SBP بدون نیاز به کارت ذخیره‌شده شارژ می‌شود",
-      "purchaseButton": "⚡ اشتراک با پرداخت خودکار SBP",
+      "purchaseButton": "اشتراک با پرداخت خودکار SBP",
       "purchaseHint": "اولین برداشت، اتصال را در اپ بانک تأیید می‌کند؛ تمدیدها به‌صورت خودکار برداشت می‌شوند."
     },
     "lavaRecurring": {
@@ -855,7 +857,7 @@
         "year": "سالانه"
       },
       "autopayHint": "اشتراک به‌طور خودکار از طریق Lava تمدید می‌شود",
-      "purchaseButton": "⚡ ثبت‌نام با تمدید خودکار Lava",
+      "purchaseButton": "ثبت‌نام با تمدید خودکار Lava",
       "purchaseHint": "صورتحساب اول از طریق لینک Lava پرداخت می‌شود؛ سپس تمدیدها بر اساس دوره محصول به‌طور خودکار کسر می‌شوند."
     },
     "backToList": "بازگشت به فهرست اشتراک‌ها",
@@ -934,7 +936,7 @@
         "yearly": "سالانه"
       },
       "autopayHint": "اشتراک به‌طور خودکار از طریق Cashera تمدید می‌شود",
-      "purchaseButton": "⚡ خرید با پرداخت خودکار Cashera",
+      "purchaseButton": "خرید با پرداخت خودکار Cashera",
       "purchaseHint": "برداشت خودکار را از طریق لینک Cashera تأیید کنید؛ سپس تمدیدها خودکار برداشت می‌شوند."
     },
     "purchaseDevices": {
@@ -1634,7 +1636,7 @@
     "starsPaymentRedirected": "تلگرام برای پرداخت باز می‌شود. پس از پرداخت صفحه را بازخوانی کنید.",
     "starsNotAvailable": "پرداخت با ستاره در حال حاضر در دسترس نیست. با پشتیبانی تماس بگیرید.",
     "confirmStarsPayment": "شما به تلگرام برای پرداخت یک چرخش منتقل خواهید شد.",
-    "payStars": "پرداخت {{count}} ⭐",
+    "payStars": "پرداخت {{count}}",
     "noHistory": "هنوز تاریخچه‌ای نیست",
     "banner": {
       "title": "شانس خود را امتحان کنید!",
@@ -9130,7 +9132,7 @@
     "tabMyGifts": "هدایای من",
     "unlimitedTraffic": "ترافیک نامحدود",
     "qrHint": "برای فعال‌سازی هدیه اسکن کنید",
-    "scanButton": "📷 اسکن QR",
+    "scanButton": "اسکن QR",
     "scanInProgress": "در حال اسکن…",
     "scanCancel": "توقف اسکن",
     "scanDescription": "دوربین را روی کد QR هدیه بگیرید",
@@ -10219,7 +10221,7 @@
     "invalidPrize": "خطا: مقدار جایزه نامعتبر است",
     "prizeNoSubscription": "خطا: اشتراک یافت نشد",
     "prizeNoUser": "خطا: کاربر یافت نشد",
-    "contestWon": "🎉 تبریک! شما برنده شدید! {{prize}}",
+    "contestWon": "تبریک! شما برنده شدید! {{prize}}",
     "prizeDays": "اشتراک {{days}} روز تمدید شد",
     "prizeBalance": "موجودی به میزان {{amount}} افزایش یافت",
     "prizeUnsupported": "نوع جایزه «{{type}}» پشتیبانی نمی‌شود",

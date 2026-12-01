@@ -54,6 +54,7 @@ import {
   ExportIcon,
   WarningCircleIcon,
   BanIcon,
+  CameraIcon,
 } from '@/components/icons';
 
 function formatPeriodLabel(
@@ -902,8 +903,9 @@ function ActivateTabContent({ initialCode }: { initialCode?: string | null }) {
           type="button"
           onClick={handleScan}
           disabled={scanning}
-          className="bc-btn-glass mt-3 h-12 w-full rounded-full px-6 text-sm font-medium transition-colors disabled:opacity-50"
+          className="bc-btn-glass mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-sm font-medium transition-colors disabled:opacity-50"
         >
+          {!scanning && <CameraIcon className="h-4 w-4 shrink-0" aria-hidden="true" />}
           {scanning ? t('gift.scanInProgress') : t('gift.scanButton')}
         </button>
 
