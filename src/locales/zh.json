@@ -689,7 +689,8 @@
       "confirm": "确认更换套餐",
       "preview": "预览",
       "switched": "套餐已更换",
-      "notEnoughBalance": "余额不足"
+      "notEnoughBalance": "余额不足",
+      "switchTo": "切换到{{name}}"
     },
     "promoGroup": {
       "yourGroup": "您的组：{{name}}",
@@ -1597,7 +1598,8 @@
       "button": "前往转盘"
     },
     "selectSubscription": "选择订阅",
-    "noPrizesConfigured": "尚未设置奖品"
+    "noPrizesConfigured": "尚未设置奖品",
+    "backHome": "返回首页"
   },
   "admin": {
     "backgrounds": {
@@ -8243,7 +8245,8 @@
     "emailMergeCodeDescription": "该邮箱已属于另一个账户。我们已向其发送验证码——请输入以确认所有权并合并账户。",
     "emailMergeCodeLabel": "邮件中的验证码",
     "emailMergeConfirm": "确认并合并",
-    "emailMergeCodeInvalid": "验证码无效或已过期"
+    "emailMergeCodeInvalid": "验证码无效或已过期",
+    "documents": "文件"
   },
   "theme": {
     "colors": "主题颜色",
@@ -8330,7 +8333,8 @@
     "deviceDiscount": "设备",
     "periodDiscount": "{{days}}天",
     "noDiscounts": "无折扣",
-    "documentUnavailable": "文档暂不可用。"
+    "documentUnavailable": "文档暂不可用。",
+    "noStatusYet": "暂无"
   },
   "onboarding": {
     "skip": "跳过",
@@ -9002,7 +9006,8 @@
     "statusPendingActivation": "等待激活",
     "copyCode": "复制",
     "codeCopied": "兑换码已复制！",
-    "sharePreview": "待发送消息"
+    "sharePreview": "待发送消息",
+    "topUpMissing": "充值 {{amount}}"
   },
   "news": {
     "title": "新闻与更新",

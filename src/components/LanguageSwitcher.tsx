@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useState, useRef, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { infoApi } from '@/api/info';
-import { ChevronDownIcon } from '@/components/icons';
+import { CheckIcon, ChevronDownIcon } from '@/components/icons';
 
 export default function LanguageSwitcher() {
   const { t, i18n } = useTranslation();
@@ -28,8 +28,15 @@ export default function LanguageSwitcher() {
         setIsOpen(false);
       }
     }
+    function handleKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') setIsOpen(false);
+    }
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
   }, []);
 
   const changeLanguage = (code: string) => {
@@ -46,37 +53,47 @@ export default function LanguageSwitcher() {
   return (
     <div className="relative" ref={dropdownRef}>
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`bc-icon-btn flex h-10 items-center gap-1.5 rounded-xl border px-3 py-2 text-sm transition-all ${
-          isOpen
-            ? 'border-dark-600 bg-dark-700'
-            : 'border-dark-700/50 bg-dark-800/50 hover:border-dark-600 hover:bg-dark-700'
-        }`}
+        className="bc-icon-btn flex h-10 items-center gap-1.5 rounded-full border px-3 py-2 text-sm transition-colors"
         aria-label={t('common.changeLanguage')}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
       >
         <span>{currentLang.flag}</span>
-        <span className="font-medium text-dark-200">{currentLang.code.toUpperCase()}</span>
+        <span className="font-medium">{currentLang.code.toUpperCase()}</span>
         <ChevronDownIcon
-          className={`h-3.5 w-3.5 text-dark-400 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+          className={`h-3.5 w-3.5 opacity-60 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
         />
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 z-50 mt-2 w-40 animate-fade-in rounded-xl border border-dark-700/50 bg-dark-800 py-1 shadow-lg">
-          {availableLanguages.map((lang) => (
-            <button
-              key={lang.code}
-              onClick={() => changeLanguage(lang.code)}
-              className={`flex w-full items-center gap-3 px-4 py-2.5 text-sm transition-colors ${
-                lang.code === i18n.language
-                  ? 'bg-accent-500/10 text-accent-400'
-                  : 'text-dark-300 hover:bg-dark-700/50'
-              }`}
-            >
-              <span>{lang.flag}</span>
-              <span>{lang.name}</span>
-            </button>
-          ))}
+        <div
+          role="listbox"
+          aria-label={t('common.changeLanguage')}
+          className="absolute right-0 z-50 mt-2 w-48 origin-top-right animate-fade-in rounded-3xl border border-dark-50/[0.08] bg-dark-900/95 p-1.5 shadow-2xl shadow-black/50 backdrop-blur-xl"
+        >
+          {availableLanguages.map((lang) => {
+            const active = lang.code === i18n.language;
+            return (
+              <button
+                key={lang.code}
+                type="button"
+                role="option"
+                aria-selected={active}
+                onClick={() => changeLanguage(lang.code)}
+                className={`flex h-11 w-full items-center gap-3 rounded-full px-3.5 text-left text-sm transition-colors ${
+                  active
+                    ? 'bg-dark-50/[0.08] font-medium text-dark-50'
+                    : 'text-dark-300 hover:bg-dark-50/[0.05] hover:text-dark-50'
+                }`}
+              >
+                <span className="text-base leading-none">{lang.flag}</span>
+                <span className="min-w-0 flex-1 truncate">{lang.name}</span>
+                {active && <CheckIcon className="h-4 w-4 shrink-0 text-accent-400" />}
+              </button>
+            );
+          })}
         </div>
       )}
     </div>

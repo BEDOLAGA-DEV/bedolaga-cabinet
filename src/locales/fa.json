@@ -718,7 +718,8 @@
       "confirm": "تأیید تغییر طرح",
       "preview": "پیش‌نمایش",
       "notEnoughBalance": "موجودی ناکافی",
-      "switched": "تعرفه تغییر کرد"
+      "switched": "تعرفه تغییر کرد",
+      "switchTo": "تغییر به {{name}}"
     },
     "promoGroup": {
       "yourGroup": "گروه شما: {{name}}",
@@ -1646,7 +1647,8 @@
     "youWon": "شما برنده شدید",
     "selectSubscription": "اشتراک را انتخاب کنید",
     "days_one": "{{count}} روز",
-    "noPrizesConfigured": "جایزه‌ای تنظیم نشده است"
+    "noPrizesConfigured": "جایزه‌ای تنظیم نشده است",
+    "backHome": "بازگشت به خانه"
   },
   "admin": {
     "backgrounds": {
@@ -8376,7 +8378,8 @@
     "emailMergeCodeDescription": "این ایمیل قبلاً به حساب دیگری تعلق دارد. کدی به آن ارسال کردیم — برای تأیید مالکیت و ادغام حساب‌ها آن را وارد کنید.",
     "emailMergeCodeLabel": "کد ارسال‌شده در ایمیل",
     "emailMergeConfirm": "تأیید و ادغام",
-    "emailMergeCodeInvalid": "کد نامعتبر یا منقضی‌شده"
+    "emailMergeCodeInvalid": "کد نامعتبر یا منقضی‌شده",
+    "documents": "اسناد"
   },
   "theme": {
     "colors": "رنگ‌های تم",
@@ -8465,7 +8468,8 @@
     "deviceDiscount": "دستگاه‌ها",
     "periodDiscount": "{{days}} روز",
     "noDiscounts": "بدون تخفیف",
-    "documentUnavailable": "سند هنوز در دسترس نیست."
+    "documentUnavailable": "سند هنوز در دسترس نیست.",
+    "noStatusYet": "هنوز ندارید"
   },
   "onboarding": {
     "skip": "رد کردن",
@@ -9146,7 +9150,8 @@
     "codeCopied": "کد کپی شد!",
     "sharePreview": "پیام برای ارسال",
     "deviceCount_other": "{{count}} دستگاه",
-    "devicesShort_other": "دستگاه"
+    "devicesShort_other": "دستگاه",
+    "topUpMissing": "شارژ {{amount}}"
   },
   "news": {
     "title": "اخبار و به‌روزرسانی‌ها",

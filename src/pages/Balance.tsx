@@ -540,18 +540,28 @@ export default function Balance() {
                     // Почта, ник, номер счёта — без пробелов, переносятся где угодно.
                     subtitle={
                       <>
-                        {tx.description && <span className="block">{tx.description}</span>}
                         <span className="block text-dark-500">
                           {new Date(tx.created_at).toLocaleDateString(uiLocale())}
                         </span>
+                        {tx.description && (
+                          <span className="line-clamp-2 block" title={tx.description}>
+                            {tx.description}
+                          </span>
+                        )}
                       </>
                     }
                     trailing={
                       <span
-                        className={`whitespace-nowrap text-[15px] font-bold tabular-nums ${colorClass}`}
+                        className={`whitespace-nowrap tabular-nums ${isZero ? 'text-sm font-medium' : 'text-[15px] font-bold'} ${colorClass}`}
                       >
-                        {sign}
-                        {money(displayAmount)}
+                        {isZero ? (
+                          t('subscription.free')
+                        ) : (
+                          <>
+                            {sign}
+                            {money(displayAmount)}
+                          </>
+                        )}
                       </span>
                     }
                   />

@@ -6,7 +6,8 @@ import { getLocalizedApiErrorMessage } from '../utils/api-error-display';
 import { uiLocale } from '@/utils/uiLocale';
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate, useSearchParams, Link } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
+import { PageHeader } from '@/components/page/PageKit';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -46,7 +47,6 @@ import { openPaymentUrl } from '../utils/openPaymentUrl';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 import {
   SparklesIcon,
-  GiftIcon,
   CheckIcon,
   CheckCircleIcon,
   KeyIcon,
@@ -382,6 +382,7 @@ function BuyTabContent({
   onPurchaseComplete: () => void;
 }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { openInvoice, capabilities, openLink, platform } = usePlatform();
   const haptic = useHaptic();
@@ -683,28 +684,6 @@ function BuyTabContent({
         </div>
       )}
 
-      {/* Insufficient balance warning */}
-      <AnimatePresence>
-        {insufficientBalance && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            className="rounded-xl border border-warning-500/20 bg-warning-500/5 p-3"
-          >
-            <p className="text-sm text-warning-400">
-              {t('gift.insufficientBalance')}{' '}
-              <Link
-                to="/balance"
-                className="font-medium text-accent-400 underline underline-offset-2"
-              >
-                {t('gift.topUpBalance')}
-              </Link>
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* Error */}
       <AnimatePresence>
         {submitError && (
@@ -719,26 +698,46 @@ function BuyTabContent({
         )}
       </AnimatePresence>
 
-      {/* Submit button */}
-      <button
-        type="button"
-        onClick={handleSubmit}
-        disabled={!canSubmit || purchaseMutation.isPending}
-        className={cn(
-          'flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition-all duration-200',
-          canSubmit && !purchaseMutation.isPending
-            ? 'btn-primary'
-            : 'cursor-not-allowed bg-white/5 text-dark-500',
-        )}
-      >
-        {purchaseMutation.isPending ? (
-          <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-        ) : (
-          <>
-            {t('gift.giftButton')} {currentPrice > 0 ? formatPrice(currentPrice) : ''}
-          </>
-        )}
-      </button>
+      {/* Submit button: при нехватке средств — сразу пополнение на недостающую сумму */}
+      {insufficientBalance ? (
+        <div className="space-y-2">
+          <p className="text-center text-sm text-warning-400">{t('gift.insufficientBalance')}</p>
+          <button
+            type="button"
+            onClick={() => {
+              const params = new URLSearchParams();
+              params.set('amount', String(Math.ceil((currentPrice - config.balance_kopeks) / 100)));
+              params.set('returnTo', '/gift');
+              navigate(`/balance/top-up?${params.toString()}`);
+            }}
+            className="btn-primary flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-base font-semibold"
+          >
+            {t('gift.topUpMissing', {
+              amount: formatPrice(currentPrice - config.balance_kopeks),
+            })}
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={handleSubmit}
+          disabled={!canSubmit || purchaseMutation.isPending}
+          className={cn(
+            'flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition-all duration-200',
+            canSubmit && !purchaseMutation.isPending
+              ? 'btn-primary'
+              : 'cursor-not-allowed bg-dark-50/5 text-dark-500',
+          )}
+        >
+          {purchaseMutation.isPending ? (
+            <div className="h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+          ) : (
+            <>
+              {t('gift.giftButton')} {currentPrice > 0 ? formatPrice(currentPrice) : ''}
+            </>
+          )}
+        </button>
+      )}
     </div>
   );
 }
@@ -1319,21 +1318,16 @@ export default function GiftSubscription() {
   ];
 
   return (
-    <div className="min-h-dvh">
-      <div className="mx-auto max-w-2xl px-4 py-6">
+    <div>
+      <div className="mx-auto max-w-2xl">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="mb-6 flex items-center gap-3"
+          className="mb-6"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-500/20">
-            <GiftIcon className="h-5 w-5 text-accent-400" />
-          </div>
-          <h1 className="text-[22px] font-extrabold tracking-[-0.02em] text-dark-50 sm:text-[28px]">
-            {t('gift.pageTitle')}
-          </h1>
+          <PageHeader title={t('gift.pageTitle')} />
         </motion.div>
 
         {/* Tab bar */}

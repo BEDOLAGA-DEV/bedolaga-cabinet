@@ -2,6 +2,7 @@ import { uiLocale } from '@/utils/uiLocale';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { wheelApi, type WheelPrize, type SpinResult, type SpinHistoryItem } from '../api/wheel';
 import FortuneWheel from '../components/wheel/FortuneWheel';
 import WheelLegend from '../components/wheel/WheelLegend';
@@ -489,6 +490,12 @@ export default function Wheel() {
           <RefreshIcon className="h-7 w-7" />
         </div>
         <p className="text-lg text-dark-400">{t('wheel.errors.loadFailed')}</p>
+        <Link
+          to="/"
+          className="bc-btn-glass inline-flex h-11 items-center justify-center rounded-full px-6 text-sm font-medium"
+        >
+          {t('wheel.backHome')}
+        </Link>
       </div>
     );
   }
@@ -506,6 +513,12 @@ export default function Wheel() {
           <h1 className="mb-2 text-xl font-bold text-dark-50">{t('wheel.title')}</h1>
           <p className="text-dark-400">{t('wheel.disabled')}</p>
         </div>
+        <Link
+          to="/"
+          className="bc-btn-glass inline-flex h-11 items-center justify-center rounded-full px-6 text-sm font-medium"
+        >
+          {t('wheel.backHome')}
+        </Link>
       </div>
     );
   }

@@ -8,7 +8,7 @@ import { useCurrency } from '../../../hooks/useCurrency';
 import { usePromoDiscount } from '../../../hooks/usePromoDiscount';
 import { dailyPriceQuote } from './dailyPrice';
 import { cheapestPerMonth } from './cheapestPerMonth';
-import { StarIcon } from '@/components/icons';
+import { CheckIcon, StarIcon } from '@/components/icons';
 import type { Tariff, Subscription, PurchaseOptions } from '../../../types';
 import { tariffAction, type TariffActionKind } from './tariffAction';
 
@@ -173,7 +173,8 @@ export function TariffPickerGrid({
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="truncate text-base font-semibold text-dark-50">{tariff.name}</span>
               {current && (
-                <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-medium text-dark-200">
+                <span className="inline-flex items-center gap-1 rounded-full bg-accent-500/15 px-2 py-0.5 text-[11px] font-medium text-accent-300">
+                  <CheckIcon className="h-3 w-3" />
                   {t('subscription.currentTariff')}
                 </span>
               )}
@@ -181,15 +182,14 @@ export function TariffPickerGrid({
             </div>
             <div className="mt-0.5 flex flex-wrap gap-x-1.5 text-sm text-dark-400">
               <span className="whitespace-nowrap">
-                {tariffTrafficLabel(tariff.traffic_limit_gb, t)}
+                {tariffTrafficLabel(tariff.traffic_limit_gb, t)},
               </span>
-              <span aria-hidden="true">·</span>
               <span className="whitespace-nowrap">{devices}</span>
             </div>
           </div>
           <div className="shrink-0 text-right">
             {(price.from || price.was) && (
-              <div className="flex justify-end gap-1.5 text-[11px] leading-none text-dark-500">
+              <div className="flex justify-end gap-1.5 text-xs leading-none text-dark-400">
                 {price.from && <span>{t('subscription.from')}</span>}
                 {price.was && <span className="line-through">{price.was}</span>}
               </div>
@@ -253,11 +253,9 @@ export function TariffPickerGrid({
       }
     >
       {chosen.action === 'switch'
-        ? t(
-            switchSelection
-              ? 'subscription.switchTariff.choose'
-              : 'subscription.switchTariff.switch',
-          )
+        ? switchSelection
+          ? t('subscription.switchTariff.choose')
+          : t('subscription.switchTariff.switchTo', { name: chosen.tariff.name })
         : t(TARIFF_ACTION_LABEL[chosen.action as keyof typeof TARIFF_ACTION_LABEL])}
     </button>
   );

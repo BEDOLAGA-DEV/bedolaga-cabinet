@@ -772,7 +772,8 @@
       "addonsNotice": "Докупленные устройства и пакеты трафика не переносятся. При смене сбрасываются привязки устройств.",
       "totalNow": "К оплате сейчас",
       "balanceAfter": "Останется на балансе: {{amount}}",
-      "confirm": "Подтвердить смену тарифа"
+      "confirm": "Подтвердить смену тарифа",
+      "switchTo": "Перейти на «{{name}}»"
     },
     "switchTraffic": {
       "title": "Изменить трафик",
@@ -1694,7 +1695,8 @@
       "button": "Перейти к колесу"
     },
     "selectSubscription": "Выберите подписку",
-    "noPrizesConfigured": "Призы не настроены"
+    "noPrizesConfigured": "Призы не настроены",
+    "backHome": "На главную"
   },
   "admin": {
     "backgrounds": {
@@ -8784,7 +8786,8 @@
     "emailMergeCodeDescription": "Этот email уже привязан к другому аккаунту. Мы отправили на него код — введите его, чтобы подтвердить владение и объединить аккаунты.",
     "emailMergeCodeLabel": "Код из письма",
     "emailMergeConfirm": "Подтвердить и объединить",
-    "emailMergeCodeInvalid": "Неверный или просроченный код"
+    "emailMergeCodeInvalid": "Неверный или просроченный код",
+    "documents": "Документы"
   },
   "theme": {
     "colors": "Цвета темы",
@@ -8875,7 +8878,8 @@
     "trafficDiscount": "На трафик",
     "deviceDiscount": "На устройства",
     "periodDiscount": "За {{days}} дн.",
-    "noDiscounts": "Нет скидок"
+    "noDiscounts": "Нет скидок",
+    "noStatusYet": "Пока нет"
   },
   "onboarding": {
     "skip": "Пропустить",
@@ -9311,7 +9315,8 @@
     "scanDescription": "Наведите камеру на QR-код подарка",
     "scanNotRecognized": "В QR-коде нет кода подарка",
     "scanError": "Не удалось отсканировать",
-    "scanNoCamera": "Камера недоступна — введите код вручную"
+    "scanNoCamera": "Камера недоступна — введите код вручную",
+    "topUpMissing": "Пополнить на {{amount}}"
   },
   "news": {
     "title": "Новости и обновления",

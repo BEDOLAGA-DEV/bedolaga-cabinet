@@ -89,9 +89,15 @@ export default function Info() {
               </div>
               <div className="min-w-0 text-right">
                 <div className="text-xs text-dark-400">{t('info.currentStatus')}</div>
-                <div className="mt-1 truncate text-lg font-semibold text-accent-400">
-                  {loyaltyData.current_tier_name || '—'}
-                </div>
+                {loyaltyData.current_tier_name ? (
+                  <div className="mt-1 truncate text-lg font-semibold text-accent-400">
+                    {loyaltyData.current_tier_name}
+                  </div>
+                ) : (
+                  <div className="mt-1 text-sm font-medium text-dark-300">
+                    {t('info.noStatusYet')}
+                  </div>
+                )}
               </div>
             </div>
 

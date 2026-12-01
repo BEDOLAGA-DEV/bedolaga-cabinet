@@ -486,8 +486,11 @@ export default function Support() {
           )}
         </Card>
 
-        {/* Ticket Detail / Create Form */}
-        <Card className="lg:col-span-2">
+        {/* Ticket Detail / Create Form. На телефоне пустую заглушку «выберите
+            обращение» не показываем — список уже над ней. */}
+        <Card
+          className={`lg:col-span-2 ${!showCreateForm && !selectedTicket ? 'hidden lg:block' : ''}`}
+        >
           {showCreateForm ? (
             <div>
               <h2 className="mb-6 text-[17px] font-bold tracking-[-0.01em] text-dark-50">

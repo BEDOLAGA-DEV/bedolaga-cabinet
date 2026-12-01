@@ -742,7 +742,8 @@
       "addonsNotice": "Extra devices and traffic packages do not carry over. Switching resets registered devices.",
       "totalNow": "Pay now",
       "balanceAfter": "Balance after switching: {{amount}}",
-      "confirm": "Confirm plan change"
+      "confirm": "Confirm plan change",
+      "switchTo": "Switch to {{name}}"
     },
     "switchTraffic": {
       "title": "Change Traffic",
@@ -1653,7 +1654,8 @@
       "button": "Go to wheel"
     },
     "selectSubscription": "Select subscription",
-    "noPrizesConfigured": "No prizes configured"
+    "noPrizesConfigured": "No prizes configured",
+    "backHome": "Back to home"
   },
   "admin": {
     "backgrounds": {
@@ -8657,7 +8659,8 @@
     "emailMergeCodeDescription": "This email already belongs to another account. We sent a code to it — enter it to confirm ownership and merge the accounts.",
     "emailMergeCodeLabel": "Code from the email",
     "emailMergeConfirm": "Confirm and merge",
-    "emailMergeCodeInvalid": "Invalid or expired code"
+    "emailMergeCodeInvalid": "Invalid or expired code",
+    "documents": "Documents"
   },
   "theme": {
     "colors": "Theme Colors",
@@ -8746,7 +8749,8 @@
     "trafficDiscount": "Traffic",
     "deviceDiscount": "Devices",
     "periodDiscount": "{{days}} days",
-    "noDiscounts": "No discounts"
+    "noDiscounts": "No discounts",
+    "noStatusYet": "None yet"
   },
   "onboarding": {
     "skip": "Skip",
@@ -9174,7 +9178,8 @@
     "scanDescription": "Point the camera at the gift QR code",
     "scanNotRecognized": "No gift code in this QR",
     "scanError": "Could not scan",
-    "scanNoCamera": "Camera unavailable — enter the code manually"
+    "scanNoCamera": "Camera unavailable — enter the code manually",
+    "topUpMissing": "Top up {{amount}}"
   },
   "news": {
     "title": "News & Updates",

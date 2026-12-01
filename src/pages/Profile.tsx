@@ -38,6 +38,48 @@ import {
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 import { ActionButton, ListRow, PageHeader, Section } from '@/components/page/PageKit';
 
+/** Выбор из нескольких значений — пилюли вместо системного select. */
+function ChoiceChips({
+  label,
+  options,
+  value,
+  format,
+  onChange,
+}: {
+  label: string;
+  options: number[];
+  value: number;
+  format: (v: number) => string;
+  onChange: (v: number) => void;
+}) {
+  return (
+    <div className="space-y-2">
+      <p className="text-sm text-dark-400">{label}</p>
+      <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1.5">
+        {options.map((option) => {
+          const on = option === value;
+          return (
+            <button
+              key={option}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => onChange(option)}
+              className={`h-9 min-w-11 rounded-full px-3 text-sm font-medium tabular-nums transition-colors ${
+                on
+                  ? 'bg-accent-500 text-dark-950'
+                  : 'bg-[var(--bc-chip)] text-dark-200 hover:text-dark-50'
+              }`}
+            >
+              {format(option)}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export default function Profile() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -301,12 +343,14 @@ export default function Profile() {
             </div>
           </div>
           <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-dark-700/40 pt-4 text-[13px]">
-            <div className="min-w-0">
-              <dt className="text-dark-400">{t('profile.telegramId')}</dt>
-              <dd className="mt-0.5 truncate text-[15px] font-semibold text-dark-50 tabular-nums">
-                {user?.telegram_id ?? '—'}
-              </dd>
-            </div>
+            {user?.telegram_id != null && (
+              <div className="min-w-0">
+                <dt className="text-dark-400">{t('profile.telegramId')}</dt>
+                <dd className="mt-0.5 truncate text-[15px] font-semibold text-dark-50 tabular-nums">
+                  {user.telegram_id}
+                </dd>
+              </div>
+            )}
             <div className="min-w-0">
               <dt className="text-dark-400">{t('profile.registeredAt')}</dt>
               <dd className="mt-0.5 text-[15px] font-semibold text-dark-50 tabular-nums">
@@ -625,24 +669,13 @@ export default function Profile() {
                   />
                 </div>
                 {notificationSettings.subscription_expiry_enabled && (
-                  <div className="flex items-center gap-3 pl-4">
-                    <span className="text-sm text-dark-400">
-                      {t('profile.notifications.daysBeforeExpiry')}
-                    </span>
-                    <select
-                      value={notificationSettings.subscription_expiry_days}
-                      onChange={(e) =>
-                        handleNotificationValue('subscription_expiry_days', Number(e.target.value))
-                      }
-                      className="input w-20 py-1"
-                    >
-                      {[1, 2, 3, 5, 7, 14].map((d) => (
-                        <option key={d} value={d}>
-                          {d}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  <ChoiceChips
+                    label={t('profile.notifications.daysBeforeExpiry')}
+                    options={[1, 2, 3, 5, 7, 14]}
+                    value={notificationSettings.subscription_expiry_days}
+                    format={(d) => String(d)}
+                    onChange={(v) => handleNotificationValue('subscription_expiry_days', v)}
+                  />
                 )}
               </div>
 
@@ -665,24 +698,13 @@ export default function Profile() {
                   />
                 </div>
                 {notificationSettings.traffic_warning_enabled && (
-                  <div className="flex items-center gap-3 pl-4">
-                    <span className="text-sm text-dark-400">
-                      {t('profile.notifications.atPercent')}
-                    </span>
-                    <select
-                      value={notificationSettings.traffic_warning_percent}
-                      onChange={(e) =>
-                        handleNotificationValue('traffic_warning_percent', Number(e.target.value))
-                      }
-                      className="input w-20 py-1"
-                    >
-                      {[50, 70, 80, 90, 95].map((p) => (
-                        <option key={p} value={p}>
-                          {p}%
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  <ChoiceChips
+                    label={t('profile.notifications.atPercent')}
+                    options={[50, 70, 80, 90, 95]}
+                    value={notificationSettings.traffic_warning_percent}
+                    format={(p) => `${p}%`}
+                    onChange={(v) => handleNotificationValue('traffic_warning_percent', v)}
+                  />
                 )}
               </div>
 
@@ -760,8 +782,10 @@ export default function Profile() {
 
       {/* ─── Документы ─── */}
       <motion.div variants={staggerItem}>
-        <Card className="p-6">
-          <h2 className="mb-4 text-[17px] font-bold tracking-[-0.01em] text-dark-50">Документы</h2>
+        <Card>
+          <h2 className="mb-4 text-[17px] font-bold tracking-[-0.01em] text-dark-50">
+            {t('profile.documents')}
+          </h2>
           <LegalDocumentLinks />
         </Card>
       </motion.div>
