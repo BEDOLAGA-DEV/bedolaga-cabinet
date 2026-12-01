@@ -55,15 +55,15 @@ export default function LanguageSwitcher() {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="bc-icon-btn flex h-10 items-center gap-1.5 rounded-full border px-3 py-2 text-sm transition-colors"
+        className="bc-icon-btn flex h-10 w-10 items-center justify-center gap-1.5 rounded-full border text-sm transition-colors sm:w-auto sm:px-3"
         aria-label={t('common.changeLanguage')}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
       >
-        <span>{currentLang.flag}</span>
-        <span className="font-medium">{currentLang.code.toUpperCase()}</span>
+        <span className="text-base leading-none sm:text-sm">{currentLang.flag}</span>
+        <span className="hidden font-medium sm:inline">{currentLang.code.toUpperCase()}</span>
         <ChevronDownIcon
-          className={`h-3.5 w-3.5 opacity-60 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+          className={`hidden h-3.5 w-3.5 opacity-60 transition-transform duration-200 sm:block ${isOpen ? 'rotate-180' : ''}`}
         />
       </button>
 

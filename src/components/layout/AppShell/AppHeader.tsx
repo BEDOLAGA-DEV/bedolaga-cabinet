@@ -183,12 +183,15 @@ export function AppHeader({
           className="mx-auto w-full pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))]"
           onClick={() => mobileMenuOpen && setMobileMenuOpen(false)}
         >
-          <div className="flex h-16 items-center justify-between">
+          <div className="flex h-16 items-center justify-between gap-2 min-[360px]:gap-3">
             {/* Logo */}
             <Link
               to="/"
               onClick={() => setMobileMenuOpen(false)}
-              className={cn('flex flex-shrink-0 items-center gap-2.5', !appName && 'mr-4')}
+              className={cn(
+                'flex flex-shrink-0 items-center gap-2 min-[360px]:gap-2.5',
+                !appName && 'mr-4',
+              )}
             >
               <div
                 className="bc-logo-tile relative flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl bg-dark-800/80"
@@ -218,14 +221,14 @@ export function AppHeader({
                 )}
               </div>
               {appName && (
-                <span className="whitespace-nowrap text-base font-semibold text-dark-100">
+                <span className="whitespace-nowrap text-sm font-semibold text-dark-100 min-[360px]:text-[15px] min-[380px]:text-base">
                   <BrandName markup={appNameMarkup} />
                 </span>
               )}
             </Link>
 
             {/* Right side */}
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1 min-[360px]:gap-1.5">
               {/* Command palette trigger (web only) */}
               {platform !== 'telegram' && (
                 <button

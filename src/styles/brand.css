@@ -324,6 +324,15 @@ html:not(.light) .bc-logo-tile {
   background: rgba(var(--color-dark-50), 0.06) !important;
   box-shadow: inset 0 0 0 1px rgba(var(--color-dark-50), 0.08) !important;
 }
+/* самые узкие телефоны (320–359px): кнопки шапки и плитка логотипа чуть меньше,
+   чтобы надпись бренда и меню помещались целиком */
+@media (max-width: 359px) {
+  html:not(.light) .bc-icon-btn,
+  html:not(.light) .bc-logo-tile {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
 html:not(.light) .mobile-menu-content {
   border-top-color: rgba(var(--color-dark-50), 0.06);
   background: rgba(var(--color-dark-950), 0.97);
