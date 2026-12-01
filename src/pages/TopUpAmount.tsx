@@ -18,7 +18,7 @@ import { useCloseOnSuccessNotification } from '../store/successNotification';
 import { useHaptic, usePlatform } from '@/platform';
 import { staggerContainer, staggerItem } from '@/components/motion/transitions';
 import type { PaymentMethod, PaymentMethodOption } from '../types';
-import BentoCard from '../components/ui/BentoCard';
+import PaymentMethodIcon from '@/components/PaymentMethodIcon';
 import { saveTopUpPendingInfo } from '../utils/topUpStorage';
 import { getSafeRedirectPath } from '../utils/safeRedirect';
 import { openPaymentUrl } from '../utils/openPaymentUrl';
@@ -26,22 +26,30 @@ import { getApiErrorMessage } from '../utils/api-error';
 import { copyToClipboard } from '@/utils/clipboard';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 import {
-  CardIcon,
   CheckIcon,
   CopyIcon,
+  CreditCardIcon,
   CryptoIcon,
   ExclamationIcon,
   ExternalLinkIcon,
-  SparklesIcon,
-  StarIcon,
+  GlobeIcon,
+  QrCodeIcon,
+  WalletIcon,
 } from '@/components/icons';
 
-const getMethodIcon = (methodId: string) => {
-  const id = methodId.toLowerCase();
-  if (id.includes('stars')) return <StarIcon />;
-  if (id.includes('crypto') || id.includes('ton') || id.includes('usdt')) return <CryptoIcon />;
-  return <CardIcon />;
+/** Значок варианта оплаты по id и названию из API — только оформление, на выбор не влияет. */
+const getOptionIcon = (optionId: string, optionName = '') => {
+  const key = `${optionId} ${optionName}`.toLowerCase();
+  if (/sbp|сбп|qr/.test(key)) return QrCodeIcon;
+  if (/crypto|крипт|usdt|\bton\b/.test(key)) return CryptoIcon;
+  if (/international|intl|foreign|междунар|зарубеж/.test(key)) return GlobeIcon;
+  if (/wallet|yoomoney|юmoney|кошел/.test(key)) return WalletIcon;
+  return CreditCardIcon;
 };
+
+/** Название варианта из API без эмодзи в начале («🏦 СБП» → «СБП»): значок рисуем сами. */
+const optionLabel = (name: string) =>
+  name.replace(/^(?:\p{Extended_Pictographic}|\u{FE0F}|\u{200D}|\s)+/u, '') || name;
 
 const getPreferredOptionId = (options?: PaymentMethod['options']) => {
   if (!options || options.length === 0) return null;
@@ -162,6 +170,53 @@ export default function TopUpAmount() {
   const [qrPayload, setQrPayload] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [isInputFocused, setIsInputFocused] = useState(false);
+  // Клавиатура на телефоне: после фокуса подкручиваем страницу, чтобы над ней
+  // были видны и сумма, и «Пополнить». Запас снизу даёт место для прокрутки на
+  // коротком экране; убираем его с задержкой — иначе при нажатии «Пополнить»
+  // (поле теряет фокус раньше клика) страница сжалась бы и кнопка уехала из-под пальца.
+  const amountCardRef = useRef<HTMLDivElement>(null);
+  const submitRef = useRef<HTMLButtonElement>(null);
+  const [keyboardSpace, setKeyboardSpace] = useState(false);
+  const spaceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (spaceTimer.current) clearTimeout(spaceTimer.current);
+    },
+    [],
+  );
+  const revealAmountAndSubmit = useCallback(() => {
+    const btn = submitRef.current;
+    const card = amountCardRef.current;
+    if (!btn || !card) return;
+    const vv = window.visualViewport;
+    const viewTop = vv ? vv.offsetTop : 0;
+    const viewBottom = viewTop + (vv ? vv.height : window.innerHeight);
+    const need = btn.getBoundingClientRect().bottom + 16 - viewBottom;
+    // Не дальше, чем пока верх карточки с суммой остаётся на экране.
+    const room = card.getBoundingClientRect().top - viewTop - 8;
+    const by = Math.min(need, room);
+    if (by > 1) window.scrollBy({ top: by, behavior: 'smooth' });
+  }, []);
+  const handleAmountFocus = useCallback(() => {
+    setIsInputFocused(true);
+    if (spaceTimer.current) clearTimeout(spaceTimer.current);
+    if (typeof window.matchMedia !== 'function' || !window.matchMedia('(pointer: coarse)').matches)
+      return;
+    setKeyboardSpace(true);
+    const vv = window.visualViewport;
+    const onResize = () => revealAmountAndSubmit();
+    vv?.addEventListener('resize', onResize, { once: true });
+    // Клавиатура выезжает ~250–350 мс; в Telegram resize бывает не всегда.
+    setTimeout(() => {
+      vv?.removeEventListener('resize', onResize);
+      revealAmountAndSubmit();
+    }, 380);
+  }, [revealAmountAndSubmit]);
+  const handleAmountBlur = useCallback(() => {
+    setIsInputFocused(false);
+    if (spaceTimer.current) clearTimeout(spaceTimer.current);
+    spaceTimer.current = setTimeout(() => setKeyboardSpace(false), 450);
+  }, []);
   // Canonical RUB amount when the user picked a quick-amount chip. The input shows a
   // rounded display-currency value; validating/charging the canonical RUB avoids the FX
   // round-trip that could push a min-amount chip just below the allowed minimum. Cleared
@@ -473,20 +528,12 @@ export default function TopUpAmount() {
       initial="initial"
       animate="animate"
     >
-      {/* Header icon and method */}
-      <motion.div variants={staggerItem} className="flex items-center gap-4 pb-1">
-        <div
-          className={`flex h-14 w-14 items-center justify-center rounded-2xl ${
-            isStarsMethod
-              ? 'bg-gradient-to-br from-yellow-500/20 to-orange-500/20 text-yellow-400'
-              : 'bg-gradient-to-br from-accent-500/20 to-accent-600/20 text-accent-400'
-          }`}
-        >
-          <div className="flex h-7 w-7 items-center justify-center">{getMethodIcon(method.id)}</div>
-        </div>
-        <div className="flex-1">
-          <h3 className="text-lg font-bold text-dark-100">{methodName}</h3>
-          <p className="text-sm text-dark-400">
+      {/* Шапка: логотип способа и лимиты — как строка в списке способов */}
+      <motion.div variants={staggerItem} className="flex items-center gap-3.5">
+        <PaymentMethodIcon method={methodKey} className="h-11 w-11 shrink-0" />
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-lg font-bold text-dark-50">{methodName}</h3>
+          <p className="text-sm tabular-nums text-dark-400">
             {formatAmount(minRubles, 0)} – {formatAmount(maxRubles, 0)}
             {'\u00A0'}
             {currencySymbol}
@@ -494,31 +541,78 @@ export default function TopUpAmount() {
         </div>
       </motion.div>
 
-      {/* Payment options (if any) */}
+      {/* Варианты оплаты из API: два — капсула-переключатель, больше — список */}
       {hasOptions && orderedOptions.length > 0 && (
         <motion.div variants={staggerItem} className="space-y-2">
-          <label className="text-sm font-medium text-dark-400">{t('balance.paymentMethod')}</label>
-          <div className="grid grid-cols-2 gap-2">
-            {orderedOptions.map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setSelectedOption(opt.id)}
-                className={`relative rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200 ${
-                  selectedOption === opt.id
-                    ? 'bg-accent-500/15 text-accent-400 ring-2 ring-accent-500/40'
-                    : 'border border-dark-700/50 bg-dark-800/70 text-dark-300 hover:bg-dark-700/70'
-                }`}
-              >
-                {opt.name}
-                {selectedOption === opt.id && (
-                  <span className="absolute right-1.5 top-1.5">
-                    <span className="block h-2 w-2 rounded-full bg-accent-500" />
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
+          <div className="px-1 text-sm font-medium text-dark-400">{t('balance.paymentMethod')}</div>
+          {orderedOptions.length === 2 ? (
+            <div
+              className="grid grid-cols-2 gap-1 rounded-full p-1"
+              style={{ background: 'var(--bc-chip)' }}
+            >
+              {orderedOptions.map((opt) => {
+                const on = selectedOption === opt.id;
+                const Icon = getOptionIcon(opt.id, opt.name);
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setSelectedOption(opt.id)}
+                    className={`relative flex h-11 min-w-0 items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold transition-colors duration-200 ${
+                      on ? 'text-dark-950' : 'text-dark-300 hover:text-dark-100'
+                    }`}
+                  >
+                    {on && (
+                      <motion.span
+                        layoutId="topup-option-thumb"
+                        className="absolute inset-0 rounded-full bg-dark-50"
+                        transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+                      />
+                    )}
+                    <Icon className="relative h-4 w-4 shrink-0" />
+                    <span className="relative truncate">{optionLabel(opt.name)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="bc-tariff-list">
+              {orderedOptions.map((opt) => {
+                const on = selectedOption === opt.id;
+                const Icon = getOptionIcon(opt.id, opt.name);
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setSelectedOption(opt.id)}
+                    className={`bc-tariff-row flex w-full items-center gap-3 text-start ${on ? 'is-on' : ''}`}
+                  >
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+                        on ? 'bg-accent-500/15 text-accent-400' : 'text-dark-300'
+                      }`}
+                      style={on ? undefined : { background: 'var(--bc-chip)' }}
+                    >
+                      <Icon className="h-[18px] w-[18px]" />
+                    </span>
+                    <span className="min-w-0 flex-1 truncate font-semibold text-dark-50">
+                      {optionLabel(opt.name)}
+                    </span>
+                    <span
+                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
+                        on ? 'bg-accent-500 text-white' : 'border border-dark-600'
+                      }`}
+                      aria-hidden="true"
+                    >
+                      {on && <CheckIcon className="h-3 w-3" />}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </motion.div>
       )}
 
@@ -551,116 +645,127 @@ export default function TopUpAmount() {
         </motion.div>
       )}
 
-      {/* Amount input + Submit button - inline */}
-      <motion.div variants={staggerItem} className="space-y-2">
-        <label className="text-sm font-medium text-dark-400">{t('balance.enterAmount')}</label>
-        <div className="flex gap-2">
-          <div
-            className={`relative flex-1 rounded-2xl transition-all duration-200 ${
-              isInputFocused
-                ? 'bg-dark-800 ring-2 ring-accent-500/50'
-                : 'border border-dark-700/50 bg-dark-800/70'
-            }`}
-          >
-            <input
-              ref={inputRef}
-              type="number"
-              inputMode="decimal"
-              enterKeyHint="done"
-              value={amount}
-              onChange={(e) => {
-                setAmount(e.target.value);
-                setQuickRub(null);
-              }}
-              onFocus={() => setIsInputFocused(true)}
-              onBlur={() => setIsInputFocused(false)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  handleSubmit();
-                }
-              }}
-              placeholder="0"
-              className="h-14 w-full bg-transparent px-4 pr-12 text-xl font-bold text-dark-100 placeholder:text-dark-600 focus:outline-none"
-              autoComplete="off"
-            />
-            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-base font-semibold text-dark-500">
-              {currencySymbol}
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={handleSubmit}
-            disabled={isPending || !amount || parseFloat(amount) <= 0}
-            className={`flex h-14 shrink-0 items-center justify-center gap-2 overflow-hidden rounded-2xl px-6 text-base font-bold transition-colors duration-200 ${
-              isPending || !amount || parseFloat(amount) <= 0
-                ? 'cursor-not-allowed bg-dark-700 text-dark-500'
-                : isStarsMethod
-                  ? 'bg-gradient-to-r from-yellow-500 to-orange-500 text-white shadow-lg shadow-yellow-500/25 hover:from-yellow-400 hover:to-orange-400 active:from-yellow-600 active:to-orange-600'
-                  : 'bg-accent-500 text-on-accent shadow-lg shadow-accent-500/25 transition-colors hover:bg-accent-400 active:bg-accent-600'
-            }`}
-          >
-            {isPending ? (
-              <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-            ) : (
-              <>
-                <SparklesIcon className="h-4 w-4" />
-                <span>{t('balance.topUp')}</span>
-              </>
-            )}
-          </button>
+      {/* Сумма — главное на экране: крупно по центру, как «359 дней» на главной */}
+      <motion.div
+        ref={amountCardRef}
+        variants={staggerItem}
+        className="bc-card rounded-3xl px-5 pb-5 pt-6"
+      >
+        <label
+          htmlFor="topup-amount"
+          className="block text-center text-sm font-medium text-dark-400"
+        >
+          {t('balance.enterAmount')}
+        </label>
+        <div
+          className="mt-2 flex cursor-text items-baseline justify-center gap-2"
+          onClick={() => inputRef.current?.focus()}
+        >
+          <input
+            id="topup-amount"
+            ref={inputRef}
+            type="number"
+            inputMode="decimal"
+            enterKeyHint="done"
+            value={amount}
+            onChange={(e) => {
+              setAmount(e.target.value);
+              setQuickRub(null);
+            }}
+            onFocus={handleAmountFocus}
+            onBlur={handleAmountBlur}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                handleSubmit();
+              }
+            }}
+            placeholder="0"
+            style={{ width: `${Math.max(amount.length, 1) + 0.15}ch` }}
+            className="min-w-[1ch] max-w-full appearance-none bg-transparent p-0 text-center text-[48px] font-extrabold leading-none tracking-[-0.03em] text-dark-50 tabular-nums placeholder:text-dark-600 focus:outline-none sm:text-[56px] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+            autoComplete="off"
+          />
+          <span className="text-[28px] font-bold leading-none text-dark-500 sm:text-[32px]">
+            {currencySymbol}
+          </span>
         </div>
-      </motion.div>
+        <div
+          className={`mx-auto mt-3 h-0.5 w-16 rounded-full transition-colors duration-200 ${
+            isInputFocused ? 'bg-accent-500' : 'bg-dark-700'
+          }`}
+          aria-hidden="true"
+        />
 
-      {/* Quick amount buttons */}
-      {quickAmounts.length > 0 && (
-        <motion.div variants={staggerItem} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {quickAmounts.map((a) => {
-            const val = getQuickValue(a);
-            const isSelected = amount === val;
-            return (
-              <BentoCard
-                key={a}
-                as="button"
-                type="button"
-                onClick={() => {
-                  setAmount(val);
-                  setQuickRub(a);
-                  inputRef.current?.blur();
-                  if (needsPaymentPhone && !isValidPaymentPhone(paymentPhone)) {
-                    setError(t('balance.paymentPhoneInvalid'));
-                    return;
-                  }
-                  if (
-                    method.id === 'antilopay' &&
-                    (!customerEmail.trim() || !emailRef.current?.checkValidity())
-                  ) {
-                    setError(t('balance.paymentEmailInvalid'));
-                    emailRef.current?.focus();
-                    return;
-                  }
-                }}
-                hover
-                glow={isSelected}
-                className={`flex flex-col items-center justify-center px-2 py-3 ${
-                  isSelected ? 'border-accent-500/50 bg-accent-500/10' : ''
-                }`}
-              >
-                <span
-                  className={`text-base font-bold ${isSelected ? 'text-accent-400' : 'text-dark-200'}`}
+        {/* Быстрые суммы — капсулы в одну строку */}
+        {quickAmounts.length > 0 && (
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
+            {quickAmounts.map((a) => {
+              const val = getQuickValue(a);
+              const isSelected = amount === val;
+              return (
+                <button
+                  key={a}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => {
+                    setAmount(val);
+                    setQuickRub(a);
+                    inputRef.current?.blur();
+                    if (needsPaymentPhone && !isValidPaymentPhone(paymentPhone)) {
+                      setError(t('balance.paymentPhoneInvalid'));
+                      return;
+                    }
+                    if (
+                      method.id === 'antilopay' &&
+                      (!customerEmail.trim() || !emailRef.current?.checkValidity())
+                    ) {
+                      setError(t('balance.paymentEmailInvalid'));
+                      emailRef.current?.focus();
+                      return;
+                    }
+                  }}
+                  className={`h-9 rounded-full border px-4 text-sm font-semibold tabular-nums transition-colors duration-200 ${
+                    isSelected
+                      ? 'border-accent-500/40 bg-accent-500/15 text-accent-400'
+                      : 'border-dark-700/60 text-dark-200 hover:border-dark-600 hover:text-dark-50'
+                  }`}
                 >
                   {formatAmount(a, 0)}
-                </span>
-                <span
-                  className={`mt-0.5 text-xs ${isSelected ? 'text-accent-400' : 'text-dark-500'}`}
-                >
+                  {'\u00A0'}
+                  {currencySymbol}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </motion.div>
+
+      {/* Оплата — белая главная кнопка на всю ширину, с суммой */}
+      <motion.div variants={staggerItem}>
+        <button
+          ref={submitRef}
+          type="button"
+          onClick={handleSubmit}
+          disabled={isPending || !amount || parseFloat(amount) <= 0}
+          aria-label={t('balance.topUp')}
+          className="bc-btn-main inline-flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {isPending ? (
+            <span className="h-5 w-5 animate-spin rounded-full border-2 border-dark-950/25 border-t-dark-950" />
+          ) : (
+            <>
+              <span>{t('balance.topUp')}</span>
+              {amount && parseFloat(amount) > 0 && (
+                <span className="tabular-nums opacity-60">
+                  {formatAmount(convertToRub(parseFloat(amount)), currencyDecimals)}
+                  {'\u00A0'}
                   {currencySymbol}
                 </span>
-              </BentoCard>
-            );
-          })}
-        </motion.div>
-      )}
+              )}
+            </>
+          )}
+        </button>
+      </motion.div>
 
       {/* Error message */}
       {error && (
@@ -728,6 +833,8 @@ export default function TopUpAmount() {
           </div>
         </motion.div>
       )}
+      {/* Запас под клавиатуру, пока вводят сумму (только сенсорные экраны) */}
+      {keyboardSpace && <div aria-hidden="true" className="h-[45vh] lg:hidden" />}
     </motion.div>
   );
 }

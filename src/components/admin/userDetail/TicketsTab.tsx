@@ -179,7 +179,7 @@ function TicketChat({
           type="button"
           onClick={onBack}
           aria-label={t('common.back')}
-          className="btn-secondary h-10 w-10 shrink-0 p-0"
+          className="bc-back btn-secondary h-10 w-10 shrink-0 p-0"
         >
           <BackIcon className="h-4 w-4" />
         </button>

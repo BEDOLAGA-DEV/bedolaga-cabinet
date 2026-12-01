@@ -98,7 +98,7 @@ export default function ConnectDeviceTile({
           </div>
           {isAtDeviceLimit && (
             <div
-              className="mt-1 text-[10px] font-medium"
+              className="mt-1 text-[11px] font-medium"
               style={{ color: 'rgb(var(--color-warning-400))' }}
             >
               {t('dashboard.deviceLimitReached')}

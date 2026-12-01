@@ -27,7 +27,7 @@ import PendingGiftCard from '../components/dashboard/PendingGiftCard';
 import SubscriptionListCard from '../components/subscription/SubscriptionListCard';
 import { DeviceLimitSheet } from '../components/subscription/DeviceLimitSheet';
 import { API } from '../config/constants';
-import { ChevronRightIcon, StarIcon, LockIcon } from '@/components/icons';
+import { ChevronRightIcon, StarIcon, LockIcon, WheelIcon } from '@/components/icons';
 import { authApi } from '../api/auth';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 import { safeLocal } from '../utils/safeStorage';
@@ -324,7 +324,7 @@ export default function Dashboard() {
     <div className="space-y-6">
       {/* Header */}
       <div data-onboarding="welcome">
-        <h1 className="text-2xl font-bold text-dark-50 sm:text-3xl">
+        <h1 className="text-[22px] font-extrabold tracking-[-0.02em] text-dark-50 sm:text-[28px]">
           {userName ? t('dashboard.welcome', { name: userName }) : t('dashboard.welcomeNoName')}
         </h1>
         <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -333,12 +333,12 @@ export default function Dashboard() {
             <span
               className="inline-flex max-w-[160px] items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
               style={{
-                background: 'rgba(var(--color-accent-400), 0.1)',
-                border: '1px solid rgba(var(--color-accent-400), 0.2)',
-                color: 'rgb(var(--color-accent-400))',
+                background: 'var(--bc-chip)',
+                border: '1px solid rgba(var(--color-dark-50), 0.1)',
+                color: 'rgb(var(--color-dark-200))',
               }}
             >
-              <StarIcon filled className="h-2.5 w-2.5 shrink-0" />
+              <StarIcon filled className="h-2.5 w-2.5 shrink-0 text-accent-400" />
               <span className="truncate">{promoGroupData.group_name}</span>
             </span>
           )}
@@ -395,10 +395,13 @@ export default function Dashboard() {
       {showLinkAccountBanner && (
         <Link
           to="/profile/accounts"
-          className="group flex flex-col gap-3 rounded-2xl border border-accent-500/30 bg-accent-500/10 p-4 transition-colors hover:bg-accent-500/15 sm:flex-row sm:items-center"
+          className="bento-card-hover group flex flex-col gap-3 !p-4 sm:flex-row sm:items-center"
         >
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-500/20 text-accent-400">
+            <div
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-accent-400"
+              style={{ background: 'var(--bc-chip)' }}
+            >
               <LockIcon className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
@@ -408,7 +411,7 @@ export default function Dashboard() {
               </p>
             </div>
           </div>
-          <span className="whitespace-nowrap rounded-xl bg-accent-500 px-3.5 py-2 text-center text-sm font-semibold text-on-accent shadow-linear-sm transition-colors group-hover:bg-accent-600 sm:shrink-0">
+          <span className="whitespace-nowrap rounded-full border border-dark-700 bg-dark-800/60 px-4 py-2 text-center text-sm font-medium text-dark-50 transition-colors group-hover:bg-dark-700 sm:shrink-0">
             {t('dashboard.linkAccountBanner.cta')}
           </span>
         </Link>
@@ -549,7 +552,12 @@ export default function Dashboard() {
       {wheelConfig?.is_enabled && (
         <Link to="/wheel" className="bento-card-hover group flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <span className="text-3xl">🎰</span>
+            <span
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-accent-400"
+              style={{ background: 'var(--bc-chip)' }}
+            >
+              <WheelIcon className="h-5 w-5" />
+            </span>
             <div className="min-w-0 flex-1">
               <h3 className="text-base font-semibold text-dark-100">{t('wheel.banner.title')}</h3>
               <p className="text-sm text-dark-400">{t('wheel.banner.description')}</p>

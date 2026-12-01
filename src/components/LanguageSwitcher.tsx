@@ -47,7 +47,7 @@ export default function LanguageSwitcher() {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`flex items-center gap-1.5 rounded-xl border px-2.5 py-2 text-sm transition-all ${
+        className={`bc-icon-btn flex h-10 items-center gap-1.5 rounded-xl border px-3 py-2 text-sm transition-all ${
           isOpen
             ? 'border-dark-600 bg-dark-700'
             : 'border-dark-700/50 bg-dark-800/50 hover:border-dark-600 hover:bg-dark-700'

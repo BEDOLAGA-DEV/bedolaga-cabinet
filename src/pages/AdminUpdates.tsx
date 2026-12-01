@@ -242,7 +242,7 @@ export default function AdminUpdates() {
       <div className="flex items-center gap-3">
         <button
           onClick={() => navigate('/admin')}
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-dark-700/50 bg-dark-800/40 transition-colors hover:border-dark-600 hover:bg-dark-800"
+          className="bc-back flex h-9 w-9 items-center justify-center rounded-full border border-dark-700/50 bg-dark-800/40 transition-colors hover:border-dark-600 hover:bg-dark-800"
         >
           <BackIcon />
         </button>

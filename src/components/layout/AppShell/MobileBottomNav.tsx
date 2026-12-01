@@ -43,7 +43,7 @@ export function MobileBottomNav({ items, isMenuOpen = false }: MobileBottomNavPr
   return (
     <nav
       className={cn(
-        'fixed z-50 transition-all duration-200 lg:hidden',
+        'bc-tabbar fixed z-50 transition-all duration-200 lg:hidden',
         'bg-dark-900/95 backdrop-blur-linear',
         'border border-dark-700/30',
         isKeyboardOpen || isMenuOpen ? HIDDEN_UNDER_KEYBOARD : 'opacity-100',
@@ -57,8 +57,9 @@ export function MobileBottomNav({ items, isMenuOpen = false }: MobileBottomNavPr
         // справа около 59pt, панель не должна уходить под чёлку и углы.
         left: 'max(16px, env(safe-area-inset-left, 0px))',
         right: 'max(16px, env(safe-area-inset-right, 0px))',
-        borderRadius: 'var(--bento-radius, 24px)',
-        padding: '8px 4px',
+        // Панель — капсула; подсветка внутри — тоже капсула с тем же центром.
+        borderRadius: 9999,
+        padding: '6px',
         boxShadow: '0 4px 30px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05) inset',
       }}
     >
@@ -78,15 +79,19 @@ export function MobileBottomNav({ items, isMenuOpen = false }: MobileBottomNavPr
                 // «Колесо удачи» заходила на соседа. Боковых полей нет (подсветка —
                 // по всему пункту), подпись короткая (navShort), а если и она не
                 // влезла — многоточие, не наезд.
-                'relative flex min-w-0 flex-1 flex-col items-center justify-center rounded-2xl px-0 py-2.5 transition-all duration-200',
+                'relative flex min-w-0 flex-1 flex-col items-center justify-center rounded-full px-0 py-2.5 transition-colors duration-200',
                 isActive(item.path) ? 'text-accent-400' : 'text-dark-400 hover:text-dark-200',
               )}
             >
               {isActive(item.path) && (
+                // Скругление задаём в style: framer-motion при переезде
+                // масштабирует блок и корректирует только такой радиус — иначе
+                // углы плющились, а пружина с отскоком «прыгала».
                 <motion.div
                   layoutId="bottom-nav-active"
-                  className="absolute inset-0 rounded-2xl bg-accent-500/15"
-                  transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                  className="bc-tabbar-pill absolute inset-0 bg-accent-500/15"
+                  style={{ borderRadius: 9999 }}
+                  transition={{ type: 'spring', bounce: 0, duration: 0.32 }}
                 />
               )}
               <Icon className="relative z-10 h-5 w-5" />

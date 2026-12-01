@@ -22,7 +22,8 @@ import type { Subscription, TrialInfo } from '@/types';
 import i18n from '@/i18n';
 import { formatTraffic } from '@/utils/formatTraffic';
 import { uiLocale } from '@/utils/uiLocale';
-import { BUTTON_BASE, TONE } from '@/components/page/tone';
+import { BUTTON_BASE, NEUTRAL_BUTTON, TONE } from '@/components/page/tone';
+import { DayDots, litDots, type DayDotsVariant } from '@/components/brand/DayDots';
 import {
   connectPath,
   homeState,
@@ -60,9 +61,37 @@ export interface HomeOverviewProps {
   promo?: ReactNode;
 }
 
-/** Активная подписка — «зелёная точка»; остальное по цвету состояния. */
-const STATUS_DOT: Partial<Record<HomeKind, string>> = { active: 'bg-success-500' };
-const STATUS_TEXT: Partial<Record<HomeKind, string>> = { active: 'text-success-400' };
+/**
+ * Кнопки плитки статуса: «Подключить» и «Попробовать» — белая основная, как на
+ * сайте; продление и тарифы — оранжевая (акцент). Вторая — светлое стекло.
+ */
+const WHITE_BUTTON = 'bc-btn-main';
+const isWhiteAction = (a: HomeAction) => a.label === 'connect' || a.label === 'tryFree';
+
+/** Точки-дни по состоянию: трафик кончился — приглушённо, срок кончился — погасли. */
+const DOTS_VARIANT: Record<HomeKind, DayDotsVariant> = {
+  none: 'live',
+  trial: 'live',
+  active: 'live',
+  expiring: 'live',
+  limited: 'dim',
+  expired: 'off',
+};
+
+/** «23 дня» → число крупно, слово мельче. Без числа в строке — как есть. */
+function splitCount(text: string, value: number | null): [string, string, string] | null {
+  if (value === null) return null;
+  const digits = String(value);
+  const at = text.indexOf(digits);
+  if (at < 0) return null;
+  return [text.slice(0, at), digits, text.slice(at + digits.length)];
+}
+
+/** «2 из 3», «240 ₽» → первое число крупно, остальное мельче. */
+function splitLead(text: string): [string, string] {
+  const m = /^([+\-−]?[\d\s\u00a0.,]*\d)(.*)$/su.exec(text);
+  return m ? [m[1], m[2]] : [text, ''];
+}
 
 function formatDate(iso: string | null | undefined): string {
   if (!iso) return '';
@@ -99,7 +128,9 @@ export function HomeOverview(props: HomeOverviewProps) {
   const atDeviceLimit = deviceLimit > 0 && devicesTotal >= deviceLimit;
   const state = homeState(sub, { trialAvailable: !!props.freeTrial, atDeviceLimit });
   const tone = TONE[state.tone];
-  const money = (rub: number) => `${formatAmount(rub)} ${currencySymbol}`;
+  // Целые рубли — без «,00»: «240 ₽», а не «240,00 ₽».
+  const money = (rub: number) =>
+    `${formatAmount(rub, Number.isInteger(rub) ? 0 : 2)} ${currencySymbol}`;
 
   const statusText = t(`home.status.${state.kind}`);
   const tariffName = sub && !sub.is_trial ? sub.tariff_name : null;
@@ -108,6 +139,8 @@ export function HomeOverview(props: HomeOverviewProps) {
   /** Число внутри big для подсчёта; null — в строке числа нет. */
   let bigCount: number | null = null;
   let sub1: string;
+  /** Подписи справа от числа дней: «до 24 декабря», «автоплатёж включён». */
+  let sideParts: string[] | null = null;
   if (!sub) {
     bigCount = props.freeTrial ? props.freeTrial.duration_days : null;
     big = props.freeTrial
@@ -131,22 +164,21 @@ export function HomeOverview(props: HomeOverviewProps) {
       sub.days_left >= 1
         ? t('home.big.days', { count: sub.days_left })
         : t('home.big.hours', { count: Math.max(1, sub.hours_left) });
-    sub1 = [
+    sideParts = [
       t('home.sub.until', { date: formatDate(sub.end_date) }),
       !sub.is_trial && sub.autopay_enabled ? t('home.sub.autopayOn') : '',
-    ]
-      .filter(Boolean)
-      .join(' · ');
+    ].filter(Boolean);
+    sub1 = sideParts.join(' · ');
   }
 
   const renderAction = (a: HomeAction, kind: 'primary' | 'secondary') => {
     // Главное действие всегда крупнее второго. На телефоне две подписи в ряд не
     // влезают — главная во всю ширину, вторая под ней ниже и мельче. Шире —
     // в один ряд, главной достаётся втрое больше свободного места.
-    const cls = `${BUTTON_BASE} ${
+    const cls = `${BUTTON_BASE} !rounded-full ${
       kind === 'primary'
-        ? `${tone.primary} basis-full sm:basis-auto sm:grow-[3] lg:grow-0 lg:min-w-[220px]`
-        : `${tone.secondary} max-sm:!min-h-11 max-sm:!text-[14px] lg:grow-0`
+        ? `${isWhiteAction(a) ? WHITE_BUTTON : TONE.accent.primary} basis-full sm:basis-auto sm:grow-[3] lg:grow-0 lg:min-w-[220px]`
+        : `${NEUTRAL_BUTTON} max-sm:!min-h-11 max-sm:!text-[14px] lg:grow-0`
     }`;
     const label =
       a.action === 'activateTrial' && props.trialPending
@@ -195,6 +227,8 @@ export function HomeOverview(props: HomeOverviewProps) {
   );
   const trafficHot = !trafficUnlimited && (trafficPercent >= 80 || state.kind === 'limited');
 
+  const bigParts = splitCount(big, bigCount);
+
   let stagger = 0;
   const next = () => ({ '--stagger': stagger++ }) as CSSProperties;
 
@@ -202,23 +236,65 @@ export function HomeOverview(props: HomeOverviewProps) {
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
       <section
         aria-label={statusText}
-        className={`bento-card col-span-2 border lg:col-span-4 ${tone.hero}`}
+        data-kind={state.kind}
+        data-tone={state.tone}
+        className={`bento-card bc-hero col-span-2 border lg:col-span-4 ${state.tone === 'accent' ? '' : state.tone === 'warning' ? '!border-warning-500/25' : '!border-error-500/25'}`}
         style={next()}
       >
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold">
-              <span
-                aria-hidden="true"
-                className={`h-2 w-2 rounded-full ${STATUS_DOT[state.kind] ?? tone.dot}`}
-              />
-              <span className={STATUS_TEXT[state.kind] ?? tone.label}>{statusText}</span>
-              {tariffName && <span className="truncate text-dark-400">· {tariffName}</span>}
-            </div>
-            <div className="mt-3 text-[40px] font-extrabold leading-none tracking-[-0.03em] text-dark-50 tabular-nums sm:text-5xl">
-              {bigCount === null ? big : <CountUpText text={big} value={bigCount} />}
-            </div>
-            <p className="mt-3 max-w-[52ch] text-[15px] leading-snug text-dark-300">{sub1}</p>
+        <div className="flex items-center justify-between gap-3 text-sm font-semibold">
+          <span className="flex min-w-0 items-center gap-2">
+            <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${tone.dot}`} />
+            <span className={`truncate ${tone.label}`}>{statusText}</span>
+          </span>
+          {tariffName && (
+            <span className="min-w-0 truncate font-medium text-dark-300">{tariffName}</span>
+          )}
+        </div>
+
+        <DayDots
+          className="mt-5"
+          variant={DOTS_VARIANT[state.kind]}
+          lit={
+            sub
+              ? litDots(sub.days_left, sub.hours_left)
+              : props.freeTrial
+                ? litDots(props.freeTrial.duration_days)
+                : 0
+          }
+        />
+
+        <div className="mt-5 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
+          <div className="flex min-w-0 flex-1 items-end justify-between gap-4">
+            {bigParts ? (
+              <div className="min-w-0 leading-none text-dark-50">
+                {bigParts[0]}
+                <span className="text-[52px] font-bold tracking-[-0.045em] tabular-nums sm:text-6xl">
+                  <CountUpText text={bigParts[1]} value={bigCount ?? 0} />
+                </span>
+                <span className="ml-1.5 whitespace-nowrap text-[17px] font-medium text-dark-300">
+                  {bigParts[2].trim()}
+                </span>
+                {!sideParts && (
+                  <p className="mt-3 max-w-[52ch] text-[15px] leading-snug text-dark-300">{sub1}</p>
+                )}
+              </div>
+            ) : (
+              <div className="min-w-0">
+                <div className="text-[30px] font-bold leading-tight tracking-[-0.035em] text-dark-50 sm:text-4xl">
+                  {big}
+                </div>
+                <p className="mt-2 max-w-[52ch] text-[15px] leading-snug text-dark-300">{sub1}</p>
+              </div>
+            )}
+            {bigParts && sideParts && (
+              <p className="shrink-0 pb-1 text-right text-[13px] leading-snug text-dark-300">
+                {sideParts.map((part) => (
+                  <span key={part} className="block">
+                    {part}
+                  </span>
+                ))}
+              </p>
+            )}
           </div>
           <div
             className="flex flex-wrap gap-2 lg:flex-nowrap lg:justify-end"
@@ -251,11 +327,11 @@ export function HomeOverview(props: HomeOverviewProps) {
             note={unlimitedDevices ? t('home.tile.devicesUnlimited') : undefined}
           >
             {!unlimitedDevices && deviceLimit <= 10 && (
-              <span className="mt-auto flex gap-1 pt-3" aria-hidden="true">
+              <span className="mt-auto flex gap-1.5 pt-3" aria-hidden="true">
                 {Array.from({ length: deviceLimit }, (_, i) => (
                   <span
                     key={i}
-                    className={`h-1.5 flex-1 rounded-full ${i < devicesTotal ? tone.bar : 'bg-dark-700/60'}`}
+                    className={`h-1 flex-1 rounded-full ${i < devicesTotal ? 'bg-accent-500' : 'bg-white/[0.12]'}`}
                   />
                 ))}
               </span>
@@ -267,9 +343,9 @@ export function HomeOverview(props: HomeOverviewProps) {
               aria-label={t('home.tile.addDevice')}
               title={t('home.tile.addDevice')}
               onClick={() => haptic.impact('light')}
-              className="absolute right-[var(--bento-padding)] top-[calc(var(--bento-padding)+42px)] flex h-9 w-9 items-center justify-center rounded-xl bg-accent-500/15 text-accent-400 transition-colors hover:bg-accent-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/60"
+              className="absolute right-[calc(var(--bento-padding)-6px)] top-[calc(var(--bento-padding)-7px)] flex h-8 w-8 items-center justify-center rounded-full bg-accent-500/15 text-accent-400 transition-colors hover:bg-accent-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/60"
             >
-              <PlusIcon className="h-5 w-5" />
+              <PlusIcon className="h-[18px] w-[18px]" />
             </Link>
           )}
         </div>
@@ -288,14 +364,15 @@ export function HomeOverview(props: HomeOverviewProps) {
                 : t('home.tile.trafficLimit', { limit: compactTraffic(sub.traffic_limit_gb) })
             }
             hot={trafficHot}
+            className="bc-tile-vi"
           >
             {!trafficUnlimited && (
               <span
-                className="mt-auto block h-1.5 overflow-hidden rounded-full bg-dark-700/60"
+                className="mt-auto block h-1 overflow-hidden rounded-full bg-white/[0.12]"
                 aria-hidden="true"
               >
                 <span
-                  className={`block h-full rounded-full transition-[width] duration-700 ease-out ${trafficHot ? TONE.warning.bar : tone.bar}`}
+                  className={`block h-full rounded-full transition-[width] duration-700 ease-out ${trafficHot ? TONE.warning.bar : 'bg-[var(--bc-vi-2)]'}`}
                   style={{ width: `${trafficPercent}%` }}
                 />
               </span>
@@ -329,8 +406,6 @@ export function HomeOverview(props: HomeOverviewProps) {
           to="/balance"
           label={t('home.tile.balance')}
           icon={<CardIcon />}
-          iconTone="accent"
-          valueClassName="text-accent-400"
           value={money(props.balanceRubles)}
           link={t('home.tile.topUp')}
         />
@@ -352,13 +427,10 @@ export function HomeOverview(props: HomeOverviewProps) {
   );
 }
 
-/** Плашка иконки — как у StatCard в прежних плитках главной. */
-const ICON_CHIP = {
-  neutral: 'bg-dark-700/60 text-dark-300',
-  accent: 'bg-accent-500/15 text-accent-400',
-  warning: 'bg-warning-500/15 text-warning-400',
-} as const;
-
+/**
+ * Маленькая плитка главной: тихая подпись со значком, крупное число, под ним
+ * пояснение. Без плашек и свечения — яркое только у плитки статуса.
+ */
 function Tile({
   to,
   label,
@@ -367,8 +439,7 @@ function Tile({
   link,
   hot,
   icon,
-  iconTone = 'neutral',
-  valueClassName = 'text-dark-50',
+  className = '',
   children,
 }: {
   to: string;
@@ -378,36 +449,32 @@ function Tile({
   link?: string;
   hot?: boolean;
   icon: ReactNode;
-  iconTone?: keyof typeof ICON_CHIP;
-  valueClassName?: string;
+  className?: string;
   children?: ReactNode;
 }) {
+  const [lead, rest] = splitLead(value);
   return (
     <Link
       to={to}
-      className={`bento-card-hover group flex h-full min-h-[136px] flex-col gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/60 ${
+      className={`bento-card-hover group flex h-full min-h-[148px] flex-col gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/60 ${className} ${
         hot ? '!border-warning-500/40' : ''
       }`}
     >
-      <span className="mb-2 flex items-center gap-2.5 text-[13px] font-medium text-dark-400">
-        <span
-          aria-hidden="true"
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl [&>svg]:h-5 [&>svg]:w-5 ${ICON_CHIP[hot ? 'warning' : iconTone]}`}
-        >
+      <span
+        className={`mb-3 flex items-center gap-2 text-[13px] font-medium ${hot ? 'text-warning-400' : 'text-dark-300'}`}
+      >
+        <span aria-hidden="true" className="flex shrink-0 [&>svg]:h-4 [&>svg]:w-4">
           {icon}
         </span>
         {label}
         <ChevronRightIcon className="h-3.5 w-3.5 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" />
       </span>
-      <span
-        className={`text-[22px] font-extrabold leading-tight tracking-[-0.02em] tabular-nums ${valueClassName}`}
-      >
-        {value}
+      <span className="mt-auto leading-none text-dark-50">
+        <span className="text-[34px] font-bold tracking-[-0.04em] tabular-nums">{lead}</span>
+        {rest && <span className="ml-1 text-[15px] font-medium text-dark-300">{rest.trim()}</span>}
       </span>
-      {note && <span className="text-[13px] text-dark-400">{note}</span>}
-      {link && (
-        <span className="mt-auto pt-2 text-[13px] font-semibold text-accent-400">{link}</span>
-      )}
+      {note && <span className="mt-1 text-[13px] text-dark-300">{note}</span>}
+      {link && <span className="pt-2 text-[14px] font-semibold text-accent-400">{link}</span>}
       {children}
     </Link>
   );

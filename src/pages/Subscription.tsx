@@ -61,6 +61,7 @@ import {
   SectionLink,
 } from '@/components/page/PageKit';
 import { homeKind, homeState } from '@/components/dashboard/home/homeState';
+import { DayDots, litDots } from '@/components/brand/DayDots';
 import { subscriptionActions } from '@/components/subscription/subscriptionActions';
 
 export default function Subscription() {
@@ -287,7 +288,12 @@ export default function Subscription() {
   if (!subscription && subscriptionId) {
     return (
       <div className="mx-auto max-w-lg p-4 text-center">
-        <div className="mb-4 text-4xl">😕</div>
+        <div
+          className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full text-dark-300"
+          style={{ background: 'var(--bc-chip)' }}
+        >
+          <SubscriptionIcon className="h-7 w-7" />
+        </div>
         <h2 className="mb-2 text-xl font-bold text-dark-50">
           {t('subscription.notFound', 'Подписка не найдена')}
         </h2>
@@ -438,8 +444,13 @@ export default function Subscription() {
 
       <HeroCard
         tone={tone}
-        statusTone={kind === 'active' ? 'success' : undefined}
         label={statusText}
+        dots={
+          <DayDots
+            lit={litDots(subscription.days_left, subscription.hours_left)}
+            variant={kind === 'expired' ? 'off' : kind === 'limited' ? 'dim' : 'live'}
+          />
+        }
         status={statusText}
         meta={planTitle(subscription, t)}
         big={big}
@@ -449,7 +460,7 @@ export default function Subscription() {
           <div className="mt-5" data-onboarding="connect-devices">
             {primary === 'connect' ? (
               <ActionButton
-                tone={tone}
+                kind="main"
                 className="w-full"
                 onClick={connect}
                 aria-disabled={isAtDeviceLimit}
@@ -495,25 +506,28 @@ export default function Subscription() {
         <Section title={t('subscription.linkSection')}>
           <div className="flex flex-wrap gap-2">
             <MirrorSelector selection={mirrorSelection} />
-            <code
-              className="flex min-h-11 min-w-0 flex-1 items-center truncate whitespace-nowrap rounded-xl border border-dark-700/40 bg-dark-800/40 px-3 font-mono text-[12px] text-dark-300"
-              title={displayedConnectionUrl}
-            >
-              <span className="truncate">{displayedConnectionUrl}</span>
-            </code>
-            <button
-              type="button"
-              onClick={copyUrl}
-              className={`flex min-h-11 items-center gap-2 rounded-xl px-4 text-[13px] font-semibold transition-colors ${
-                copied
-                  ? 'bg-success-500/15 text-success-400'
-                  : 'bg-dark-800 text-dark-100 hover:bg-dark-700'
-              }`}
-              aria-label={t('subscription.copyLink')}
-              title={t('subscription.copyLink')}
-            >
-              {copied ? <CheckIcon /> : <CopyIcon />}
-            </button>
+            {/* Ссылка и кнопка копирования — одно поле: кнопка внутри, справа. */}
+            <div className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-2xl border border-dark-700/40 bg-dark-800/40 py-1.5 pl-4 pr-1.5">
+              <code
+                className="min-w-0 flex-1 truncate whitespace-nowrap font-mono text-[12px] text-dark-300"
+                title={displayedConnectionUrl}
+              >
+                {displayedConnectionUrl}
+              </code>
+              <button
+                type="button"
+                onClick={copyUrl}
+                className={`flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3 text-[13px] font-semibold transition-colors ${
+                  copied
+                    ? 'bg-success-500/15 text-success-400'
+                    : 'bg-[var(--bc-chip)] text-dark-100 hover:text-dark-50'
+                }`}
+                aria-label={t('subscription.copyLink')}
+                title={t('subscription.copyLink')}
+              >
+                {copied ? <CheckIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
           {canReissueLink(subscription) && (
             <div className="mt-4 border-t border-dark-700/40 pt-4">

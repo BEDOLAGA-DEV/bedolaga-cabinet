@@ -55,10 +55,16 @@ export function render(
   );
 }
 
-/** Карточка тарифа — ближайший блок вокруг его названия. */
+/** Строка тарифа в списке (радио) — ищется по названию. */
 export function cardFor(name: string): HTMLElement {
-  const title = screen.getByText(name);
-  const card = title.closest('div.bento-card-hover');
+  const card = screen.getByRole('radio', { name });
   if (!card) throw new Error(`не нашёл карточку тарифа ${name}`);
-  return card as HTMLElement;
+  return card;
+}
+
+/** Кнопка действия под списком — для выбранного тарифа. */
+export function actionButton(): HTMLElement {
+  const group = screen.getByRole('radiogroup');
+  const buttons = group.querySelectorAll('button');
+  return buttons[buttons.length - 1] as HTMLElement;
 }

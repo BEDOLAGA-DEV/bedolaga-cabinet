@@ -390,7 +390,7 @@ export function ScopeSelector({
         subtitle={`${campaign.start_parameter} / ${campaign.direct_users} ${t('admin.referralNetwork.scope.users')}`}
         badge={
           <span
-            className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium ${
+            className={`shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium ${
               campaign.is_active
                 ? 'bg-success-500/20 text-success-400'
                 : 'bg-dark-700/50 text-dark-400'
@@ -459,7 +459,7 @@ export function ScopeSelector({
         subtitle={`${user.username ? `@${user.username}` : ''}${user.tg_id ? ` #${user.tg_id}` : ''}`}
         badge={
           user.is_partner ? (
-            <span className="shrink-0 rounded bg-warning-500/20 px-1.5 py-0.5 text-[10px] font-medium text-warning-400">
+            <span className="shrink-0 rounded bg-warning-500/20 px-1.5 py-0.5 text-[11px] font-medium text-warning-400">
               {t('admin.referralNetwork.user.partner')}
             </span>
           ) : undefined

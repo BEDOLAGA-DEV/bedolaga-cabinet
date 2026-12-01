@@ -49,7 +49,9 @@ export default function ReferralWithdrawalRequest() {
 
   return (
     <div className="animate-fade-in space-y-6">
-      <h1 className="text-2xl font-bold text-dark-50">{t('referral.withdrawal.requestTitle')}</h1>
+      <h1 className="text-[22px] font-extrabold tracking-[-0.02em] text-dark-50 sm:text-[28px]">
+        {t('referral.withdrawal.requestTitle')}
+      </h1>
       <p className="text-sm text-dark-400">
         {t('referral.withdrawal.requestDesc', {
           available: balance ? formatWithCurrency(balance.available_total / 100) : '',

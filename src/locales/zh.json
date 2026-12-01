@@ -585,7 +585,10 @@
       "qrScanHint": "使用相机扫描以连接",
       "qrButton": "二维码",
       "openQr": "打开二维码",
-      "instructions": "使用说明"
+      "instructions": "使用说明",
+      "change": "更换",
+      "showMore": "展开",
+      "showLess": "收起"
     },
     "additionalOptions": {
       "title": "附加选项",
@@ -695,7 +698,8 @@
     "tariff": {
       "perDay": "/ 天",
       "flexiblePayment": "灵活付费",
-      "selectForRenewal": "选择续费"
+      "selectForRenewal": "选择续费",
+      "dailyGroup": "按天"
     },
     "customDays": {
       "title": "自定义天数",
@@ -723,6 +727,7 @@
     "deviceRenamed": "设备名称已更新",
     "perExtraDevice": "/ 额外设备",
     "perMonth": "/月",
+    "periodMonths_other": "{{count}} 个月",
     "purchasedTraffic": "已购流量",
     "trafficResetAt": "重置",
     "dailyPurchase": {
@@ -1052,7 +1057,8 @@
       "search": "搜索地址",
       "empty": "未找到地址"
     },
-    "linkSection": "订阅链接"
+    "linkSection": "订阅链接",
+    "tariffs": "套餐"
   },
   "balance": {
     "paymentEmail": "支付邮箱",

@@ -603,7 +603,10 @@
       "qrScanHint": "برای اتصال با دوربین اسکن کنید",
       "qrButton": "کد QR",
       "openQr": "باز کردن کد QR",
-      "instructions": "آموزش"
+      "instructions": "آموزش",
+      "change": "تغییر",
+      "showMore": "بیشتر",
+      "showLess": "کمتر"
     },
     "additionalOptions": {
       "title": "گزینه‌های اضافی",
@@ -724,7 +727,8 @@
     "tariff": {
       "perDay": "/ روز",
       "flexiblePayment": "پرداخت انعطاف‌پذیر",
-      "selectForRenewal": "انتخاب برای تمدید"
+      "selectForRenewal": "انتخاب برای تمدید",
+      "dailyGroup": "روزانه"
     },
     "customDays": {
       "title": "تعداد روز سفارشی",
@@ -752,6 +756,8 @@
     "deviceRenamed": "نام دستگاه به‌روزرسانی شد",
     "perExtraDevice": "/ دستگاه اضافی",
     "perMonth": "/ماه",
+    "periodMonths_one": "{{count}} ماه",
+    "periodMonths_other": "{{count}} ماه",
     "purchasedTraffic": "ترافیک خریداری شده",
     "trafficResetAt": "بازنشانی",
     "dailyPurchase": {
@@ -1097,7 +1103,8 @@
       "search": "جستجوی نشانی",
       "empty": "نشانی یافت نشد"
     },
-    "linkSection": "لینک اشتراک"
+    "linkSection": "لینک اشتراک",
+    "tariffs": "تعرفه‌ها"
   },
   "balance": {
     "paymentEmail": "ایمیل پرداخت",

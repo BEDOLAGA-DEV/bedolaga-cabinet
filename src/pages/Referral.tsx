@@ -672,7 +672,7 @@ export default function Referral() {
           <UsersIcon className="h-12 w-12 text-dark-500" />
         </div>
         <div className="text-center">
-          <h1 className="mb-2 text-2xl font-bold text-dark-100">{t('referral.title')}</h1>
+          <h1 className="mb-2 text-xl font-bold text-dark-50">{t('referral.title')}</h1>
           <p className="text-dark-400">{t('referral.disabled')}</p>
         </div>
       </div>
@@ -922,32 +922,35 @@ export default function Referral() {
       {/* Status: none — Become a Partner CTA */}
       {partnerVisible && showApplySection && (
         <Section>
-          <div className="flex items-start gap-3">
-            <IconChip tone="accent" size="lg">
-              <PartnerIcon />
-            </IconChip>
-            <div className="min-w-0 flex-1">
-              <h2 className="text-[17px] font-bold tracking-[-0.01em] text-dark-50">
-                {t('referral.partner.becomePartner')}
-              </h2>
-              <p className="mt-1 text-[15px] leading-snug text-dark-300">
-                {/* Обещать вывод заработка, когда вывод выключен, нельзя: заявку
+          {/* На компьютере кнопка в одной строке с текстом, справа; на телефоне — под ним. */}
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+            <div className="flex min-w-0 flex-1 items-start gap-3">
+              <IconChip tone="accent" size="lg">
+                <PartnerIcon />
+              </IconChip>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-[17px] font-bold tracking-[-0.01em] text-dark-50">
+                  {t('referral.partner.becomePartner')}
+                </h2>
+                <p className="mt-1 text-[15px] leading-snug text-dark-300">
+                  {/* Обещать вывод заработка, когда вывод выключен, нельзя: заявку
                     подадут ради того, чего не будет. */}
-                {t(
-                  withdrawalTurnedOff
-                    ? 'referral.partner.becomePartnerDescNoWithdrawal'
-                    : 'referral.partner.becomePartnerDesc',
-                )}
-              </p>
+                  {t(
+                    withdrawalTurnedOff
+                      ? 'referral.partner.becomePartnerDescNoWithdrawal'
+                      : 'referral.partner.becomePartnerDesc',
+                  )}
+                </p>
+              </div>
             </div>
-          </div>
-          <div className="mt-4 flex">
-            <ActionButton
-              className="sm:flex-none"
-              onClick={() => navigate('/referral/partner/apply')}
-            >
-              {t('referral.partner.applyButton')}
-            </ActionButton>
+            <div className="flex sm:shrink-0">
+              <ActionButton
+                className="sm:min-w-[200px] sm:flex-none sm:px-7"
+                onClick={() => navigate('/referral/partner/apply')}
+              >
+                {t('referral.partner.applyButton')}
+              </ActionButton>
+            </div>
           </div>
         </Section>
       )}
@@ -1222,14 +1225,14 @@ function ReferralLinkCard({
           disabled={!link}
           aria-label={t('referral.qr.toggle', { label })}
           aria-expanded={big}
-          className={`shrink-0 rounded-xl bg-white p-2 transition-[width,height] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/60 ${
+          className={`shrink-0 rounded-2xl bg-white p-2 transition-[width,height] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/60 ${
             big ? 'h-[188px] w-[188px]' : 'h-[104px] w-[104px]'
           }`}
         >
           {link && <QRCodeSVG value={link} size={big ? 172 : 88} level="M" includeMargin={false} />}
         </button>
         <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex items-center gap-2 text-[13px] font-semibold text-dark-300 [&>svg]:h-4 [&>svg]:w-4 [&>svg]:text-accent-400">
+          <div className="flex items-center gap-2 text-sm font-semibold text-dark-100 [&>svg]:h-4 [&>svg]:w-4 [&>svg]:text-accent-400">
             {icon}
             {label}
           </div>
@@ -1245,7 +1248,7 @@ function ReferralLinkCard({
             <ActionButton
               kind={copied ? 'secondary' : 'neutral'}
               tone="success"
-              className="min-h-10 min-w-0 flex-1 gap-1.5 rounded-xl px-3 text-[13px]"
+              className="min-h-10 min-w-0 flex-1 gap-1.5 rounded-full px-3 text-[13px]"
               onClick={onCopy}
               disabled={!link}
             >
@@ -1262,7 +1265,7 @@ function ReferralLinkCard({
                 className={buttonClass(
                   'neutral',
                   'accent',
-                  'min-h-10 w-10 shrink-0 grow-0 rounded-xl px-0',
+                  'min-h-10 w-10 shrink-0 grow-0 rounded-full px-0',
                 )}
               >
                 <ShareIcon className="h-[18px] w-[18px]" />

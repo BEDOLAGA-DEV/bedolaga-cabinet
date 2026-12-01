@@ -42,8 +42,11 @@ export function HeroCard({
   sub,
   children,
   label,
+  dots,
 }: {
   tone?: Tone;
+  /** Точки-дни под строкой статуса (components/brand/DayDots). */
+  dots?: ReactNode;
   status: ReactNode;
   /** Цвет точки и подписи, если отличается от тона плитки (активна — зелёная). */
   statusTone?: Tone;
@@ -54,15 +57,29 @@ export function HeroCard({
   children?: ReactNode;
   label?: string;
 }) {
-  const s = TONE[statusTone ?? tone];
+  // Зелёный «всё хорошо» в бренде — оранжевый, как на сайте и в макетах.
+  const st = statusTone ?? tone;
+  const s = TONE[st === 'success' ? 'accent' : st];
   return (
-    <section aria-label={label} className={`bento-card border ${TONE[tone].hero}`}>
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold">
-        <span aria-hidden="true" className={`h-2 w-2 rounded-full ${s.dot}`} />
-        <span className={s.label}>{status}</span>
-        {meta && <span className="min-w-0 truncate text-dark-400">· {meta}</span>}
+    // Плитка статуса — как на главной: тихая подложка с мягким светом в углу
+    // (.bc-hero), цвет состояния — только у точки и подписи (и тонкой рамки,
+    // когда что-то не так).
+    <section
+      aria-label={label}
+      data-tone={tone}
+      className={`bento-card bc-hero border ${tone === 'accent' || tone === 'success' ? '' : tone === 'warning' ? '!border-warning-500/25' : '!border-error-500/25'}`}
+    >
+      <div className="flex items-center justify-between gap-3 text-sm font-semibold">
+        <span className="flex min-w-0 items-center gap-2">
+          <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${s.dot}`} />
+          <span className={`truncate ${s.label}`}>{status}</span>
+        </span>
+        {meta && <span className="min-w-0 truncate font-medium text-dark-300">{meta}</span>}
       </div>
-      <div className="mt-3 break-words text-[40px] font-extrabold leading-none tracking-[-0.03em] text-dark-50 tabular-nums sm:text-5xl">
+      {dots && <div className="mt-5">{dots}</div>}
+      <div
+        className={`${dots ? 'mt-5' : 'mt-3'} break-words text-[40px] font-bold leading-none tracking-[-0.04em] text-dark-50 tabular-nums sm:text-5xl`}
+      >
         {big}
       </div>
       {sub && <div className="mt-3 max-w-[60ch] text-[15px] leading-snug text-dark-300">{sub}</div>}
@@ -76,16 +93,25 @@ export function HeroActions({ children }: { children: ReactNode }) {
   return <div className="mt-5 flex flex-wrap gap-2">{children}</div>;
 }
 
-type ButtonKind = 'primary' | 'secondary' | 'neutral';
+/**
+ * main — белая основная (как на сайте: «Подключить»), primary — цветная по тону
+ * (оранжевая «Продлить»), secondary и neutral — светлое стекло: на экране одна
+ * яркая кнопка, остальные тихие.
+ */
+type ButtonKind = 'main' | 'primary' | 'secondary' | 'neutral';
+
+/** Белая основная: цвета в styles/brand.css (.bc-btn-main), в светлой теме — акцент. */
+const MAIN_BUTTON = 'bc-btn-main';
 
 export function buttonClass(kind: ButtonKind, tone: Tone = 'accent', extra = '') {
   const look =
-    kind === 'primary'
-      ? `${TONE[tone].primary} flex-1`
-      : kind === 'secondary'
-        ? TONE[tone].secondary
+    kind === 'main'
+      ? `${MAIN_BUTTON} flex-1`
+      : kind === 'primary'
+        ? // Зелёная основная выбивается из бренда — белая, как «Подключить».
+          `${tone === 'success' ? MAIN_BUTTON : TONE[tone].primary} flex-1`
         : NEUTRAL_BUTTON;
-  return `${BUTTON_BASE} ${look} ${extra}`;
+  return `${BUTTON_BASE} !rounded-full ${look} ${extra}`;
 }
 
 export function ActionLink({
@@ -280,12 +306,17 @@ export function StatTile({
 }) {
   const body = (
     <>
-      <span className="mb-2 flex items-center gap-2.5 text-[13px] font-medium text-dark-400">
-        <IconChip tone={iconTone}>{icon}</IconChip>
-        <span className="min-w-0">{label}</span>
+      {/* Как маленькие плитки главной: тихий значок без плашки, крупное число. */}
+      <span
+        className={`mb-3 flex items-center gap-2 text-[13px] font-medium ${iconTone ? TONE[iconTone].label : 'text-dark-300'}`}
+      >
+        <span aria-hidden="true" className="flex shrink-0 [&>svg]:h-4 [&>svg]:w-4">
+          {icon}
+        </span>
+        <span className="min-w-0 text-dark-300">{label}</span>
       </span>
       <span
-        className={`text-[22px] font-extrabold leading-tight tracking-[-0.02em] tabular-nums [overflow-wrap:anywhere] ${valueClassName}`}
+        className={`mt-auto text-[28px] font-bold leading-tight tracking-[-0.035em] tabular-nums [overflow-wrap:anywhere] ${valueClassName}`}
       >
         {value}
       </span>

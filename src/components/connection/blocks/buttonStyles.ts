@@ -3,14 +3,20 @@
  * (BlockButtons) and the Happ TV quick-connect both render through this so the
  * latter adapts to exactly the same visual language as the styles coming from
  * the subscription-page config — no divergent one-off button styles.
+ *
+ * Иерархия по типу кнопки из конфига: subscriptionLink — главная белая
+ * (`mainButtonClass`), external — стеклянная второстепенная (`blockButtonClass`),
+ * copyButton — тихая строка (`quietRowClass`). Цвета — в brand.css из токенов.
  */
-export function blockButtonClass(variant: 'light' | 'subtle', isLight?: boolean): string {
+export function blockButtonClass(variant: 'light' | 'subtle', _isLight?: boolean): string {
   if (variant === 'light') {
-    return isLight
-      ? 'rounded-xl border border-accent-500/50 px-4 py-2 text-sm font-medium text-accent-600 shadow-sm transition-all hover:bg-accent-500/10'
-      : 'rounded-xl border border-accent-500/40 px-4 py-2 text-sm font-medium text-accent-400 transition-all hover:bg-accent-500/10';
+    return 'bc-btn-glass inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-colors';
   }
-  return isLight
-    ? 'rounded-xl px-3 py-1.5 text-sm font-medium text-dark-300 transition-all hover:bg-dark-700/30'
-    : 'rounded-xl px-3 py-1.5 text-sm font-medium text-dark-300 transition-all hover:bg-dark-700/50';
+  return 'inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium text-dark-300 transition-colors hover:text-dark-100';
 }
+
+export const mainButtonClass =
+  'bc-btn-main inline-flex h-12 w-full items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold transition-colors active:scale-[0.99]';
+
+export const quietRowClass =
+  'bc-row-quiet flex h-12 w-full items-center justify-center gap-2.5 rounded-full px-4 text-sm font-medium transition-colors';

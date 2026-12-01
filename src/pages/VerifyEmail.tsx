@@ -1,4 +1,5 @@
 import { getLocalizedApiErrorMessage } from '../utils/api-error-display';
+import { CheckIcon, CloseIcon } from '../components/icons';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams, Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -88,7 +89,9 @@ export default function VerifyEmail() {
 
         {status === 'success' && (
           <div>
-            <div className="mb-4 text-5xl text-success-500 sm:text-6xl">✓</div>
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-success-500/10 text-success-500">
+              <CheckIcon className="h-7 w-7" />
+            </div>
             <h2 className="text-lg font-semibold text-dark-50 sm:text-xl">
               {t('emailVerification.success')}
             </h2>
@@ -103,7 +106,9 @@ export default function VerifyEmail() {
 
         {status === 'error' && (
           <div>
-            <div className="mb-4 text-5xl text-error-500 sm:text-6xl">✗</div>
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-error-500/10 text-error-500">
+              <CloseIcon className="h-7 w-7" />
+            </div>
             <h2 className="text-lg font-semibold text-dark-50 sm:text-xl">
               {t('emailVerification.failed')}
             </h2>

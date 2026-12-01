@@ -575,6 +575,8 @@
     "extraDevicesIncluded_other": "Incl. {{count}} extra dev.",
     "baseTariff": "Tariff",
     "perMonth": "/mo",
+    "periodMonths_one": "{{count}} month",
+    "periodMonths_other": "{{count}} months",
     "summary": {
       "period": "Period: {{label}}",
       "traffic": "Traffic: {{gb}} GB"
@@ -657,7 +659,10 @@
       "qrTitle": "Subscription QR Code",
       "qrScanHint": "Scan to connect",
       "qrButton": "QR Code",
-      "openQr": "Open QR code"
+      "openQr": "Open QR code",
+      "change": "Change",
+      "showMore": "More",
+      "showLess": "Less"
     },
     "myDevices": "My Devices",
     "noDevices": "No connected devices",
@@ -833,7 +838,8 @@
     "tariff": {
       "perDay": "/ day",
       "flexiblePayment": "Flexible payment",
-      "selectForRenewal": "Select for renewal"
+      "selectForRenewal": "Select for renewal",
+      "dailyGroup": "Daily"
     },
     "customDays": {
       "title": "Custom number of days",
@@ -1104,7 +1110,8 @@
       "search": "Find address",
       "empty": "No address found"
     },
-    "linkSection": "Subscription link"
+    "linkSection": "Subscription link",
+    "tariffs": "Plans"
   },
   "balance": {
     "paymentEmail": "Payment email",
@@ -9117,8 +9124,8 @@
     "tabBuy": "Buy",
     "tabActivate": "Activate",
     "tabMyGifts": "My Gifts",
-    "selectTariff": "SELECT TARIFF",
-    "selectPeriod": "SUBSCRIPTION PERIOD",
+    "selectTariff": "Select tariff",
+    "selectPeriod": "Subscription period",
     "deviceCount": "{{count}} device",
     "deviceCount_other": "{{count}} devices",
     "activateTitle": "Enter gift code",
@@ -9136,16 +9143,16 @@
     "activeGiftsTitle": "Active gifts",
     "activatedGiftsTitle": "Activated",
     "receivedGiftsTitle": "Received",
-    "statusAvailable": "AVAILABLE",
-    "statusActivated": "ACTIVATED",
-    "statusPending": "PENDING",
-    "statusDelivered": "DELIVERED",
-    "statusFailed": "FAILED",
-    "statusExpired": "EXPIRED",
-    "statusPendingActivation": "PENDING ACTIVATION",
-    "copyCode": "COPY",
+    "statusAvailable": "Available",
+    "statusActivated": "Activated",
+    "statusPending": "Pending",
+    "statusDelivered": "Delivered",
+    "statusFailed": "Failed",
+    "statusExpired": "Expired",
+    "statusPendingActivation": "Pending activation",
+    "copyCode": "Copy",
     "codeCopied": "Code copied!",
-    "shareGift": "SHARE",
+    "shareGift": "Share",
     "shareText": "I have a gift for you! Activate it here:",
     "codeReadyTitle": "Gift code is ready!",
     "codeLabel": "Gift code",

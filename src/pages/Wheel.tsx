@@ -12,7 +12,16 @@ import { Button } from '@/components/primitives/Button/Button';
 import { motion, AnimatePresence } from 'framer-motion';
 import { staggerContainer, staggerItem } from '@/components/motion/transitions';
 import { PiCaretDown } from 'react-icons/pi';
-import { StarIcon, CalendarIcon, HistoryIcon, CloseIcon } from '@/components/icons';
+import {
+  CalendarIcon,
+  CloseIcon,
+  GiftIcon,
+  HistoryIcon,
+  RefreshIcon,
+  StarIcon,
+  WheelIcon,
+  XCircleIcon,
+} from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { PageSkeleton, Skeleton } from '@/components/ui/skeleton';
 
@@ -476,8 +485,8 @@ export default function Wheel() {
   if (error || !config) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
-        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-error-500/10">
-          <span className="text-4xl">😔</span>
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-error-500/10 text-error-400">
+          <RefreshIcon className="h-7 w-7" />
         </div>
         <p className="text-lg text-dark-400">{t('wheel.errors.loadFailed')}</p>
       </div>
@@ -487,11 +496,14 @@ export default function Wheel() {
   if (!config.is_enabled) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-6">
-        <div className="flex h-24 w-24 items-center justify-center rounded-full bg-dark-800">
-          <span className="text-5xl">🎡</span>
+        <div
+          className="flex h-16 w-16 items-center justify-center rounded-full text-accent-400"
+          style={{ background: 'var(--bc-chip)' }}
+        >
+          <WheelIcon className="h-7 w-7" />
         </div>
         <div className="text-center">
-          <h1 className="mb-2 text-2xl font-bold text-dark-100">{t('wheel.title')}</h1>
+          <h1 className="mb-2 text-xl font-bold text-dark-50">{t('wheel.title')}</h1>
           <p className="text-dark-400">{t('wheel.disabled')}</p>
         </div>
       </div>
@@ -523,7 +535,9 @@ export default function Wheel() {
     <div className="animate-fade-in space-y-6 pb-8">
       {/* Simple Header */}
       <div>
-        <h1 className="text-2xl font-bold text-dark-50">{t('wheel.title')}</h1>
+        <h1 className="text-[22px] font-extrabold tracking-[-0.02em] text-dark-50 sm:text-[28px]">
+          {t('wheel.title')}
+        </h1>
         {config.daily_limit > 0 && (
           <p className="mt-1 text-dark-400">
             {t('wheel.spinsRemaining')}:{' '}
@@ -554,7 +568,7 @@ export default function Wheel() {
             <div className="mt-8 space-y-4">
               {/* Payment type selector */}
               {(starsEnabled || daysEnabled) && (
-                <div className="rounded-xl border border-dark-700/30 bg-dark-800/30 px-1 pb-1 pt-2">
+                <div className="rounded-3xl border border-dark-700/30 bg-dark-800/30 px-1.5 pb-1.5 pt-2.5">
                   <p className="mb-1 text-center text-xs text-dark-400">{t('wheel.spinCost')}</p>
                   <div
                     className={`grid gap-1 ${bothMethodsAvailable ? 'grid-cols-2' : 'grid-cols-1'}`}
@@ -563,21 +577,21 @@ export default function Wheel() {
                       <button
                         onClick={() => setPaymentType('telegram_stars')}
                         disabled={isSpinning}
-                        className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-all ${
+                        className={`flex items-center justify-center gap-2 rounded-full px-3 py-2.5 text-sm font-medium transition-all ${
                           paymentType === 'telegram_stars'
                             ? 'bg-accent-500/15 text-accent-400'
                             : 'text-dark-400 hover:text-dark-200'
                         }`}
                       >
                         <StarIcon />
-                        {`${config.spin_cost_stars} ⭐`}
+                        {config.spin_cost_stars}
                       </button>
                     )}
                     {daysEnabled && (
                       <button
                         onClick={() => setPaymentType('subscription_days')}
                         disabled={isSpinning}
-                        className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-all ${
+                        className={`flex items-center justify-center gap-2 rounded-full px-3 py-2.5 text-sm font-medium transition-all ${
                           paymentType === 'subscription_days'
                             ? 'bg-accent-500/15 text-accent-400'
                             : 'text-dark-400 hover:text-dark-200'
@@ -595,7 +609,7 @@ export default function Wheel() {
               {paymentType === 'subscription_days' &&
                 config.eligible_subscriptions &&
                 config.eligible_subscriptions.length > 1 && (
-                  <div className="rounded-xl border border-dark-700/30 bg-dark-800/30 p-3">
+                  <div className="rounded-3xl border border-dark-700/30 bg-dark-800/30 p-3">
                     <p className="mb-2 text-center text-xs text-dark-400">
                       {t('wheel.selectSubscription', 'Выберите подписку')}
                     </p>
@@ -605,7 +619,7 @@ export default function Wheel() {
                           key={sub.id}
                           onClick={() => setSelectedSubscriptionId(sub.id)}
                           disabled={isSpinning}
-                          className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm transition-all ${
+                          className={`flex w-full items-center justify-between gap-2 rounded-full px-3 py-2 text-sm transition-all ${
                             selectedSubscriptionId === sub.id
                               ? 'bg-accent-500/15 text-accent-400'
                               : 'text-dark-400 hover:text-dark-200'
@@ -625,20 +639,20 @@ export default function Wheel() {
 
               {/* Stars confirmation panel */}
               {showStarsConfirm && !isSpinning && !isPayingStars ? (
-                <div className="space-y-3 rounded-xl border border-accent-500/30 bg-accent-500/5 p-4">
+                <div className="space-y-3 rounded-3xl border border-accent-500/30 bg-accent-500/5 p-4">
                   <p className="text-center text-sm text-dark-300">
                     {t('wheel.confirmStarsPayment')}
                   </p>
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       onClick={() => setShowStarsConfirm(false)}
-                      className="rounded-lg border border-dark-700 bg-dark-800 px-4 py-2.5 text-sm font-medium text-dark-300 transition-colors hover:bg-dark-700"
+                      className="rounded-full border border-dark-700 bg-dark-800 px-4 py-2.5 text-sm font-medium text-dark-300 transition-colors hover:bg-dark-700"
                     >
                       {t('common.cancel')}
                     </button>
                     <button
                       onClick={handleDirectStarsPay}
-                      className="rounded-lg bg-accent-500 px-4 py-2.5 text-sm font-medium text-on-accent transition-colors hover:bg-accent-600"
+                      className="rounded-full bg-accent-500 px-4 py-2.5 text-sm font-medium text-on-accent transition-colors hover:bg-accent-600"
                     >
                       {t('wheel.payStars', { count: config.spin_cost_stars ?? 0 })}
                     </button>
@@ -660,7 +674,7 @@ export default function Wheel() {
 
               {/* No subscription hint */}
               {!isSpinning && noSubscription && (
-                <div className="rounded-linear border border-warning-500/30 bg-warning-500/5 p-4 text-center">
+                <div className="rounded-3xl border border-warning-500/30 bg-warning-500/5 p-4 text-center">
                   <p className="text-warning-400">{t('wheel.errors.noSubscription')}</p>
                 </div>
               )}
@@ -669,7 +683,7 @@ export default function Wheel() {
                 !noSubscription &&
                 paymentType !== 'telegram_stars' &&
                 !config.can_spin && (
-                  <div className="rounded-linear border border-dark-700/30 bg-dark-800/30 p-4 text-center">
+                  <div className="rounded-3xl border border-dark-700/30 bg-dark-800/30 p-4 text-center">
                     <p className="text-dark-400">
                       {config.can_spin_reason === 'daily_limit_reached'
                         ? t('wheel.errors.dailyLimitReached')
@@ -682,13 +696,13 @@ export default function Wheel() {
                 !noSubscription &&
                 paymentType === 'telegram_stars' &&
                 dailyLimitReached && (
-                  <div className="rounded-linear border border-dark-700/30 bg-dark-800/30 p-4 text-center">
+                  <div className="rounded-3xl border border-dark-700/30 bg-dark-800/30 p-4 text-center">
                     <p className="text-dark-400">{t('wheel.errors.dailyLimitReached')}</p>
                   </div>
                 )}
               {/* Subscription selection required hint */}
               {!isSpinning && needsSubscriptionPick && (
-                <div className="rounded-linear border border-warning-500/30 bg-warning-500/5 p-4 text-center">
+                <div className="rounded-3xl border border-warning-500/30 bg-warning-500/5 p-4 text-center">
                   <p className="text-warning-400">
                     {t('wheel.errors.selectSubscription', 'Выберите подписку для списания дней')}
                   </p>
@@ -698,15 +712,21 @@ export default function Wheel() {
               {/* Inline Result Card */}
               {spinResult && !isSpinning && (
                 <div
-                  className={`animate-fade-in rounded-linear border p-4 ${
+                  className={`animate-fade-in rounded-3xl border p-4 ${
                     spinResult.success
                       ? 'border-accent-500/30 bg-accent-500/10'
                       : 'border-error-500/30 bg-error-500/10'
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-linear bg-dark-700/50 text-2xl">
-                      {spinResult.success ? spinResult.emoji || '🎉' : '😔'}
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-dark-700/50 text-2xl">
+                      {spinResult.success && spinResult.emoji && spinResult.emoji !== '🎰' ? (
+                        spinResult.emoji
+                      ) : spinResult.success ? (
+                        <GiftIcon className="h-6 w-6 text-accent-400" />
+                      ) : (
+                        <XCircleIcon className="h-6 w-6 text-error-400" />
+                      )}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="font-semibold text-dark-100">
@@ -730,7 +750,7 @@ export default function Wheel() {
 
                   {/* Promocode if won */}
                   {spinResult.promocode && (
-                    <div className="mt-3 rounded-linear border border-accent-500/20 bg-accent-500/10 p-3 text-center">
+                    <div className="mt-3 rounded-3xl border border-accent-500/20 bg-accent-500/10 p-3 text-center">
                       <p className="mb-1 text-xs text-accent-400">{t('wheel.yourPromoCode')}</p>
                       <p className="select-all font-mono text-lg font-bold tracking-wider text-white">
                         {spinResult.promocode}
@@ -791,10 +811,10 @@ export default function Wheel() {
                       <motion.div
                         key={item.id}
                         variants={staggerItem}
-                        className="flex items-center justify-between gap-3 rounded-linear border border-dark-700/30 bg-dark-800/30 p-3"
+                        className="flex items-center justify-between gap-3 rounded-2xl border border-dark-700/30 bg-dark-800/30 p-3"
                       >
                         <div className="flex min-w-0 flex-1 items-center gap-3">
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-linear bg-dark-700/50 text-xl">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-dark-700/50 text-xl">
                             {item.emoji}
                           </div>
                           <div className="min-w-0">
@@ -817,7 +837,12 @@ export default function Wheel() {
                   </motion.div>
                 ) : (
                   <div className="py-6 text-center text-dark-500">
-                    <div className="mb-2 text-3xl">🎰</div>
+                    <div
+                      className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl text-dark-300"
+                      style={{ background: 'var(--bc-chip)' }}
+                    >
+                      <WheelIcon className="h-6 w-6" />
+                    </div>
                     {t('wheel.noHistory')}
                   </div>
                 )}

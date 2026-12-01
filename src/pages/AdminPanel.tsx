@@ -566,14 +566,14 @@ const GlassCard = memo(function GlassCard({ section, index, searchTerm }: GlassC
   if (visibleItems.length === 0) return null;
 
   return (
-    <div className="group/card relative overflow-hidden rounded-2xl border border-dark-700/50 bg-dark-800/30 backdrop-blur-xl transition-colors duration-200 hover:border-dark-600/80 light:border-champagne-300/50 light:bg-champagne-100/40 light:hover:border-champagne-400/60">
+    <div className="bento-card group/card relative overflow-hidden !p-0 transition-colors duration-200 light:border-champagne-300/50 light:bg-champagne-100/40 light:hover:border-champagne-400/60">
       {/* Header */}
       <div className="flex items-center gap-2.5 border-b border-dark-700/30 px-3.5 py-2.5 light:border-champagne-300/30">
         <div
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
-          style={{ background: section.gradient }}
+          className="flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full px-2"
+          style={{ background: 'var(--bc-chip)', color: section.accent }}
         >
-          <span className="text-xs font-bold text-dark-50" aria-hidden="true">
+          <span className="text-xs font-bold" aria-hidden="true">
             {visibleItems.length}
           </span>
         </div>
@@ -589,7 +589,7 @@ const GlassCard = memo(function GlassCard({ section, index, searchTerm }: GlassC
             key={item.to}
             to={item.to}
             className={cn(
-              'group/item flex items-center gap-2.5 rounded-xl border border-transparent px-2 py-1.5 transition-colors duration-150',
+              'group/item flex items-center gap-2.5 rounded-full border border-transparent px-2 py-1.5 transition-colors duration-150',
               hoveredItem === i
                 ? 'border-dark-600/50 bg-dark-700/30 light:border-champagne-400/40 light:bg-champagne-200/50'
                 : 'hover:border-dark-600/50 hover:bg-dark-700/30 light:hover:border-champagne-400/40 light:hover:bg-champagne-200/50',
@@ -599,7 +599,7 @@ const GlassCard = memo(function GlassCard({ section, index, searchTerm }: GlassC
           >
             {/* Icon */}
             <div
-              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-dark-700/40 bg-dark-800/40 transition-all duration-150 group-hover/item:scale-105 light:border-champagne-400/30 light:bg-champagne-200/50 [&>svg]:h-[13px] [&>svg]:w-[13px]"
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-dark-700/40 bg-dark-800/40 transition-all duration-150 group-hover/item:scale-105 light:border-champagne-400/30 light:bg-champagne-200/50 [&>svg]:h-[13px] [&>svg]:w-[13px]"
               style={{ color: section.accent }}
             >
               {icons[item.icon]}

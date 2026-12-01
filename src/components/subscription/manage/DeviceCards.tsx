@@ -220,7 +220,7 @@ export function DeviceCards({ subscription, subscriptionId }: DeviceCardsProps) 
                   <div
                     className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl"
                     style={{
-                      background: 'rgba(var(--color-accent-500), 0.1)',
+                      background: 'var(--bc-chip)',
                       color: 'rgb(var(--color-accent-400))',
                     }}
                   >
@@ -330,13 +330,13 @@ export function DeviceCards({ subscription, subscriptionId }: DeviceCardsProps) 
             <button
               type="button"
               onClick={goConnect}
-              className="group flex min-h-[88px] min-w-0 items-center gap-3 rounded-2xl border border-dashed p-4 text-left transition-colors duration-200 hover:bg-accent-500/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/50"
-              style={{ borderColor: 'rgba(var(--color-accent-500), 0.35)' }}
+              className="group flex min-h-[88px] min-w-0 items-center gap-3 rounded-2xl border border-dashed p-4 text-left transition-colors duration-200 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/50"
+              style={{ borderColor: 'var(--bc-dash)' }}
             >
               <span
                 className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl transition-transform duration-200 ease-out group-active:scale-95"
                 style={{
-                  background: 'rgba(var(--color-accent-500), 0.1)',
+                  background: 'var(--bc-chip)',
                   color: 'rgb(var(--color-accent-400))',
                 }}
               >

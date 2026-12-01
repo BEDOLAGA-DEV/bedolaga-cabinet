@@ -191,7 +191,7 @@ export function AppHeader({
               className={cn('flex flex-shrink-0 items-center gap-2.5', !appName && 'mr-4')}
             >
               <div
-                className="relative flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl bg-dark-800/80"
+                className="bc-logo-tile relative flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl bg-dark-800/80"
                 style={{
                   boxShadow:
                     '0 0 0 1px rgba(var(--color-accent-400), 0.2), 0 4px 12px rgba(0,0,0,0.4)',
@@ -248,7 +248,7 @@ export function AppHeader({
                     toggleTheme();
                     setMobileMenuOpen(false);
                   }}
-                  className="relative rounded-linear-lg border border-dark-700/50 bg-dark-800/50 p-2 text-dark-400 transition-all duration-200 hover:bg-dark-700 hover:text-accent-400"
+                  className="bc-icon-btn relative rounded-linear-lg border border-dark-700/50 bg-dark-800/50 p-2 text-dark-400 transition-all duration-200 hover:bg-dark-700 hover:text-accent-400"
                   title={isDark ? t('theme.light') || 'Light mode' : t('theme.dark') || 'Dark mode'}
                 >
                   <div className="relative h-5 w-5">
@@ -286,7 +286,7 @@ export function AppHeader({
                   haptic.impact('light');
                   setMobileMenuOpen(!mobileMenuOpen);
                 }}
-                className={`rounded-xl p-2.5 transition-all duration-200 ${
+                className={`bc-icon-btn h-10 w-10 rounded-xl p-2 transition-all duration-200 ${
                   mobileMenuOpen
                     ? 'bg-dark-700 text-dark-100'
                     : 'text-dark-400 hover:bg-dark-800 hover:text-dark-100'
@@ -295,9 +295,9 @@ export function AppHeader({
                 aria-expanded={mobileMenuOpen}
               >
                 {mobileMenuOpen ? (
-                  <CloseIcon className="h-6 w-6" />
+                  <CloseIcon className="h-5 w-5" />
                 ) : (
-                  <MenuIcon className="h-6 w-6" />
+                  <MenuIcon className="h-5 w-5" />
                 )}
               </button>
             </div>
@@ -313,7 +313,7 @@ export function AppHeader({
         >
           {/* Backdrop */}
           <div
-            className="absolute inset-0 bg-dark-950/60"
+            className="bc-menu-scrim absolute inset-0 bg-dark-950/60"
             onClick={() => setMobileMenuOpen(false)}
           />
 

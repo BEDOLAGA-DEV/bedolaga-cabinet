@@ -329,6 +329,7 @@ export default function Balance() {
               disabled={promocodeLoading}
             />
             <ActionButton
+              kind="neutral"
               className="sm:flex-none"
               onClick={() => handlePromocodeActivate()}
               disabled={!promocode.trim() || promocodeLoading}

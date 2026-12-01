@@ -21,10 +21,8 @@ import type {
   LandingPaymentMethod,
   PurchaseRequest,
 } from '../api/landings';
-import {
-  BackgroundRenderer,
-  StaticBackgroundRenderer,
-} from '../components/backgrounds/BackgroundRenderer';
+import { StaticBackgroundRenderer } from '../components/backgrounds/BackgroundRenderer';
+import { BrandWallpaper } from '../components/backgrounds/BrandWallpaper';
 import {
   CheckCircleIcon,
   CheckIcon,
@@ -328,7 +326,7 @@ function TariffCard({
                     {formatPrice(selectedPeriod.original_price_kopeks)}
                   </span>
                   {selectedPeriod.discount_percent != null && (
-                    <span className="rounded-full bg-accent-500/20 px-1.5 py-0.5 text-[10px] font-bold text-accent-400">
+                    <span className="rounded-full bg-accent-500/20 px-1.5 py-0.5 text-[11px] font-bold text-accent-400">
                       -{selectedPeriod.discount_percent}%
                     </span>
                   )}
@@ -676,7 +674,7 @@ function TimeUnit({ value, label }: { value: number; label: string }) {
       <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-dark-800/80 text-lg font-bold tabular-nums text-dark-50 sm:h-12 sm:w-12 sm:text-xl">
         {String(value).padStart(2, '0')}
       </span>
-      <span className="mt-1 text-[10px] uppercase tracking-wider text-dark-500">{label}</span>
+      <span className="mt-1 text-[11px] uppercase tracking-wider text-dark-500">{label}</span>
     </div>
   );
 }
@@ -1131,13 +1129,13 @@ export default function QuickPurchase() {
   return (
     <div className="min-h-dvh overflow-x-hidden">
       {/* Background: the landing's own per-landing theme when configured, else
-          fall back to the cabinet's global animated theme (instead of a bare
+          fall back to the cabinet's brand wallpaper (instead of a bare
           dark canvas). Both render via a portal behind the content, so the
           wrapper stays transparent over the body's #0a0f1a. */}
       {config.background_config ? (
         <StaticBackgroundRenderer config={config.background_config} />
       ) : (
-        <BackgroundRenderer />
+        <BrandWallpaper />
       )}
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
         {/* Language switcher */}

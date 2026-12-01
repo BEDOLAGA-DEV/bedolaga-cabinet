@@ -6,6 +6,7 @@ import { useCurrency } from '../../../hooks/useCurrency';
 import { usePromoDiscount } from '../../../hooks/usePromoDiscount';
 import type { Tariff } from '../../../types';
 import { dailyPriceQuote } from './dailyPrice';
+import { cheapestPerMonth } from './cheapestPerMonth';
 import { tariffAction } from './tariffAction';
 import type { TariffPickerGridProps } from './TariffPickerGrid';
 
@@ -48,12 +49,12 @@ export function TariffPickerLite({
         was: daily.original && daily.original > daily.price ? formatPrice(daily.original) : null,
       };
     }
-    const first = tariff.periods[0];
-    if (first) {
-      const promo = applyPromoDiscount(first.price_kopeks || 0, first.original_price_kopeks);
+    const perMonth = cheapestPerMonth(tariff.periods, applyPromoDiscount);
+    if (perMonth) {
+      const from = tariff.periods.length > 1 ? `${t('subscription.from')} ` : '';
       return {
-        text: `${t('subscription.from')} ${formatPrice(promo.price)}`,
-        was: promo.original && promo.original > promo.price ? formatPrice(promo.original) : null,
+        text: `${from}${formatPrice(perMonth.price)}${t('subscription.perMonth')}`,
+        was: perMonth.original ? formatPrice(perMonth.original) : null,
       };
     }
     return { text: t('subscription.tariff.flexiblePayment'), was: null };

@@ -1,13 +1,14 @@
+import { periodLabel } from '@/utils/periodLabel';
 import { tariffTrafficLabel } from '../../../utils/tariffTrafficLabel';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BestValueBadge, bestValueFrame } from '../BestValueBadge';
+import { BEST_VALUE_BORDER, BestValueBadge } from '../BestValueBadge';
 import { useNavigate } from 'react-router';
-import { useTheme } from '../../../hooks/useTheme';
 import { useCurrency } from '../../../hooks/useCurrency';
 import { usePromoDiscount } from '../../../hooks/usePromoDiscount';
 import { dailyPriceQuote } from './dailyPrice';
-import { getGlassColors } from '../../../utils/glassTheme';
-import { ArrowDownIcon, DevicesIcon, GiftIcon, RestartIcon } from '@/components/icons';
+import { cheapestPerMonth } from './cheapestPerMonth';
+import { StarIcon } from '@/components/icons';
 import type { Tariff, Subscription, PurchaseOptions } from '../../../types';
 import { tariffAction, type TariffActionKind } from './tariffAction';
 
@@ -19,18 +20,13 @@ const TARIFF_ACTION_LABEL: Record<Exclude<TariffActionKind, 'current-daily' | 's
 };
 
 // ──────────────────────────────────────────────────────────────────
-// TariffPickerGrid
+// TariffPickerGrid — обычная витрина тарифов.
 //
-// The tariff selection surface inside SubscriptionPurchase. Renders:
-//   - an optional promo-group banner when any tariff carries a
-//     promo_group_name
-//   - the "all tariffs purchased" empty state (multi-tariff mode)
-//   - the grid itself (1 col mobile, 2 cols sm+) with promo prices,
-//     per-tariff CTAs differentiated by user state (extend / switch /
-//     purchase / legacy renewal)
-//
-// Owns nothing — pure presentation that calls back into the parent
-// for selection (`onSelectTariff`) and switch (`onSwitchTariff`).
+// Список строк вместо сетки карточек: тариф выбирается нажатием на строку
+// (радиогруппа), у выбранной раскрываются описание и цены по срокам, а
+// действие одно — кнопка под списком. Что она делает (продлить / сменить /
+// купить), решает общая tariffAction(), как и раньше: меняется только подача.
+// Посуточные тарифы — отдельной группой внизу, у них другая модель оплаты.
 // ──────────────────────────────────────────────────────────────────
 
 export interface TariffPickerGridProps {
@@ -58,51 +54,238 @@ export function TariffPickerGrid({
 }: TariffPickerGridProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { isDark } = useTheme();
-  const g = getGlassColors(isDark);
   const { formatAmount, currencySymbol } = useCurrency();
   const { applyPromoDiscount } = usePromoDiscount();
 
   const formatPrice = (kopeks: number) =>
     kopeks === 0
       ? t('subscription.free', 'Бесплатно')
-      : `${formatAmount(kopeks / 100)}\u00A0${currencySymbol}`;
+      : `${formatAmount(kopeks / 100)} ${currencySymbol}`;
 
-  return (
-    <>
-      {/* Promo group discount banner */}
-      {tariffs.some((tariff) => tariff.promo_group_name) && (
-        <div className="mb-4 flex items-center gap-3 rounded-xl border border-success-500/30 bg-success-500/10 p-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-success-500/20 text-success-400">
-            <GiftIcon className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="text-sm font-medium text-success-400">
-              {t('subscription.promoGroup.yourGroup', {
-                name: tariffs.find((tariff) => tariff.promo_group_name)?.promo_group_name,
-              })}
+  const isCurrent = (tariff: Tariff) => tariff.is_current || tariff.id === subscription?.tariff_id;
+
+  const visible = tariffs
+    .filter((tariff) => {
+      if (isMultiTariff && tariff.is_purchased) return false;
+      if (subscription?.is_trial && tariff.name.toLowerCase().includes('trial')) return false;
+      return true;
+    })
+    .map((tariff) => ({
+      tariff,
+      daily: dailyPriceQuote(tariff, applyPromoDiscount),
+      action: tariffAction({
+        tariff,
+        subscription,
+        purchaseOptions,
+        isTariffsMode,
+        isMultiTariff,
+        subscriptionId,
+      }),
+    }));
+
+  // Текущий — первым; посуточные — отдельной группой в конце.
+  const byCurrent = (a: (typeof visible)[number], b: (typeof visible)[number]) =>
+    Number(isCurrent(b.tariff)) - Number(isCurrent(a.tariff));
+  const periodic = visible.filter((v) => !v.daily).sort(byCurrent);
+  const daily = visible.filter((v) => v.daily).sort(byCurrent);
+  const selectable = [...periodic, ...daily].filter((v) => v.action !== 'current-daily');
+
+  const [chosenId, setChosenId] = useState<number | null>(null);
+  const chosen =
+    selectable.find((v) => v.tariff.id === chosenId) ??
+    selectable.find((v) => v.tariff.is_highlighted && !isCurrent(v.tariff)) ??
+    selectable[0];
+
+  const promoGroup = tariffs.find((tariff) => tariff.promo_group_name)?.promo_group_name;
+
+  const discountChip = (percent: number | null | undefined) =>
+    percent != null && percent > 0 ? (
+      <span className="rounded-full bg-success-500/15 px-1.5 text-[11px] leading-5 font-medium text-success-400">
+        −{percent}%
+      </span>
+    ) : null;
+
+  /** Главная цена строки: за сутки или «от» — самая низкая за месяц. */
+  const headlinePrice = (tariff: Tariff, quote: (typeof visible)[number]['daily']) => {
+    if (quote) {
+      return {
+        main: formatPrice(quote.price),
+        was: quote.original && quote.original > quote.price ? formatPrice(quote.original) : null,
+        unit: t('subscription.tariff.perDay'),
+        from: false,
+      };
+    }
+    const perMonth = cheapestPerMonth(tariff.periods, applyPromoDiscount);
+    if (perMonth) {
+      return {
+        main: formatPrice(perMonth.price),
+        was: perMonth.original ? formatPrice(perMonth.original) : null,
+        unit: t('subscription.perMonth'),
+        from: tariff.periods.length > 1,
+      };
+    }
+    return { main: t('subscription.tariff.flexiblePayment'), was: null, unit: null, from: false };
+  };
+
+  const renderRow = ({ tariff, daily: quote, action }: (typeof visible)[number]) => {
+    const current = isCurrent(tariff);
+    const disabled = action === 'current-daily';
+    const selected = !disabled && chosen?.tariff.id === tariff.id;
+    const price = headlinePrice(tariff, quote);
+    const devices =
+      tariff.device_limit === 0 ? '∞' : t('subscription.devices', { count: tariff.device_limit });
+    const reset =
+      tariff.traffic_reset_mode && tariff.traffic_reset_mode !== 'NO_RESET'
+        ? t(`subscription.trafficReset.${tariff.traffic_reset_mode}`)
+        : null;
+
+    return (
+      <div
+        key={tariff.id}
+        role="radio"
+        aria-checked={selected}
+        aria-disabled={disabled || undefined}
+        aria-label={tariff.name}
+        tabIndex={disabled ? -1 : selected || (!chosen && !disabled) ? 0 : -1}
+        onClick={() => !disabled && setChosenId(tariff.id)}
+        onKeyDown={(e) => {
+          if (disabled) return;
+          if (e.key === ' ' || e.key === 'Enter') {
+            e.preventDefault();
+            setChosenId(tariff.id);
+          }
+        }}
+        className={`bc-tariff-row ${selected ? 'is-on' : ''} ${
+          tariff.is_highlighted && !current ? 'is-best' : ''
+        } ${disabled ? 'cursor-default opacity-70' : 'cursor-pointer'}`}
+      >
+        <div className="flex items-center gap-3">
+          <span
+            className="bc-radio"
+            aria-hidden="true"
+            style={
+              tariff.is_highlighted && !current && !selected
+                ? { borderColor: BEST_VALUE_BORDER }
+                : undefined
+            }
+          />
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="truncate text-base font-semibold text-dark-50">{tariff.name}</span>
+              {current && (
+                <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-medium text-dark-200">
+                  {t('subscription.currentTariff')}
+                </span>
+              )}
+              {tariff.is_highlighted && !current && <BestValueBadge />}
             </div>
-            <div className="text-xs text-dark-400">
-              {t('subscription.promoGroup.personalDiscountsApplied')}
+            <div className="mt-0.5 flex flex-wrap gap-x-1.5 text-sm text-dark-400">
+              <span className="whitespace-nowrap">
+                {tariffTrafficLabel(tariff.traffic_limit_gb, t)}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="whitespace-nowrap">{devices}</span>
+            </div>
+          </div>
+          <div className="shrink-0 text-right">
+            {(price.from || price.was) && (
+              <div className="flex justify-end gap-1.5 text-[11px] leading-none text-dark-500">
+                {price.from && <span>{t('subscription.from')}</span>}
+                {price.was && <span className="line-through">{price.was}</span>}
+              </div>
+            )}
+            <div className="whitespace-nowrap text-lg font-semibold tabular-nums text-dark-50">
+              {price.main}
+              {price.unit && (
+                <span className="ml-1 text-sm font-normal text-dark-400">{price.unit}</span>
+              )}
             </div>
           </div>
         </div>
+
+        {selected && (
+          <div className="bc-tariff-more">
+            {tariff.description && (
+              <p className="whitespace-pre-line text-sm text-dark-300">{tariff.description}</p>
+            )}
+            {reset && <p className="mt-1 text-xs text-dark-500">{reset}</p>}
+            {!quote && tariff.periods.length > 1 && (
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {tariff.periods.map((period) => {
+                  const promo = applyPromoDiscount(
+                    period.price_kopeks || 0,
+                    period.original_price_kopeks,
+                  );
+                  return (
+                    <div key={period.days} className="rounded-2xl bg-white/[0.04] px-3 py-2">
+                      <div className="truncate text-xs text-dark-400">{periodLabel(t, period)}</div>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm font-medium tabular-nums text-dark-100">
+                        {formatPrice(promo.price)}
+                        {discountChip(promo.percent)}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {quote && discountChip(quote.percent)}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const cta = chosen && (
+    <button
+      type="button"
+      onClick={() =>
+        chosen.action === 'switch'
+          ? onSwitchTariff(chosen.tariff.id)
+          : onSelectTariff(chosen.tariff)
+      }
+      className="btn-primary mt-5 inline-flex h-12 w-full items-center justify-center rounded-full text-base font-semibold"
+      aria-label={
+        switchSelection && chosen.action === 'switch'
+          ? `${chosen.tariff.name}: ${t('subscription.switchTariff.choose')}`
+          : undefined
+      }
+    >
+      {chosen.action === 'switch'
+        ? t(
+            switchSelection
+              ? 'subscription.switchTariff.choose'
+              : 'subscription.switchTariff.switch',
+          )
+        : t(TARIFF_ACTION_LABEL[chosen.action as keyof typeof TARIFF_ACTION_LABEL])}
+    </button>
+  );
+
+  return (
+    <>
+      {promoGroup && (
+        <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-dark-100"
+            style={{ background: 'var(--bc-chip)' }}
+          >
+            <StarIcon filled className="h-3.5 w-3.5 text-accent-400" />
+            {t('subscription.promoGroup.yourGroup', { name: promoGroup })}
+          </span>
+          <span className="text-xs text-dark-500">
+            {t('subscription.promoGroup.personalDiscountsApplied')}
+          </span>
+        </div>
       )}
 
-      {/* Tariff Grid */}
       {isMultiTariff &&
         purchaseOptions &&
         'all_tariffs_purchased' in purchaseOptions &&
         purchaseOptions.all_tariffs_purchased && (
-          <div
-            className="rounded-2xl border p-6 text-center"
-            style={{ background: g.cardBg, borderColor: g.cardBorder }}
-          >
-            <div className="mb-2 text-3xl">✅</div>
-            <h3 className="mb-1 text-lg font-semibold" style={{ color: g.text }}>
+          <div className="py-6 text-center">
+            <h3 className="mb-1 text-lg font-semibold text-dark-50">
               {t('subscription.allTariffsPurchased', 'Все тарифы подключены')}
             </h3>
-            <p className="mb-4 text-sm" style={{ color: g.textSecondary }}>
+            <p className="mb-4 text-sm text-dark-400">
               {t(
                 'subscription.allTariffsPurchasedDesc',
                 'Вы уже приобрели все доступные тарифы. Продлить подписку можно на странице тарифа.',
@@ -110,198 +293,29 @@ export function TariffPickerGrid({
             </p>
             <button
               onClick={() => navigate('/subscriptions')}
-              className="rounded-xl bg-accent-500 px-6 py-2.5 text-sm font-medium text-on-accent transition-colors hover:bg-accent-600"
+              className="btn-secondary px-6 py-2.5 text-sm"
             >
               {t('subscription.backToList', 'Мои подписки')}
             </button>
           </div>
         )}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {[...tariffs]
-          .filter((tariff) => {
-            // In multi-tariff mode: hide already purchased tariffs
-            if (isMultiTariff && tariff.is_purchased) return false;
-            if (subscription?.is_trial && tariff.name.toLowerCase().includes('trial')) {
-              return false;
-            }
-            return true;
-          })
-          .sort((a, b) => {
-            const aIsCurrent = a.is_current || a.id === subscription?.tariff_id;
-            const bIsCurrent = b.is_current || b.id === subscription?.tariff_id;
-            if (aIsCurrent && !bIsCurrent) return -1;
-            if (!aIsCurrent && bIsCurrent) return 1;
-            return 0;
-          })
-          .map((tariff) => {
-            const isCurrentTariff = tariff.is_current || tariff.id === subscription?.tariff_id;
-            // Ветвление кнопки живёт в tariffAction(): витрин стало две
-            // (обычная и простая), и расхождение в этом условии списало бы с
-            // части людей не ту сумму.
-            const action = tariffAction({
-              tariff,
-              subscription,
-              purchaseOptions,
-              isTariffsMode,
-              isMultiTariff,
-              subscriptionId,
-            });
 
-            return (
-              <div
-                key={tariff.id}
-                className={`bento-card-hover p-5 text-left transition-all ${
-                  isCurrentTariff
-                    ? 'bento-card-glow border-accent-500'
-                    : tariff.is_highlighted
-                      ? // Текущий тариф важнее подсказки: две «активные» рамки
-                        // сразу не дают понять, что именно сейчас куплено.
-                        bestValueFrame(false)
-                      : ''
-                }`}
-              >
-                {tariff.is_highlighted && !isCurrentTariff && <BestValueBadge className="mb-2" />}
-                <div className="mb-3 flex items-start justify-between">
-                  <div>
-                    <div className="text-lg font-semibold text-dark-100">{tariff.name}</div>
-                    {tariff.description && (
-                      <div className="mt-1 whitespace-pre-line text-sm text-dark-400">
-                        {tariff.description}
-                      </div>
-                    )}
-                  </div>
-                  {isCurrentTariff && (
-                    <span className="badge-success text-xs">{t('subscription.currentTariff')}</span>
-                  )}
+      {visible.length > 0 && (
+        <div role="radiogroup" aria-label={t('subscription.tariffs', 'Тарифы')}>
+          {periodic.length > 0 && <div className="bc-tariff-list">{periodic.map(renderRow)}</div>}
+          {daily.length > 0 && (
+            <>
+              {periodic.length > 0 && (
+                <div className="mb-2 mt-5 text-xs font-medium uppercase tracking-wide text-dark-500">
+                  {t('subscription.tariff.dailyGroup', 'Посуточно')}
                 </div>
-                <div className="flex flex-wrap gap-4 text-sm">
-                  <div className="flex items-center gap-1.5">
-                    <ArrowDownIcon className="h-4 w-4 text-accent-400" />
-                    <span className="font-medium text-dark-200">
-                      {tariffTrafficLabel(tariff.traffic_limit_gb, t)}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <DevicesIcon className="h-4 w-4 text-dark-400" />
-                    <span className="text-dark-300">
-                      {tariff.device_limit === 0
-                        ? '∞'
-                        : t('subscription.devices', { count: tariff.device_limit })}
-                    </span>
-                  </div>
-                  {tariff.traffic_reset_mode && tariff.traffic_reset_mode !== 'NO_RESET' && (
-                    <div className="flex items-center gap-1.5">
-                      <RestartIcon className="h-4 w-4 text-dark-400" />
-                      <span className="text-dark-300">
-                        {t(`subscription.trafficReset.${tariff.traffic_reset_mode}`)}
-                      </span>
-                    </div>
-                  )}
-                </div>
-                {/* Price info */}
-                <div className="mt-3 border-t border-dark-700/50 pt-3 text-sm text-dark-400">
-                  {(() => {
-                    const promoDaily = dailyPriceQuote(tariff, applyPromoDiscount);
-                    if (promoDaily) {
-                      return (
-                        <span className="flex items-center gap-2">
-                          <span className="font-medium text-accent-400">
-                            {formatPrice(promoDaily.price)}
-                          </span>
-                          {promoDaily.original && promoDaily.original > promoDaily.price && (
-                            <span className="text-xs text-dark-500 line-through">
-                              {formatPrice(promoDaily.original)}
-                            </span>
-                          )}
-                          <span>{t('subscription.tariff.perDay')}</span>
-                          {promoDaily.percent != null && promoDaily.percent > 0 && (
-                            <span
-                              className={`rounded px-1.5 py-0.5 text-xs ${
-                                promoDaily.isPromoGroup
-                                  ? 'bg-success-500/20 text-success-400'
-                                  : 'bg-warning-500/20 text-warning-400'
-                              }`}
-                            >
-                              -{promoDaily.percent}%
-                            </span>
-                          )}
-                        </span>
-                      );
-                    }
-                    if (tariff.periods.length > 0) {
-                      const firstPeriod = tariff.periods[0];
-                      const promoPeriod = applyPromoDiscount(
-                        firstPeriod?.price_kopeks || 0,
-                        firstPeriod?.original_price_kopeks,
-                      );
-                      return (
-                        <span className="flex flex-wrap items-center gap-2">
-                          <span>{t('subscription.from')}</span>
-                          <span className="font-medium text-accent-400">
-                            {formatPrice(promoPeriod.price)}
-                          </span>
-                          {promoPeriod.original && promoPeriod.original > promoPeriod.price && (
-                            <span className="text-xs text-dark-500 line-through">
-                              {formatPrice(promoPeriod.original)}
-                            </span>
-                          )}
-                          {promoPeriod.percent != null && promoPeriod.percent > 0 && (
-                            <span
-                              className={`rounded px-1.5 py-0.5 text-xs ${
-                                promoPeriod.isPromoGroup
-                                  ? 'bg-success-500/20 text-success-400'
-                                  : 'bg-warning-500/20 text-warning-400'
-                              }`}
-                            >
-                              -{promoPeriod.percent}%
-                            </span>
-                          )}
-                        </span>
-                      );
-                    }
-                    return (
-                      <span className="font-medium text-accent-400">
-                        {t('subscription.tariff.flexiblePayment')}
-                      </span>
-                    );
-                  })()}
-                </div>
-
-                {/* Action Buttons */}
-                <div className="mt-4 flex gap-2">
-                  {action === 'current-daily' ? (
-                    <div className="flex-1 py-2 text-center text-sm text-dark-500">
-                      {t('subscription.currentTariff')}
-                    </div>
-                  ) : action === 'switch' ? (
-                    <button
-                      onClick={() => onSwitchTariff(tariff.id)}
-                      className="btn-secondary flex-1 py-2 text-sm"
-                      aria-label={
-                        switchSelection
-                          ? `${tariff.name}: ${t('subscription.switchTariff.choose')}`
-                          : undefined
-                      }
-                    >
-                      {t(
-                        switchSelection
-                          ? 'subscription.switchTariff.choose'
-                          : 'subscription.switchTariff.switch',
-                      )}
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => onSelectTariff(tariff)}
-                      className="btn-primary flex-1 py-2 text-sm"
-                    >
-                      {t(TARIFF_ACTION_LABEL[action])}
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-      </div>
+              )}
+              <div className="bc-tariff-list">{daily.map(renderRow)}</div>
+            </>
+          )}
+          {cta}
+        </div>
+      )}
     </>
   );
 }

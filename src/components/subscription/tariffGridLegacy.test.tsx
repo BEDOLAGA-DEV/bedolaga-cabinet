@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup } from '@testing-library/react';
+import { cleanup, fireEvent } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 /**
@@ -39,18 +39,18 @@ afterEach(() => {
 
 describe('карточка тарифа для старой подписки', () => {
   it('предлагает перейти на тариф, а не «выбрать для продления»', async () => {
-    const { render, cardFor } = await import('./tariffGridHarness');
+    const { render, cardFor, actionButton } = await import('./tariffGridHarness');
     render([{ id: 1, name: 'Базовый' }], {
       subscription: { id: 42, is_active: true, is_trial: false, requires_tariff_selection: true },
     });
 
-    const card = cardFor('Базовый');
-    expect(card.textContent).toContain('subscription.cta.moveToTariff');
-    expect(card.textContent).not.toContain('subscription.tariff.selectForRenewal');
+    fireEvent.click(cardFor('Базовый'));
+    expect(actionButton().textContent).toContain('subscription.cta.moveToTariff');
+    expect(actionButton().textContent).not.toContain('subscription.tariff.selectForRenewal');
   });
 
   it('обычной подписке с тарифом по-прежнему предлагает смену тарифа', async () => {
-    const { render, cardFor } = await import('./tariffGridHarness');
+    const { render, cardFor, actionButton } = await import('./tariffGridHarness');
     render(
       [
         { id: 1, name: 'Базовый' },
@@ -61,6 +61,7 @@ describe('карточка тарифа для старой подписки', (
       },
     );
 
-    expect(cardFor('Премиум').textContent).not.toContain('subscription.cta.moveToTariff');
+    fireEvent.click(cardFor('Премиум'));
+    expect(actionButton().textContent).not.toContain('subscription.cta.moveToTariff');
   });
 });
