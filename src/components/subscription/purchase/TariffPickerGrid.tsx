@@ -219,8 +219,10 @@ export function TariffPickerGrid({
                   return (
                     <div key={period.days} className="rounded-2xl bg-white/[0.04] px-3 py-2">
                       <div className="truncate text-xs text-dark-400">{periodLabel(t, period)}</div>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm font-medium tabular-nums text-dark-100">
+                      <div className="mt-0.5 whitespace-nowrap text-sm font-medium tabular-nums text-dark-100">
                         {formatPrice(promo.price)}
+                      </div>
+                      <div className="mt-1 flex h-5 items-center">
                         {discountChip(promo.percent)}
                       </div>
                     </div>

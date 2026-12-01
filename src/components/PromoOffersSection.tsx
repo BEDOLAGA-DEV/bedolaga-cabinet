@@ -241,7 +241,7 @@ export default function PromoOffersSection({ className = '' }: PromoOffersSectio
             <div className="flex flex-col gap-2 sm:flex-row">
               <button
                 onClick={handleUseNow}
-                className="bc-btn-main h-12 flex-1 rounded-full px-5 font-semibold transition-colors"
+                className="bc-btn-main h-12 w-full shrink-0 rounded-full sm:w-auto sm:flex-1 px-5 font-semibold transition-colors"
               >
                 {t('promo.useNow')}
               </button>
