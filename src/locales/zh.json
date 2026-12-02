@@ -980,6 +980,11 @@
     }
   },
   "balance": {
+    "savedCardMasked": "已保存的银行卡 •• {{last4}}",
+    "sbpLabel": "SBP",
+    "otherPaymentMethod": "其他支付方式",
+    "newCard": "💳 新银行卡",
+    "topUpByAmount": "充值 {{amount}} {{currency}}",
     "paymentEmail": "支付邮箱",
     "paymentEmailHelp": "Antilopay 需要买家的联系方式。账号邮箱不会更改。",
     "paymentEmailInvalid": "请输入有效的支付邮箱。",
@@ -1158,18 +1163,18 @@
       "checking": "检查中..."
     },
     "savedCards": {
-      "title": "已保存的银行卡",
+      "title": "已保存的支付方式",
       "card": "银行卡",
       "unlink": "解绑",
-      "confirmUnlink": "确定要解绑此卡吗？解绑后将无法自动充值余额。",
-      "unlinkSuccess": "银行卡已成功解绑",
-      "unlinkError": "解绑失败",
+      "confirmUnlink": "确定解绑此支付方式吗？解绑后将无法用它自动充值。",
+      "unlinkSuccess": "支付方式已解绑",
+      "unlinkError": "支付方式解绑失败",
       "linkedAt": "绑定于 {{date}}",
-      "noCards": "银行卡将在下次充值时自动保存",
-      "pageTitle": "已保存的银行卡",
+      "noCards": "通过 YooKassa 充值时可绑定支付方式。",
+      "pageTitle": "已保存的支付方式",
       "backToBalance": "返回",
-      "empty": "暂无已保存的银行卡。银行卡将在下次充值时自动保存。",
-      "loadError": "加载银行卡失败，请稍后重试。",
+      "empty": "暂无已保存的支付方式。",
+      "loadError": "无法加载支付方式，请稍后重试。",
       "sbpSection": "SBP 自动扣款",
       "sbpBinding": "SBP 绑定",
       "sbpUnlink": "关闭 SBP 自动扣款"

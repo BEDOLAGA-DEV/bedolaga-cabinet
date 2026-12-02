@@ -80,8 +80,8 @@ export default function DashboardLite() {
   });
 
   const { data: devices } = useQuery({
-    queryKey: singleId ? ['devices', singleId] : ['devices'],
-    queryFn: () => subscriptionApi.getDevices(singleId),
+    queryKey: ['devices', subscription?.id],
+    queryFn: () => subscriptionApi.getDevices(subscription?.id),
     enabled: Boolean(subscription),
     staleTime: API.BALANCE_STALE_TIME_MS,
   });
@@ -244,7 +244,7 @@ export default function DashboardLite() {
         <LiteRowGroup>
           {subscription && (
             <LiteRow
-              to={`/connection?sub=${subscription.id}`}
+              to={`/subscriptions/${subscription.id}/devices`}
               label={t('lite.rows.devices', 'Устройства')}
               value={
                 subscription.device_limit > 0

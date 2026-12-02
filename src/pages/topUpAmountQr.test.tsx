@@ -46,10 +46,14 @@ vi.mock('../api/balance', () => ({
         open_url_direct: true,
       },
     ]),
+    getSavedCards: vi.fn(),
+    createSavedCardTopUp: vi.fn(),
     createTopUp: (...args: unknown[]) => createTopUp(...args),
   },
 }));
 
+vi.mock('../utils/openPaymentUrl', () => ({ openPaymentUrl: vi.fn() }));
+import { openPaymentUrl } from '../utils/openPaymentUrl';
 import TopUpAmount from './TopUpAmount';
 import { balanceApi } from '../api/balance';
 import { loadTopUpPendingInfo } from '../utils/topUpStorage';
@@ -69,12 +73,12 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function renderPage() {
+function renderPage(path = '/balance/top-up/cashera?amount=500') {
   return render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <MemoryRouter initialEntries={['/balance/top-up/cashera?amount=500']}>
+      <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route path="/balance/top-up/:methodId" element={<TopUpAmount />} />
         </Routes>
@@ -163,4 +167,115 @@ it('сохраняет настроенное имя метода на экра�
   await submit();
   await screen.findByTestId('topup-qr');
   expect(loadTopUpPendingInfo()?.method_name).toBe('Configured Gateway');
+});
+
+it('выбирает последний привязанный способ и отправляет выбранную сумму с нужного счёта', async () => {
+  vi.mocked(balanceApi.getPaymentMethods).mockResolvedValueOnce([
+    {
+      id: 'yookassa',
+      name: 'YooKassa',
+      description: null,
+      is_available: true,
+      min_amount_kopeks: 100,
+      max_amount_kopeks: 1000000,
+      quick_amounts: [10000, 30000, 50000, 100000],
+      options: ['sbp', 'card', 'link_method'].map((id) => ({ id, name: id })),
+    },
+  ]);
+  vi.mocked(balanceApi.getSavedCards).mockResolvedValueOnce({
+    recurrent_enabled: true,
+    topup_enabled: true,
+    cards: ['sbp', 'bank_card', 'alfa_pay'].map((method_type, i) => ({
+      id: i + 1,
+      method_type,
+      title: null,
+      card_last4: null,
+      card_type: null,
+      created_at: `2026-11-0${i + 1}T00:00:00Z`,
+    })),
+  });
+  vi.mocked(balanceApi.createSavedCardTopUp).mockRejectedValueOnce(new Error('fixture'));
+  renderPage('/balance/top-up/yookassa');
+  const current = await screen.findByRole('button', { name: /Alfa Pay/ });
+  expect(current.getAttribute('aria-pressed')).toBe('true');
+  fireEvent.click(current);
+  fireEvent.click(screen.getByRole('button', { name: 'СБП' }));
+  for (const rub of [100, 300, 500, 1000]) expect(screen.getByText(String(rub))).toBeTruthy();
+  fireEvent.click(screen.getByText('300'));
+  expect(vi.mocked(balanceApi.createSavedCardTopUp)).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'balance.topUpByAmount' }));
+  await waitFor(() => expect(balanceApi.createSavedCardTopUp).toHaveBeenCalledWith(30000, 1));
+});
+
+it.each([false, true])(
+  'открывает универсальную оплату с привязкой (есть сохранённый способ: %s)',
+  async (saved) => {
+    vi.mocked(balanceApi.getPaymentMethods).mockResolvedValueOnce([
+      {
+        id: 'yookassa',
+        name: 'YooKassa',
+        is_available: true,
+        description: null,
+        min_amount_kopeks: 100,
+        max_amount_kopeks: 1000000,
+        quick_amounts: [30000],
+        options: ['sbp', 'card', 'link_method'].map((id) => ({ id, name: id })),
+      },
+    ]);
+    vi.mocked(balanceApi.getSavedCards).mockResolvedValueOnce({
+      recurrent_enabled: true,
+      topup_enabled: true,
+      cards: saved
+        ? [
+            {
+              id: 5,
+              method_type: 'sbp',
+              title: null,
+              card_last4: null,
+              card_type: null,
+              created_at: '2026-12-01',
+            },
+          ]
+        : [],
+    });
+    renderPage('/balance/top-up/yookassa');
+    fireEvent.click(await screen.findByText('300'));
+    if (saved) {
+      fireEvent.click(await screen.findByRole('button', { name: 'balance.otherPaymentMethod' }));
+    } else {
+      const sbp = await screen.findByRole('button', { name: 'balance.sbpLabel' });
+      expect(sbp.getAttribute('aria-pressed')).toBe('true');
+      fireEvent.click(screen.getByRole('button', { name: 'balance.savedCards.card' }));
+      fireEvent.click(screen.getByRole('button', { name: 'balance.topUpByAmount' }));
+    }
+    await waitFor(() =>
+      expect(createTopUp).toHaveBeenCalledWith(30000, 'yookassa', saved ? 'link_method' : 'card'),
+    );
+    expect(balanceApi.createSavedCardTopUp).not.toHaveBeenCalled();
+  },
+);
+
+it.each([true, false])('honors YooKassa direct opening setting (%s)', async (direct) => {
+  const [base] = await balanceApi.getPaymentMethods();
+  vi.mocked(balanceApi.getPaymentMethods).mockResolvedValueOnce([
+    { ...base, id: 'yookassa', open_url_direct: direct },
+  ]);
+  vi.mocked(balanceApi.getSavedCards).mockResolvedValueOnce({
+    recurrent_enabled: true,
+    topup_enabled: true,
+    cards: [],
+  });
+  const url = 'https://example.com/checkout';
+  createTopUp.mockResolvedValueOnce({ payment_id: 'test', payment_url: url, amount_kopeks: 50000 });
+  renderPage('/balance/top-up/yookassa?amount=500');
+  await submit();
+  if (direct) {
+    await waitFor(() => expect(openPaymentUrl).toHaveBeenCalledWith(url, 'web', openLink));
+    expect(screen.queryByText('balance.openPaymentPage')).toBeNull();
+  } else {
+    const button = await screen.findByRole('button', { name: 'balance.openPaymentPage' });
+    expect(openPaymentUrl).not.toHaveBeenCalled();
+    fireEvent.click(button);
+    expect(openLink).toHaveBeenCalledWith(url);
+  }
 });
