@@ -106,6 +106,9 @@ describe('DashboardLite', () => {
     const action = await primaryAction();
     expect(action.textContent).toContain('lite.action.connect');
     expect(action.getAttribute('href')).toBe('/connection?sub=7');
+    expect(screen.getByText('Устройства').closest('a')?.getAttribute('href')).toBe(
+      '/subscriptions/7/devices',
+    );
     expect((await screen.findByRole('heading')).textContent).toContain('lite.status.active');
   });
 

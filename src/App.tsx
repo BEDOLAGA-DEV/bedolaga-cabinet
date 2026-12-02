@@ -60,6 +60,7 @@ import HomeScreen from './pages/HomeScreen';
 // User pages - lazy load
 const Subscriptions = lazyWithRetry(() => import('./pages/Subscriptions'));
 // Развилка простого и полного вида страницы подписки (оба экрана внутри ленивые).
+const SubscriptionLite = lazy(() => import('./pages/SubscriptionLite'));
 const SubscriptionScreen = lazyWithRetry(() => import('./pages/SubscriptionScreen'));
 const SubscriptionPurchase = lazyWithRetry(() => import('./pages/SubscriptionPurchase'));
 const Balance = lazyWithRetry(() => import('./pages/Balance'));
@@ -384,6 +385,16 @@ function App() {
             <ProtectedRoute>
               <LazyPage>
                 <SubscriptionScreen />
+              </LazyPage>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/subscriptions/:subscriptionId/devices"
+          element={
+            <ProtectedRoute>
+              <LazyPage>
+                <SubscriptionLite devicesOnly />
               </LazyPage>
             </ProtectedRoute>
           }

@@ -1028,6 +1028,11 @@
     }
   },
   "balance": {
+    "savedCardMasked": "Saved card •• {{last4}}",
+    "sbpLabel": "SBP",
+    "otherPaymentMethod": "Another payment method",
+    "newCard": "💳 New card",
+    "topUpByAmount": "Top up {{amount}} {{currency}}",
     "paymentEmail": "Payment email",
     "paymentEmailHelp": "Antilopay requires a customer contact. Your account email will not change.",
     "paymentEmailInvalid": "Enter a valid payment email.",
@@ -1195,18 +1200,18 @@
       "checking": "Checking..."
     },
     "savedCards": {
-      "title": "Saved Cards",
+      "title": "Saved payment methods",
       "card": "Card",
       "unlink": "Unlink",
-      "confirmUnlink": "Are you sure you want to unlink this card? Automatic balance top-up will no longer be possible.",
-      "unlinkSuccess": "Card unlinked successfully",
-      "unlinkError": "Failed to unlink card",
+      "confirmUnlink": "Unlink this payment method? It will no longer be available for automatic top-ups.",
+      "unlinkSuccess": "Payment method unlinked",
+      "unlinkError": "Could not unlink payment method",
       "linkedAt": "Linked {{date}}",
-      "noCards": "Card will be saved automatically on next top-up",
-      "pageTitle": "Saved Cards",
+      "noCards": "Link a payment method when topping up through YooKassa.",
+      "pageTitle": "Saved payment methods",
       "backToBalance": "Back",
-      "empty": "No saved cards. A card will be saved automatically on your next top-up.",
-      "loadError": "Failed to load saved cards. Please try again later.",
+      "empty": "No saved payment methods yet.",
+      "loadError": "Could not load payment methods. Try again later.",
       "sbpSection": "SBP Auto-payment",
       "sbpBinding": "SBP binding",
       "sbpUnlink": "Disable SBP auto-payment"
