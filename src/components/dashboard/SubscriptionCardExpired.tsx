@@ -229,7 +229,7 @@ export default function SubscriptionCardExpired({
         }}
       >
         <div className="flex min-w-0 items-center gap-3">
-          <div className="mb-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-dark-400">
+          <div className="mb-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-dark-400">
             {isLimited
               ? t('dashboard.expired.activeUntil')
               : t('dashboard.expired.expiredDate', {
@@ -239,7 +239,7 @@ export default function SubscriptionCardExpired({
           <div className="text-base font-bold tracking-tight text-dark-50/50">{formattedDate}</div>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="text-[10px] font-medium uppercase tracking-wider text-dark-400">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-dark-400">
             {t('dashboard.expired.balance')}
           </span>
           <span

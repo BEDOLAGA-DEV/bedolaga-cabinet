@@ -140,7 +140,7 @@ export function SubscriptionTab(props: SubscriptionTabProps) {
             <button
               type="button"
               onClick={() => setDetailView(false)}
-              className="btn-secondary self-start"
+              className="bc-back btn-secondary self-start"
             >
               <BackIcon className="h-4 w-4" />
               {t('admin.users.detail.subscription.backToList')}

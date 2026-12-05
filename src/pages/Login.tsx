@@ -27,13 +27,14 @@ import { saveOAuthState } from '../utils/oauth';
 import { getPendingReferralCode } from '../utils/referral';
 import { UsersIcon, EmailIcon, RefreshIcon, ChevronDownIcon } from '@/components/icons';
 import { CheckEmailCard } from '@/components/auth/CheckEmailCard';
-import LegalFooter from '../components/LegalFooter';
 import LegalConsent from '../components/LegalConsent';
 import LegalConsentGate from '../components/LegalConsentGate';
 import { useLegalConsentGate } from '../hooks/useLegalConsentGate';
 import { infoApi } from '../api/info';
+import { LoginFooter } from '../components/SiteLegalLinks';
 import type { LegalConsentConfig } from '../types';
 import { safeLocal, safeSession } from '../utils/safeStorage';
+import { BrandName } from '../components/BrandName';
 
 export default function Login() {
   const { t, i18n } = useTranslation();
@@ -182,6 +183,7 @@ export default function Login() {
   };
 
   const appName = branding ? branding.name : import.meta.env.VITE_APP_NAME || 'VPN';
+  const appNameMarkup = branding ? (branding.name_markup ?? branding.name) : appName;
   const appLogo = branding?.logo_letter || import.meta.env.VITE_APP_LOGO || 'V';
   const [logoUrl, setLogoUrl] = useState<string | null>(() =>
     branding ? brandingApi.getLogoUrl(branding) : null,
@@ -404,7 +406,7 @@ export default function Login() {
 
   return (
     <div
-      className="flex min-h-[100dvh] items-center justify-center px-4 sm:px-6 lg:px-8"
+      className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 px-4 py-8 sm:px-6 lg:px-8"
       style={{
         paddingTop:
           safeTop > 0 ? `${safeTop + 16}px` : 'calc(1rem + env(safe-area-inset-top, 0px))',
@@ -430,7 +432,11 @@ export default function Login() {
       <div className="relative w-full max-w-md space-y-5">
         {/* Logo & branding */}
         <div className="text-center">
-          <div className="relative mx-auto mb-3 flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl border border-dark-700/50 bg-dark-800/80 shadow-md">
+          {/* data-intro-home: навигации на входе нет — точка заставки садится в логотип */}
+          <div
+            data-intro-home=""
+            className="bc-logo-tile relative mx-auto mb-3 flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl border border-dark-700/50 bg-dark-800/80 shadow-md"
+          >
             {/* Letter fallback */}
             <span
               className={`absolute text-lg font-bold text-accent-400 transition-opacity duration-200 ${branding?.has_custom_logo && logoLoaded ? 'opacity-0' : 'opacity-100'}`}
@@ -447,7 +453,11 @@ export default function Login() {
               />
             )}
           </div>
-          {appName && <h1 className="text-2xl font-bold text-dark-50">{appName}</h1>}
+          {appName && (
+            <h1 className="text-2xl font-bold text-dark-50">
+              <BrandName markup={appNameMarkup} />
+            </h1>
+          )}
 
           {/* Referral Banner */}
           {referralCode && isEmailAuthEnabled && (
@@ -523,9 +533,9 @@ export default function Login() {
             {oauthProviders.length > 0 && (
               <>
                 <div className="my-4 flex items-center gap-3">
-                  <div className="h-px flex-1 bg-dark-700" />
+                  <div className="h-px flex-1 bg-dark-800" />
                   <span className="text-xs text-dark-500">{t('auth.or', 'or')}</span>
-                  <div className="h-px flex-1 bg-dark-700" />
+                  <div className="h-px flex-1 bg-dark-800" />
                 </div>
                 <div className="flex items-stretch gap-2">
                   {oauthProviders.map((provider) => (
@@ -534,7 +544,7 @@ export default function Login() {
                       type="button"
                       onClick={() => handleOAuthLogin(provider.name)}
                       disabled={oauthLoading !== null}
-                      className="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-xl border border-dark-700 bg-dark-800/80 py-2.5 transition-all hover:border-dark-600 hover:bg-dark-700 disabled:opacity-50"
+                      className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-dark-700 bg-dark-800/60 transition-all hover:border-dark-600 hover:bg-dark-700 disabled:opacity-50"
                       title={provider.display_name}
                     >
                       {oauthLoading === provider.name ? (
@@ -542,7 +552,7 @@ export default function Login() {
                       ) : (
                         <OAuthProviderIcon provider={provider.name} className="h-5 w-5" />
                       )}
-                      <span className="text-[10px] leading-none text-dark-500">
+                      <span className="text-sm leading-none text-dark-200">
                         {provider.display_name}
                       </span>
                     </button>
@@ -554,20 +564,19 @@ export default function Login() {
             {/* Email auth section - collapsible */}
             {isEmailAuthEnabled && (
               <>
-                <div className="my-4 flex items-center gap-3">
-                  <div className="h-px flex-1 bg-dark-700" />
+                <div className="mt-2 mb-3">
                   <button
                     type="button"
                     onClick={() => setShowEmailForm(!showEmailForm)}
-                    className="flex items-center gap-1.5 rounded-full border border-dark-700 bg-dark-800/60 px-3.5 py-1.5 text-xs font-medium text-dark-300 transition-all hover:border-dark-600 hover:bg-dark-700 hover:text-dark-200"
+                    aria-expanded={showEmailForm}
+                    className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-dark-700 bg-dark-800/60 text-sm font-medium text-dark-200 transition-all hover:border-dark-600 hover:bg-dark-700"
                   >
-                    <EmailIcon className="h-3.5 w-3.5 text-dark-400" />
+                    <EmailIcon className="h-4 w-4 text-dark-400" />
                     <span>{t('auth.loginWithEmail')}</span>
                     <ChevronDownIcon
-                      className={`h-3 w-3 text-dark-400 transition-transform duration-300 ${showEmailForm ? 'rotate-180' : ''}`}
+                      className={`h-3.5 w-3.5 text-dark-400 transition-transform duration-300 ${showEmailForm ? 'rotate-180' : ''}`}
                     />
                   </button>
-                  <div className="h-px flex-1 bg-dark-700" />
                 </div>
 
                 {/* Collapsible email form */}
@@ -663,12 +672,12 @@ export default function Login() {
                       ) : (
                         /* Normal login / register */
                         <>
-                          <div className="flex rounded-lg bg-dark-800 p-1">
+                          <div className="flex rounded-full bg-dark-800/60 p-1">
                             <button
                               type="button"
-                              className={`flex-1 rounded-md py-2 text-sm font-medium transition-all ${
+                              className={`flex-1 rounded-full py-2 text-sm font-medium transition-all ${
                                 authMode === 'login'
-                                  ? 'bg-accent-500 text-on-accent'
+                                  ? 'bg-white/10 text-dark-50'
                                   : 'text-dark-400 hover:text-dark-200'
                               }`}
                               onClick={() => setAuthMode('login')}
@@ -677,9 +686,9 @@ export default function Login() {
                             </button>
                             <button
                               type="button"
-                              className={`flex-1 rounded-md py-2 text-sm font-medium transition-all ${
+                              className={`flex-1 rounded-full py-2 text-sm font-medium transition-all ${
                                 authMode === 'register'
-                                  ? 'bg-accent-500 text-on-accent'
+                                  ? 'bg-white/10 text-dark-50'
                                   : 'text-dark-400 hover:text-dark-200'
                               }`}
                               onClick={() => setAuthMode('register')}
@@ -819,7 +828,7 @@ export default function Login() {
                               <button
                                 type="button"
                                 onClick={() => setShowForgotPassword(true)}
-                                className="text-sm text-accent-400 transition-colors hover:text-accent-300"
+                                className="text-sm text-dark-400 transition-colors hover:text-dark-100"
                               >
                                 {t('auth.forgotPassword', 'Forgot password?')}
                               </button>
@@ -834,8 +843,9 @@ export default function Login() {
             )}
           </div>
         )}
-        {footerEnabled && <LegalFooter className="pt-1" />}
       </div>
+
+      <LoginFooter showDocuments={footerEnabled !== false} />
     </div>
   );
 }

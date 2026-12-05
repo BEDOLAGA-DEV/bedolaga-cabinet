@@ -6,7 +6,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { subscriptionApi } from '../../../api/subscription';
 import { getErrorMessage } from '../../../utils/subscriptionHelpers';
 import InsufficientBalancePrompt from '../../InsufficientBalancePrompt';
-import { ChevronRightIcon } from '../../icons';
+import { ChevronRightIcon, CloseIcon, WarningIcon } from '../../icons';
 import type { PurchaseOptions, Subscription } from '../../../types';
 
 // ──────────────────────────────────────────────────────────────────
@@ -110,17 +110,18 @@ export function TrafficTopupSheet({
             onClose();
             onSelectedTrafficPackageChange(null);
           }}
-          className="text-sm text-dark-400 hover:text-dark-200"
+          className="-me-1 flex h-9 w-9 items-center justify-center rounded-full text-dark-400 transition-colors hover:bg-dark-800/60 hover:text-dark-200"
           aria-label={t('common.close', 'Close')}
         >
-          ✕
+          <CloseIcon className="h-4 w-4" />
         </button>
       </div>
 
       <div
-        className={`mb-4 rounded-lg p-2 text-xs ${isDark ? 'bg-dark-700/30 text-dark-500' : 'bg-champagne-300/40 text-champagne-600'}`}
+        className={`mb-4 flex items-start gap-2 rounded-2xl px-3 py-2.5 text-xs ${isDark ? 'bg-dark-700/30 text-dark-500' : 'bg-champagne-300/40 text-champagne-600'}`}
       >
-        ⚠️ {t('subscription.additionalOptions.trafficWarning')}
+        <WarningIcon className="mt-px h-4 w-4 shrink-0" />
+        <span>{t('subscription.additionalOptions.trafficWarning')}</span>
       </div>
 
       {!trafficPackages || trafficPackages.length === 0 ? (
@@ -137,7 +138,7 @@ export function TrafficTopupSheet({
               <button
                 key={pkg.gb}
                 onClick={() => onSelectedTrafficPackageChange(pkg.gb)}
-                className={`min-w-0 rounded-xl border px-2 py-3 text-center transition-all sm:p-4 ${
+                className={`min-w-0 rounded-2xl border px-2 py-3 text-center transition-all sm:p-4 ${
                   selectedTrafficPackage === pkg.gb
                     ? 'border-accent-500 bg-accent-500/10'
                     : isDark
@@ -147,7 +148,7 @@ export function TrafficTopupSheet({
               >
                 <div className="text-base font-semibold text-dark-100 sm:text-lg">
                   {pkg.is_unlimited
-                    ? '♾️ ' + t('subscription.additionalOptions.unlimited')
+                    ? t('subscription.additionalOptions.unlimited')
                     : `${pkg.gb} ${t('common.units.gb')}`}
                 </div>
                 {pkg.discount_percent != null && pkg.discount_percent > 0 && (

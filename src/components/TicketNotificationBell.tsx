@@ -8,7 +8,7 @@ import { useToast } from './Toast';
 import { useWebSocket, type WSMessage } from '../hooks/useWebSocket';
 import { useHeaderHeight } from '../hooks/useHeaderHeight';
 import type { TicketNotification } from '../types';
-import { BellIcon, CheckIcon } from '@/components/icons';
+import { BellIcon, ChatIcon, CheckIcon, MailIcon, TicketIcon } from '@/components/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 
 interface TicketNotificationBellProps {
@@ -33,11 +33,11 @@ export default function TicketNotificationBell({ isAdmin = false }: TicketNotifi
       const isUserReply = message.type === 'ticket.user_reply';
 
       const icon = isNewTicket ? (
-        <span className="text-lg">🎫</span>
+        <TicketIcon className="h-5 w-5" />
       ) : isAdminReply ? (
-        <span className="text-lg">💬</span>
+        <ChatIcon className="h-5 w-5" />
       ) : (
-        <span className="text-lg">📨</span>
+        <MailIcon className="h-5 w-5" />
       );
 
       const ticketTitle = message.title || '';
@@ -205,13 +205,13 @@ export default function TicketNotificationBell({ isAdmin = false }: TicketNotifi
   const getNotificationIcon = (type: string) => {
     switch (type) {
       case 'new_ticket':
-        return <span className="text-lg">🎫</span>;
+        return <TicketIcon className="h-5 w-5" />;
       case 'admin_reply':
-        return <span className="text-lg">💬</span>;
+        return <ChatIcon className="h-5 w-5" />;
       case 'user_reply':
-        return <span className="text-lg">📨</span>;
+        return <MailIcon className="h-5 w-5" />;
       default:
-        return <span className="text-lg">🔔</span>;
+        return <BellIcon className="h-5 w-5" />;
     }
   };
 
@@ -222,7 +222,7 @@ export default function TicketNotificationBell({ isAdmin = false }: TicketNotifi
       {/* Bell button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`relative rounded-xl border p-2 transition-all duration-200 ${
+        className={`bc-icon-btn relative h-10 w-10 rounded-xl border p-2 transition-all duration-200 ${
           isOpen
             ? 'border-dark-600 bg-dark-700 text-accent-400'
             : 'border-dark-700/50 bg-dark-800/50 text-dark-400 hover:bg-dark-700 hover:text-accent-400'

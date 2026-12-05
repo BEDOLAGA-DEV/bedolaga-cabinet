@@ -135,7 +135,7 @@ export default function RenewSubscription() {
       <div className="flex items-center gap-3">
         <WebBackButton to={`/subscriptions/${subId}`} />
         <div>
-          <h1 className="text-2xl font-bold" style={{ color: g.text }}>
+          <h1 className="text-[22px] font-extrabold tracking-[-0.02em] text-dark-50 sm:text-[28px]">
             {t('subscription.extend', 'Продлить подписку')}
           </h1>
           {subscription?.tariff_name && (
@@ -226,7 +226,7 @@ export default function RenewSubscription() {
                   // ровно тогда, когда человек ей последовал.
                   boxShadow:
                     isSelected && isBestValue
-                      ? 'inset 0 0 0 2px rgb(var(--color-accent-400))'
+                      ? 'inset 0 0 0 1px rgb(var(--color-accent-400))'
                       : undefined,
                 }}
               >
@@ -237,7 +237,7 @@ export default function RenewSubscription() {
                       {option.period_days} {t('subscription.days', 'дней')}
                     </span>
                     {option.discount_percent > 0 && (
-                      <span className="ml-2 rounded-full bg-success-400/15 px-2 py-0.5 text-[10px] font-semibold text-success-400">
+                      <span className="ml-2 rounded-full bg-success-400/15 px-2 py-0.5 text-[11px] font-semibold text-success-400">
                         -{option.discount_percent}%
                       </span>
                     )}

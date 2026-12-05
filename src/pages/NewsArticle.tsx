@@ -273,7 +273,7 @@ export default function NewsArticlePage() {
         {!capabilities.hasBackButton && (
           <button
             onClick={() => navigate('/')}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-dark-700 bg-dark-800 transition-colors hover:border-dark-600"
+            className="bc-back flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-dark-700 bg-dark-800 transition-colors hover:border-dark-600"
             aria-label={t('news.backToHome')}
           >
             <BackIcon />
@@ -292,7 +292,7 @@ export default function NewsArticlePage() {
       {!capabilities.hasBackButton && (
         <button
           onClick={() => navigate(-1)}
-          className="flex min-h-[44px] items-center gap-2 rounded-xl border border-dark-700 bg-dark-800 px-4 text-sm text-dark-400 transition-colors hover:border-dark-600 hover:text-dark-200"
+          className="bc-back flex min-h-[44px] items-center gap-2 rounded-full border border-dark-700 bg-dark-800 px-4 text-sm text-dark-400 transition-colors hover:border-dark-600 hover:text-dark-200"
           aria-label={t('news.backToHome')}
         >
           <BackIcon />
@@ -331,7 +331,7 @@ export default function NewsArticlePage() {
                 </span>
                 {article.tag && (
                   <span
-                    className="inline-block rounded px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider"
+                    className="inline-block rounded px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider"
                     style={{
                       color,
                       border: `1px solid ${color}33`,

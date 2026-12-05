@@ -106,7 +106,7 @@ export function UserDetailPanel({ userId, className }: UserDetailPanelProps) {
                             backgroundColor: getSubscriptionStatusColor(user.subscription_status),
                           }}
                         />
-                        <span className="text-[10px] font-medium text-dark-300">
+                        <span className="text-[11px] font-medium text-dark-300">
                           {t(
                             `admin.referralNetwork.user.subscriptionStatus.${user.subscription_status}`,
                           )}

@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ChevronDownIcon } from '@/components/icons';
 
 interface Props {
   value: number;
@@ -39,36 +40,41 @@ export function TariffDeviceSelector({
     onChange(next);
   };
   return (
-    <div className="rounded-xl border border-dark-700/50 bg-dark-800/30 p-4">
-      <label htmlFor={id} className="mb-3 block text-sm font-medium text-dark-100">
-        {t('subscription.purchaseDevices.title')}
-      </label>
-      <select
-        id={id}
-        value={custom || value > presetMax ? 'custom' : String(value)}
-        disabled={disabled}
-        aria-describedby={`${id}-hint`}
-        className="h-11 w-full min-w-0 rounded-xl border border-dark-600 bg-dark-900 px-3 text-base text-dark-100 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/20 disabled:opacity-50"
-        onChange={(event) => {
-          if (event.target.value === 'custom') {
-            setCustom(true);
-            return;
-          }
-          const next = Number(event.target.value);
-          if (!Number.isInteger(next) || next < min || next > max) return;
-          setCustom(false);
-          change(next);
-        }}
-      >
-        {Array.from({ length: presetMax - min + 1 }, (_, index) => min + index).map((count) => (
-          <option key={count} value={count}>
-            {count}
-          </option>
-        ))}
-        {max > presetMax && (
-          <option value="custom">{t('subscription.purchaseDevices.otherQuantity')}</option>
-        )}
-      </select>
+    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+      <div className="flex items-center justify-between gap-3">
+        <label htmlFor={id} className="text-sm font-medium text-dark-100">
+          {t('subscription.purchaseDevices.title')}
+        </label>
+        <span className="relative inline-flex max-w-[60%]">
+          <select
+            id={id}
+            value={custom || value > presetMax ? 'custom' : String(value)}
+            disabled={disabled}
+            aria-describedby={`${id}-hint`}
+            className="h-10 w-auto min-w-[5.5rem] max-w-full appearance-none rounded-full border border-white/10 bg-white/5 pl-4 pr-9 text-base tabular-nums text-dark-50 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/20 disabled:opacity-50"
+            onChange={(event) => {
+              if (event.target.value === 'custom') {
+                setCustom(true);
+                return;
+              }
+              const next = Number(event.target.value);
+              if (!Number.isInteger(next) || next < min || next > max) return;
+              setCustom(false);
+              change(next);
+            }}
+          >
+            {Array.from({ length: presetMax - min + 1 }, (_, index) => min + index).map((count) => (
+              <option key={count} value={count}>
+                {count}
+              </option>
+            ))}
+            {max > presetMax && (
+              <option value="custom">{t('subscription.purchaseDevices.otherQuantity')}</option>
+            )}
+          </select>
+          <ChevronDownIcon className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-dark-400" />
+        </span>
+      </div>
       {(custom || value > presetMax) && (
         <div className="mt-3">
           <label htmlFor={`${id}-custom`} className="mb-2 block text-xs text-dark-400">
@@ -85,7 +91,7 @@ export function TariffDeviceSelector({
             disabled={disabled}
             aria-describedby={`${id}-hint${valid ? '' : ` ${id}-error`}`}
             aria-invalid={!valid}
-            className="h-11 w-full min-w-0 rounded-xl border border-dark-600 bg-dark-900 px-3 text-base tabular-nums text-dark-100 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/20 disabled:opacity-50"
+            className="h-11 w-full min-w-0 rounded-full border border-white/10 bg-white/5 px-4 text-base tabular-nums text-dark-50 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/20 disabled:opacity-50"
             onChange={(event) => {
               const text = event.target.value;
               setDraft(text);
@@ -103,7 +109,7 @@ export function TariffDeviceSelector({
       )}
       <div
         id={`${id}-hint`}
-        className="mt-3 min-w-0 space-y-1 break-words text-xs leading-5 text-dark-400"
+        className="mt-2 min-w-0 space-y-0.5 break-words text-xs leading-5 text-dark-500"
       >
         <p>{t('subscription.purchaseDevices.includedReason', { count: included })}</p>
         <p

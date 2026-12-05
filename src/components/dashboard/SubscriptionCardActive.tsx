@@ -95,7 +95,7 @@ export default function SubscriptionCardActive({
               {isUnlimited ? t('dashboard.unlimited') : t(zone.labelKey)}
             </span>
             {subscription.is_trial && (
-              <span className="inline-flex items-center gap-1 rounded-md border border-accent-400/25 bg-accent-400/10 px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-widest text-accent-400">
+              <span className="inline-flex items-center gap-1 rounded-md border border-accent-400/25 bg-accent-400/10 px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-widest text-accent-400">
                 <SparklesIcon className="h-2.5 w-2.5" />
                 {t('subscription.trialStatus')}
               </span>
@@ -177,7 +177,7 @@ export default function SubscriptionCardActive({
           }}
         >
           <div
-            className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider"
+            className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider"
             style={{ color: g.textFaint }}
           >
             {t('dashboard.tariff')}
@@ -188,7 +188,7 @@ export default function SubscriptionCardActive({
           <div className="line-clamp-2 min-w-0 break-words text-base font-bold leading-tight tracking-tight text-dark-50">
             {subscription.tariff_name || t('subscription.currentPlan')}
           </div>
-          <div className="mt-0.5 font-mono text-[10px] text-dark-400">
+          <div className="mt-0.5 font-mono text-[11px] text-dark-400">
             {t('dashboard.validUntil', { date: formattedDate })}
           </div>
         </Link>
@@ -204,7 +204,7 @@ export default function SubscriptionCardActive({
                 : `1px solid ${g.innerBorder}`,
           }}
         >
-          <div className="mb-1 flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-dark-400">
+          <div className="mb-1 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-dark-400">
             <div
               className="flex h-6 w-6 items-center justify-center rounded-[7px] transition-colors duration-300"
               style={{

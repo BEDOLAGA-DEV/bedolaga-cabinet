@@ -1,4 +1,5 @@
 import i18n from '../i18n';
+import { WarningIcon } from './icons';
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { safeSession } from '../utils/safeStorage';
 
@@ -70,7 +71,9 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       return (
         <div className="min-h-viewport flex items-center justify-center bg-dark-900 p-4">
           <div className="max-w-md text-center">
-            <div className="mb-4 text-4xl">⚠️</div>
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-warning-500/10 text-warning-400">
+              <WarningIcon className="h-7 w-7" />
+            </div>
             <h1 className="mb-2 text-xl font-bold text-dark-50">
               {i18n.t('errorBoundary.title', { defaultValue: 'Something went wrong' })}
             </h1>
@@ -110,7 +113,9 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     return (
       <div className="flex min-h-[50vh] items-center justify-center p-4">
         <div className="max-w-md text-center">
-          <div className="mb-4 text-4xl">⚠️</div>
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-warning-500/10 text-warning-400">
+            <WarningIcon className="h-7 w-7" />
+          </div>
           <h1 className="mb-2 text-xl font-bold text-dark-50">
             {i18n.t('errorBoundary.title', { defaultValue: 'Something went wrong' })}
           </h1>

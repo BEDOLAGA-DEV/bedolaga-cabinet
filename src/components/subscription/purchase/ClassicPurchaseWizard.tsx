@@ -1,3 +1,4 @@
+import { periodLabel } from '@/utils/periodLabel';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -289,7 +290,7 @@ export function ClassicPurchaseWizard({
                         наезжал на «3 месяца». */}
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 text-lg font-semibold text-dark-100">
-                        {period.label}
+                        {periodLabel(t, period)}
                       </div>
                       {promoPeriod.percent != null && promoPeriod.percent > 0 && (
                         <div

@@ -1160,6 +1160,87 @@ img.twemoji {
     min-height: 44px;
     min-width: 44px;
   }
+
+  /* ========== «Плитки-виджеты»: экраны пользователя ==========
+     Во всём кабинете, только в тёмной теме. :where() держит специфичность как у базовых классов: правила
+     ниже перебивают .card/.btn-primary выше, но не утилиты на месте
+     (bg-error-500/10 и т.п. у конкретной карточки остаются в силе).
+     Плитка — тихая матовая подложка: лёгкий градиент и волосяная рамка, без
+     тяжёлых теней. На телефоне без backdrop-filter. */
+  :where(html:not(.light)) .bento-card,
+  :where(html:not(.light)) .bento-card-hover,
+  :where(html:not(.light)) .bento-card-glow,
+  :where(html:not(.light)) .card,
+  :where(html:not(.light)) .card-hover,
+  :where(html:not(.light)) .card-glow {
+    border-color: rgba(var(--color-dark-50), 0.075);
+    background-color: rgba(var(--color-dark-900), 0.62);
+    background-image: linear-gradient(
+      165deg,
+      rgba(var(--color-dark-50), 0.05),
+      rgba(var(--color-dark-50), 0.012) 62%
+    );
+    box-shadow: inset 0 1px 0 rgba(var(--color-dark-50), 0.06);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(html:not(.light)) .bento-card,
+    :where(html:not(.light)) .bento-card-hover,
+    :where(html:not(.light)) .bento-card-glow,
+    :where(html:not(.light)) .card,
+    :where(html:not(.light)) .card-hover,
+    :where(html:not(.light)) .card-glow {
+      background-color: rgba(var(--color-dark-900), 0.42);
+      -webkit-backdrop-filter: blur(22px) saturate(1.6);
+      backdrop-filter: blur(22px) saturate(1.6);
+    }
+  }
+  :where(html:not(.light)) .bento-card-hover:hover,
+  :where(html:not(.light)) .card-hover:hover {
+    border-color: rgba(var(--color-dark-50), 0.12);
+    background-color: rgba(var(--color-dark-850), 0.6);
+    box-shadow: inset 0 1px 0 rgba(var(--color-dark-50), 0.08);
+  }
+  :where(html:not(.light)) .bento-card-glow:hover,
+  :where(html:not(.light)) .card-glow:hover {
+    border-color: rgba(var(--color-dark-50), 0.14);
+    box-shadow: inset 0 1px 0 rgba(var(--color-dark-50), 0.08);
+  }
+
+  /* Кнопки: основная — белая, как на сайте; вторичная — светлое стекло. */
+  :where(html:not(.light)) .btn-primary,
+  :where(html:not(.light)) .btn-secondary,
+  :where(html:not(.light)) .btn-danger {
+    border-radius: 9999px;
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+  :where(html:not(.light)) .btn-primary {
+    background-color: rgb(var(--color-dark-50));
+    color: rgb(var(--color-dark-950));
+    box-shadow: none;
+  }
+  :where(html:not(.light)) .btn-primary:hover {
+    background-color: rgb(var(--color-dark-50));
+    filter: brightness(1.08);
+    box-shadow: none;
+  }
+  :where(html:not(.light)) .btn-primary:active {
+    background-color: rgb(var(--color-dark-200));
+  }
+  :where(html:not(.light)) .btn-secondary {
+    border-color: rgba(var(--color-dark-50), 0.12);
+    background-color: rgba(var(--color-dark-50), 0.08);
+    color: rgb(var(--color-dark-50));
+  }
+  :where(html:not(.light)) .btn-secondary:hover {
+    border-color: rgba(var(--color-dark-50), 0.16);
+    background-color: rgba(var(--color-dark-50), 0.13);
+  }
+  :where(html:not(.light)) .input {
+    border-color: rgba(var(--color-dark-50), 0.09);
+    background-color: rgba(var(--color-dark-50), 0.045);
+    border-radius: 14px;
+  }
 }
 
 @layer utilities {

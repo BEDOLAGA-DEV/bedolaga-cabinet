@@ -8,7 +8,8 @@ import { buttonTap, buttonHover, springTransition } from '@/components/motion/tr
 
 const cardVariants = cva(
   [
-    'relative overflow-hidden',
+    // bc-card — фирменное стекло на экранах пользователя (styles/globals.css)
+    'bc-card relative overflow-hidden',
     'border border-dark-700/40 bg-dark-900/70',
     'rounded-[var(--bento-radius)]',
     'transition-[border-color,background-color,box-shadow,transform,opacity] duration-200',

@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { infoApi } from '../api/info';
+import { useLegalLinks, type LegalLinkDoc } from '../api/legalLinks';
+import { useEffect } from 'react';
 import { formatContent } from '../utils/legalContent';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
@@ -45,16 +47,35 @@ const DOC_CONFIG: Record<
 // Public, unauthenticated viewer for the legal documents linked from the login
 // footer. Reads the same public /cabinet/info endpoints the authenticated Info page
 // uses, so the pages are reachable before login instead of bouncing to /login.
+const LINK_DOC: Record<PublicLegalDoc, LegalLinkDoc> = {
+  offer: 'public_offer',
+  privacy: 'privacy_policy',
+  recurrent: 'recurrent_payments',
+};
+
 export default function PublicLegal({ doc }: PublicLegalProps) {
   const { t, i18n } = useTranslation();
   const locale = (i18n.language ?? '').split('-')[0];
   const config = DOC_CONFIG[doc];
 
-  const { data, isLoading, isError } = useQuery({
+  // Включённая в админке внешняя ссылка заменяет текст из базы: уходим на неё.
+  const { links, isLoading: linksLoading } = useLegalLinks();
+  const externalUrl = links[LINK_DOC[doc]] ?? null;
+  useEffect(() => {
+    if (externalUrl) window.location.replace(externalUrl);
+  }, [externalUrl]);
+
+  const {
+    data,
+    isLoading: docLoading,
+    isError,
+  } = useQuery({
     queryKey: ['public-legal', config.queryKey, locale],
     queryFn: () => config.fetch(locale),
     staleTime: 5 * 60 * 1000,
+    enabled: !linksLoading && !externalUrl,
   });
+  const isLoading = linksLoading || Boolean(externalUrl) || docLoading;
 
   const title = t(config.titleKey, config.titleFallback);
 

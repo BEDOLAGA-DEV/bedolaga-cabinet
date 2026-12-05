@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { adminBroadcastsApi } from '../../api/adminBroadcasts';
+import { CloseIcon } from '../icons';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 
 interface PreviewButton {
@@ -211,9 +212,9 @@ export function TelegramPreview({
           <button
             onClick={onClose}
             aria-label={t('common.close', 'Закрыть')}
-            className="flex h-9 w-9 items-center justify-center rounded text-dark-400 hover:bg-dark-700"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-dark-400 hover:bg-dark-700"
           >
-            ✕
+            <CloseIcon className="h-4 w-4" />
           </button>
         </div>
         <div className="rounded-xl bg-[#0e1621] p-3">
@@ -309,9 +310,9 @@ export function EmailPreview({ open, onClose, subject, htmlContent }: EmailPrevi
           <button
             onClick={onClose}
             aria-label={t('common.close', 'Закрыть')}
-            className="ml-3 flex h-9 w-9 items-center justify-center rounded text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+            className="ml-3 flex h-9 w-9 items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-700"
           >
-            ✕
+            <CloseIcon className="h-4 w-4" />
           </button>
         </div>
         <iframe
