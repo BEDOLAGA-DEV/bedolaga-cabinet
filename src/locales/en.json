@@ -660,6 +660,7 @@
       "qrScanHint": "Scan to connect",
       "qrButton": "QR Code",
       "openQr": "Open QR code",
+      "thisDevice": "This device",
       "change": "Change",
       "showMore": "More",
       "showLess": "Less"

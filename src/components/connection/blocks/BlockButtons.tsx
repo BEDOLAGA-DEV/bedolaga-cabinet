@@ -70,7 +70,7 @@ export function BlockButtons({
         const btnSvg = getSvgHtml(btn.svgIconKey);
         const btnIcon = btnSvg ? (
           <div
-            className="h-4 w-4 [&>svg]:h-full [&>svg]:w-full"
+            className="h-4 w-4 shrink-0 [&>svg]:h-full [&>svg]:w-full"
             dangerouslySetInnerHTML={{ __html: btnSvg }}
           />
         ) : null;
@@ -126,10 +126,10 @@ export function BlockButtons({
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className={`${baseClass} ${variant === 'light' ? 'min-w-[calc(50%-0.25rem)] flex-1' : ''}`}
+            className={`${baseClass} ${variant === 'light' ? 'min-w-[calc(50%-0.25rem)] max-w-full flex-[1_1_auto] text-center' : ''}`}
           >
             {btnIcon}
-            {btnText}
+            <span>{btnText}</span>
           </a>
         );
       })}

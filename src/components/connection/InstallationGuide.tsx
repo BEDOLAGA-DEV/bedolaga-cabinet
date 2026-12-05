@@ -12,7 +12,8 @@ import { useTheme } from '@/hooks/useTheme';
 import { CardsBlock, TimelineBlock, AccordionBlock, MinimalBlock, BlockButtons } from './blocks';
 import type { BlockRendererProps, RenderBlock } from './blocks';
 import TvQuickConnect from './TvQuickConnect';
-import { BackIcon, BookOpenIcon, QrCodeIcon } from '@/components/icons';
+import { BackIcon, BookOpenIcon, CheckIcon, QrCodeIcon } from '@/components/icons';
+import { ResponsiveSheet } from '@/components/ui/ResponsiveSheet';
 
 const platformOrder = ['ios', 'android', 'windows', 'macos', 'linux', 'androidTV', 'appleTV'];
 
@@ -90,6 +91,7 @@ export default function InstallationGuide({
   const [activePlatformKey, setActivePlatformKey] = useState<string | null>(null);
   const [selectedAppChoice, setSelectedApp] = useState<RemnawaveAppClient | null>(null);
   const [appsOpen, setAppsOpen] = useState(false);
+  const [platformsOpen, setPlatformsOpen] = useState(false);
 
   const currentApps = activePlatformKey ? appConfig.platforms[activePlatformKey]?.apps : undefined;
   const selectedApp =
@@ -224,6 +226,7 @@ export default function InstallationGuide({
   const choosePlatform = (newPlatform: string) => {
     setActivePlatformKey(newPlatform);
     setAppsOpen(false);
+    setPlatformsOpen(false);
     const data = appConfig.platforms[newPlatform] as RemnawavePlatformData | undefined;
     if (data?.apps?.length) {
       // На каждой платформе — её рекомендованное приложение (иначе первое):
@@ -280,97 +283,152 @@ export default function InstallationGuide({
         )}
       </div>
 
-      {/* Платформы — плитки с иконками из конфига подписки (вместо списка). */}
-      {availablePlatforms.length > 1 && (
-        <div
-          role="radiogroup"
-          aria-label={t('subscription.connection.selectPlatform')}
-          className="grid grid-cols-4 gap-2 sm:grid-cols-7"
-        >
-          {availablePlatforms.map((p) => {
-            const isOn = p === currentPlatformKey;
-            const svg = getSvgHtml(
-              (appConfig.platforms[p] as RemnawavePlatformData | undefined)?.svgIconKey,
-            );
-            return (
-              <button
-                key={p}
-                type="button"
-                role="radio"
-                aria-checked={isOn}
-                onClick={() => choosePlatform(p)}
-                className={`bc-platform flex min-w-0 flex-col items-center gap-1.5 rounded-2xl px-1 py-3 text-xs font-medium ${isOn ? 'is-on' : ''}`}
-              >
-                <span
-                  aria-hidden
-                  className="h-6 w-6 [&>svg]:h-full [&>svg]:w-full"
-                  dangerouslySetInnerHTML={{ __html: svg }}
-                />
-                <span className="w-full truncate text-center">{getPlatformDisplayName(p)}</span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Приложение: карточка выбранного, «Сменить» раскрывает остальные. */}
-      {selectedApp && (
-        <div className="bc-tariff-list">
-          <div className="flex items-center gap-3 p-3.5 sm:p-4">
-            <AppIcon svg={getSvgHtml(selectedApp.svgIconKey)} name={selectedApp.name} />
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-base font-semibold text-dark-50">
-                {selectedApp.name}
-              </div>
-              {selectedApp.featured && (
-                <div className="mt-0.5 text-xs font-medium text-accent-400">
-                  {t('subscription.connection.featured')}
+      {/* Платформа и приложение — одна группа. */}
+      <div className="space-y-2.5">
+        {/* Платформа: карточка текущей, «Сменить» открывает лист с выбором. */}
+        {currentPlatformKey && (
+          <div className="bc-tariff-list">
+            <div className="flex items-center gap-3 p-3.5 sm:p-4">
+              <AppIcon
+                svg={getSvgHtml(currentPlatformData?.svgIconKey)}
+                name={getPlatformDisplayName(currentPlatformKey)}
+              />
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-base font-semibold text-dark-50">
+                  {getPlatformDisplayName(currentPlatformKey)}
                 </div>
+                {currentPlatformKey === detectedPlatform && (
+                  <div className="mt-0.5 text-xs font-medium text-accent-400">
+                    {t('subscription.connection.thisDevice')}
+                  </div>
+                )}
+              </div>
+              {availablePlatforms.length > 1 && (
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  onClick={() => setPlatformsOpen(true)}
+                  className="h-9 shrink-0 rounded-full border border-white/10 bg-white/5 px-4 text-sm font-medium text-dark-100 transition-colors hover:bg-white/10"
+                >
+                  {t('subscription.connection.change')}
+                </button>
               )}
             </div>
-            {currentPlatformApps.length > 1 && (
-              <button
-                type="button"
-                aria-expanded={appsOpen}
-                onClick={() => setAppsOpen((v) => !v)}
-                className="h-9 shrink-0 rounded-full border border-white/10 bg-white/5 px-4 text-sm font-medium text-dark-100 transition-colors hover:bg-white/10"
-              >
-                {appsOpen ? t('common.close', 'Закрыть') : t('subscription.connection.change')}
-              </button>
-            )}
           </div>
-          {appsOpen && currentPlatformApps.length > 1 && (
-            <div role="radiogroup" aria-label={t('subscription.connection.selectApp')}>
-              {currentPlatformApps.map((app, idx) => {
-                const isSelected = selectedApp?.name === app.name;
+        )}
+
+        {platformsOpen && (
+          <ResponsiveSheet
+            isOpen
+            onClose={() => setPlatformsOpen(false)}
+            title={t('subscription.connection.selectPlatform')}
+          >
+            <div
+              role="radiogroup"
+              aria-label={t('subscription.connection.selectPlatform')}
+              className="grid grid-cols-3 gap-2 px-4 pb-6 pt-4 sm:px-5"
+            >
+              {availablePlatforms.map((p) => {
+                const isOn = p === currentPlatformKey;
+                const svg = getSvgHtml(
+                  (appConfig.platforms[p] as RemnawavePlatformData | undefined)?.svgIconKey,
+                );
                 return (
                   <button
-                    key={app.name + idx}
+                    key={p}
                     type="button"
                     role="radio"
-                    aria-checked={isSelected}
-                    onClick={() => {
-                      setSelectedApp(app);
-                      setAppsOpen(false);
-                    }}
-                    className={`bc-tariff-row flex w-full items-center gap-3 text-left ${isSelected ? 'is-on' : ''}`}
+                    aria-checked={isOn}
+                    onClick={() => choosePlatform(p)}
+                    className={`bc-platform relative flex min-h-[104px] min-w-0 flex-col items-center justify-center gap-2 rounded-2xl px-1.5 py-3 ${isOn ? 'is-on' : ''}`}
                   >
-                    <span className="bc-radio" aria-hidden />
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-dark-100">
-                      {app.name}
+                    {isOn && (
+                      <span
+                        aria-hidden
+                        className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-accent-500 text-white"
+                      >
+                        <CheckIcon className="h-2.5 w-2.5" />
+                      </span>
+                    )}
+                    <span
+                      aria-hidden
+                      className="h-7 w-7 [&>svg]:h-full [&>svg]:w-full"
+                      dangerouslySetInnerHTML={{ __html: svg }}
+                    />
+                    <span className="w-full truncate text-center text-sm font-medium">
+                      {getPlatformDisplayName(p)}
                     </span>
-                    {app.featured && (
-                      <span className="shrink-0 text-xs text-accent-400">
-                        {t('subscription.connection.featured')}
+                    {p === detectedPlatform && (
+                      <span className="-mt-1 w-full truncate text-center text-[11px] font-medium text-accent-400">
+                        {t('subscription.connection.thisDevice')}
                       </span>
                     )}
                   </button>
                 );
               })}
             </div>
-          )}
-        </div>
-      )}
+          </ResponsiveSheet>
+        )}
+
+        {/* Приложение: карточка выбранного, «Сменить» раскрывает остальные. */}
+        {selectedApp && (
+          <div className="bc-tariff-list">
+            <div className="flex items-center gap-3 p-3.5 sm:p-4">
+              <AppIcon svg={getSvgHtml(selectedApp.svgIconKey)} name={selectedApp.name} />
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-base font-semibold text-dark-50">
+                  {selectedApp.name}
+                </div>
+                {selectedApp.featured && (
+                  <div className="mt-0.5 text-xs font-medium text-accent-400">
+                    {t('subscription.connection.featured')}
+                  </div>
+                )}
+              </div>
+              {currentPlatformApps.length > 1 && (
+                <button
+                  type="button"
+                  aria-expanded={appsOpen}
+                  onClick={() => setAppsOpen((v) => !v)}
+                  className="h-9 shrink-0 rounded-full border border-white/10 bg-white/5 px-4 text-sm font-medium text-dark-100 transition-colors hover:bg-white/10"
+                >
+                  {appsOpen ? t('common.close', 'Закрыть') : t('subscription.connection.change')}
+                </button>
+              )}
+            </div>
+            {appsOpen && currentPlatformApps.length > 1 && (
+              <div role="radiogroup" aria-label={t('subscription.connection.selectApp')}>
+                {currentPlatformApps.map((app, idx) => {
+                  const isSelected = selectedApp?.name === app.name;
+                  return (
+                    <button
+                      key={app.name + idx}
+                      type="button"
+                      role="radio"
+                      aria-checked={isSelected}
+                      onClick={() => {
+                        setSelectedApp(app);
+                        setAppsOpen(false);
+                      }}
+                      className={`bc-tariff-row flex w-full items-center gap-3 text-left ${isSelected ? 'is-on' : ''}`}
+                    >
+                      <span className="bc-radio" aria-hidden />
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium text-dark-100">
+                        {app.name}
+                      </span>
+                      {app.featured && (
+                        <span className="shrink-0 text-xs text-accent-400">
+                          {t('subscription.connection.featured')}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
       {/* Tutorial button */}
       {appConfig.baseSettings?.isShowTutorialButton && appConfig.baseSettings?.tutorialUrl && (

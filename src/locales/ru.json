@@ -690,6 +690,7 @@
       "qrScanHint": "Отсканируйте для подключения",
       "qrButton": "QR-код",
       "openQr": "Открыть QR-код",
+      "thisDevice": "Это устройство",
       "change": "Сменить",
       "showMore": "Подробнее",
       "showLess": "Свернуть"

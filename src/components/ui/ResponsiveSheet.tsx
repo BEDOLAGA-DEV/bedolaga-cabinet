@@ -90,7 +90,7 @@ export function ResponsiveSheet({
             type="button"
             onClick={onClose}
             aria-label={t('common.close', 'Закрыть')}
-            className="-mr-1.5 flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-dark-400 transition-colors hover:bg-dark-800 hover:text-dark-200"
+            className="-mr-1.5 flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-dark-400 transition-colors hover:bg-dark-800 hover:text-dark-200"
           >
             <XCloseIcon />
           </button>

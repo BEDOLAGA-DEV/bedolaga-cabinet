@@ -10,7 +10,7 @@
  */
 export function blockButtonClass(variant: 'light' | 'subtle', _isLight?: boolean): string {
   if (variant === 'light') {
-    return 'bc-btn-glass inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-colors';
+    return 'bc-btn-glass inline-flex min-h-11 py-2 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-colors';
   }
   return 'inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium text-dark-300 transition-colors hover:text-dark-100';
 }
