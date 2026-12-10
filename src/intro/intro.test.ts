@@ -105,7 +105,6 @@ beforeEach(() => {
   );
   document.body.innerHTML = '<div id="root"></div>';
   document.documentElement.className = '';
-  document.documentElement.removeAttribute('data-intro');
   localStorage.clear();
   sessionStorage.clear();
   history.replaceState(null, '', '/');
@@ -136,7 +135,6 @@ describe('стартовая заставка', () => {
 
   it('цвета, которые SDK ставит во время заставки, придерживаются и отдаются в конце', async () => {
     enterTelegram();
-    localStorage.setItem('bc-intro-full-seen', '1');
     renderApp(true);
     const order: string[] = [];
     document.addEventListener('intro:done', () => order.push('intro:done'), { once: true });
@@ -167,18 +165,25 @@ describe('стартовая заставка', () => {
     expect(posted[posted.length - 1].data).toEqual({ color: '#111111' });
   });
 
-  it('первый запуск — полная, следующие — короткая', async () => {
-    enterTelegram();
-    await run();
-    expect(document.documentElement.getAttribute('data-intro')).toBe('full');
-    document.body.innerHTML = '<div id="root"></div>';
-    await run();
-    expect(document.documentElement.getAttribute('data-intro')).toBe('short');
-  });
+  it.each(['/', '/?intro=full:t:0'])(
+    'при первом запуске (%s) проигрывает короткую заставку',
+    async (url) => {
+      enterTelegram();
+      history.replaceState(null, '', url);
+      renderApp(true);
+      await run();
+      expect(overlay()).not.toBeNull();
+      const took = frames(4);
+      expect(took).toBeGreaterThan(2.6);
+      expect(took).toBeLessThan(3);
+      expect(overlay()).toBeNull();
+      const haptics = posted.filter((p) => p.type === 'web_app_trigger_haptic_feedback');
+      expect(haptics.map((p) => p.data.type)).toEqual(['impact', 'notification']);
+    },
+  );
 
   it('ждёт отрисовки приложения, садится в пункт, вибрирует и убирает себя', async () => {
     enterTelegram();
-    localStorage.setItem('bc-intro-full-seen', '1');
     const done = vi.fn();
     document.addEventListener('intro:done', done);
     await run();
@@ -202,7 +207,6 @@ describe('стартовая заставка', () => {
 
   it('короткая: пока бандл грузится, стоит на слове, а данные страницы ждёт уже на поле точек', async () => {
     enterTelegram();
-    localStorage.setItem('bc-intro-full-seen', '1');
     await run();
     frames(3); // React ещё ничего не нарисовал — заставка держит слово
     renderApp(true);
@@ -219,20 +223,8 @@ describe('стартовая заставка', () => {
     expect(fromField).toBeLessThan(1.2); // только раскрытие
   });
 
-  it('полная: вибрация на каждом ключевом моменте, в конце — success', async () => {
-    enterTelegram();
-    renderApp(true);
-    await run();
-    frames(12);
-    expect(overlay()).toBeNull();
-    const haptics = posted.filter((p) => p.type === 'web_app_trigger_haptic_feedback');
-    expect(haptics).toHaveLength(7);
-    expect(haptics[haptics.length - 1].data.notification_type).toBe('success');
-  });
-
   it('приложение так и не отрисовалось — через 8 с заставка всё равно уходит', async () => {
     enterTelegram();
-    localStorage.setItem('bc-intro-full-seen', '1');
     await run();
     const took = frames(20);
     expect(overlay()).toBeNull();
@@ -242,7 +234,6 @@ describe('стартовая заставка', () => {
 
   it('пункта навигации нет (вход) — точка просто садится, заставка исчезает', async () => {
     enterTelegram();
-    localStorage.setItem('bc-intro-full-seen', '1');
     renderApp(false);
     await run();
     frames(4);
@@ -265,7 +256,6 @@ describe('стартовая заставка', () => {
 
   it('пока приложение грузится, заставка рисует не каждый кадр, чтобы не отнимать процессор у загрузки', async () => {
     enterTelegram();
-    localStorage.setItem('bc-intro-full-seen', '1');
     const fill = vi.fn();
     vi.mocked(HTMLCanvasElement.prototype.getContext).mockImplementation(
       () =>
@@ -293,9 +283,9 @@ describe('стартовая заставка', () => {
     renderApp(true);
     await run();
     expect(document.getElementById('bc-intro-skip')).not.toBeNull();
-    frames(6.5); // полная: раскрытие начинается около 7,2 с
+    frames(1.7); // раскрытие начинается около 1,9 с
     expect(document.getElementById('bc-intro-skip')).not.toBeNull();
-    frames(1.3);
+    frames(0.4);
     expect(document.getElementById('bc-intro-skip')).toBeNull();
     expect(overlay()).not.toBeNull(); // сама заставка ещё идёт
   });
@@ -304,9 +294,9 @@ describe('стартовая заставка', () => {
     enterTelegram();
     renderApp(true);
     await run();
-    frames(3);
+    frames(1.7);
     expect((overlay() as HTMLElement).style.pointerEvents).toBe('');
-    frames(4.5); // полная: раскрытие начинается около 7,2 с
+    frames(0.4);
     expect((overlay() as HTMLElement).style.pointerEvents).toBe('none');
     expect(overlay()).not.toBeNull(); // заставка ещё идёт, но не перехватывает нажатия
   });
@@ -364,33 +354,23 @@ describe('стартовая заставка', () => {
   it('?intro=short:t:1 — замирает на кадре и даёт двигать его', async () => {
     history.replaceState(null, '', '/?intro=short:t:1');
     await run();
-    expect(document.documentElement.getAttribute('data-intro')).toBe('short');
     const seek = (window as unknown as { __introSeek?: (t: number) => void }).__introSeek;
     expect(typeof seek).toBe('function');
-    for (let t = 0; t <= 2.4; t += 0.05) expect(() => seek?.(t)).not.toThrow();
+    for (let t = 0; t <= 2.77; t += 1 / 60) expect(() => seek?.(t)).not.toThrow();
   });
 
-  it('все кадры полной заставки рисуются без исключений', async () => {
-    history.replaceState(null, '', '/?intro=full:t:0');
-    renderApp(true);
-    await run();
-    const seek = (window as unknown as { __introSeek?: (t: number) => void }).__introSeek;
-    for (let t = 0; t <= 8.4; t += 1 / 60) expect(() => seek?.(t)).not.toThrow();
-  });
-
-  it('буквы кольца и точки растра рисуются заготовками один раз, а не каждый кадр', async () => {
-    history.replaceState(null, '', '/?intro=full:t:0');
+  it('точки растра используют одну заготовку на все кадры', async () => {
+    history.replaceState(null, '', '/?intro=short:t:0');
     await run();
     const seek = (window as unknown as { __introSeek?: (t: number) => void }).__introSeek;
     const getContext = vi.mocked(HTMLCanvasElement.prototype.getContext);
     const film = () => {
-      for (let t = 0; t <= 8.4; t += 1 / 60) seek?.(t);
+      for (let t = 0; t <= 2.77; t += 1 / 60) seek?.(t);
     };
     const before = getContext.mock.calls.length;
     film();
     const made = getContext.mock.calls.length - before;
-    expect(made).toBeGreaterThan(1); // заготовки появились
-    expect(made).toBeLessThan(30); // по одной на букву и цвет, а не на кадр
+    expect(made).toBe(1);
     film();
     expect(getContext.mock.calls.length - before).toBe(made); // второй прогон — ни одной новой
   });
