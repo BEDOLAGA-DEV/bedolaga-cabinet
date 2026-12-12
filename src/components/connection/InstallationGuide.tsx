@@ -308,7 +308,7 @@ export default function InstallationGuide({
                   type="button"
                   aria-haspopup="dialog"
                   onClick={() => setPlatformsOpen(true)}
-                  className="h-9 shrink-0 rounded-full border border-white/10 bg-white/5 px-4 text-sm font-medium text-dark-100 transition-colors hover:bg-white/10"
+                  className="min-h-9 shrink-0 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm font-medium text-dark-100 transition-colors hover:bg-white/10"
                 >
                   {t('subscription.connection.change')}
                 </button>
@@ -326,7 +326,7 @@ export default function InstallationGuide({
             <div
               role="radiogroup"
               aria-label={t('subscription.connection.selectPlatform')}
-              className="grid grid-cols-3 gap-2 px-4 pb-6 pt-4 sm:px-5"
+              className="bc-platform-grid gap-2 px-4 pb-6 pt-4 sm:px-5"
             >
               {availablePlatforms.map((p) => {
                 const isOn = p === currentPlatformKey;
@@ -340,7 +340,7 @@ export default function InstallationGuide({
                     role="radio"
                     aria-checked={isOn}
                     onClick={() => choosePlatform(p)}
-                    className={`bc-platform relative flex min-h-[104px] min-w-0 flex-col items-center justify-center gap-2 rounded-2xl px-1.5 py-3 ${isOn ? 'is-on' : ''}`}
+                    className={`bc-platform relative flex min-h-[104px] min-w-0 flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl px-2 py-3 ${isOn ? 'is-on' : ''}`}
                   >
                     {isOn && (
                       <span
@@ -355,11 +355,11 @@ export default function InstallationGuide({
                       className="h-7 w-7 [&>svg]:h-full [&>svg]:w-full"
                       dangerouslySetInnerHTML={{ __html: svg }}
                     />
-                    <span className="w-full truncate text-center text-sm font-medium">
+                    <span className="line-clamp-2 w-full break-words text-center text-sm font-medium leading-snug">
                       {getPlatformDisplayName(p)}
                     </span>
                     {p === detectedPlatform && (
-                      <span className="-mt-1 w-full truncate text-center text-[11px] font-medium text-accent-400">
+                      <span className="-mt-1 line-clamp-2 w-full break-words text-center text-[11px] font-medium leading-tight text-accent-400">
                         {t('subscription.connection.thisDevice')}
                       </span>
                     )}
@@ -390,7 +390,7 @@ export default function InstallationGuide({
                   type="button"
                   aria-expanded={appsOpen}
                   onClick={() => setAppsOpen((v) => !v)}
-                  className="h-9 shrink-0 rounded-full border border-white/10 bg-white/5 px-4 text-sm font-medium text-dark-100 transition-colors hover:bg-white/10"
+                  className="min-h-9 shrink-0 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm font-medium text-dark-100 transition-colors hover:bg-white/10"
                 >
                   {appsOpen ? t('common.close', 'Закрыть') : t('subscription.connection.change')}
                 </button>

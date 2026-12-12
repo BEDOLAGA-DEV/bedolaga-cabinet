@@ -569,7 +569,7 @@ export default function Referral() {
         <h2 className="mb-4 text-[17px] font-bold tracking-[-0.01em] text-dark-50">
           {t('referral.terms.title')}
         </h2>
-        <div className={`grid grid-cols-2 gap-4 ${gridCols}`}>
+        <div className={`bc-stat-grid gap-4 ${gridCols}`}>
           <StatCard
             label={t('referral.terms.commission')}
             value={`${terms.commission_percent}%`}
@@ -754,7 +754,7 @@ export default function Referral() {
       </HeroCard>
 
       {hasReferrals && (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4">
+        <div className="bc-stat-grid gap-3 lg:grid-cols-3 lg:gap-4">
           <StatTile
             icon={<UsersIcon />}
             label={t('referral.stats.totalReferrals')}

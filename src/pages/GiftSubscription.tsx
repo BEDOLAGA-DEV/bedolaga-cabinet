@@ -191,15 +191,13 @@ function TariffCard({
           {tariff.is_highlighted && <BestValueBadge />}
         </span>
         <span className="mt-0.5 flex flex-wrap gap-x-1.5 text-sm text-dark-400">
-          <span className="whitespace-nowrap">
+          <span>
             {tariff.traffic_limit_gb > 0
               ? `${tariff.traffic_limit_gb} ${t('gift.gbShort')}`
               : t('gift.unlimitedTraffic')}
           </span>
           <span aria-hidden>·</span>
-          <span className="whitespace-nowrap">
-            {t('gift.deviceCount', { count: tariff.device_limit })}
-          </span>
+          <span>{t('gift.deviceCount', { count: tariff.device_limit })}</span>
         </span>
       </span>
     </button>
@@ -226,7 +224,7 @@ function PeriodCard({
       onClick={onSelect}
       aria-pressed={isSelected}
       className={cn(
-        'bc-period relative flex w-full flex-col items-start justify-start rounded-2xl p-4 text-start',
+        'bc-period relative flex w-full min-w-0 flex-col items-start justify-start overflow-hidden rounded-2xl p-[12px] text-start sm:p-4',
         isSelected && 'is-on',
         period.is_highlighted
           ? bestValueFrame(isSelected)
@@ -238,21 +236,21 @@ function PeriodCard({
       {period.is_highlighted && <BestValueBadge className="mb-2" />}
       <div className="flex items-center gap-2">
         <span className="bc-radio" aria-hidden />
-        <span className="whitespace-nowrap text-[15px] font-semibold text-dark-50">
+        <span className="min-w-0 break-words text-[15px] font-semibold leading-snug text-dark-50">
           {formatPeriodLabel(period.days, t)}
         </span>
       </div>
       <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <span className="whitespace-nowrap text-lg font-semibold text-dark-50">
+        <span className="break-words text-lg font-semibold leading-tight text-dark-50">
           {formatPrice(period.price_kopeks)}
         </span>
         {hasDiscount && period.original_price_kopeks != null && (
-          <span className="whitespace-nowrap text-xs text-dark-500 line-through">
+          <span className="text-xs leading-tight text-dark-500 line-through">
             {formatPrice(period.original_price_kopeks)}
           </span>
         )}
         {hasDiscount && period.discount_percent != null && (
-          <span className="rounded-full bg-success-500/15 px-2 py-0.5 text-xs font-semibold text-success-400">
+          <span className="rounded-full bg-success-500/15 px-2 py-0.5 text-xs font-semibold leading-tight text-success-400">
             −{period.discount_percent}%
           </span>
         )}
@@ -276,7 +274,7 @@ function PaymentModeToggle({
     <div
       role="group"
       aria-label={t('gift.paymentMode')}
-      className="flex rounded-full p-1"
+      className="flex flex-wrap gap-1 rounded-3xl p-1 sm:rounded-full"
       style={{ background: 'var(--bc-chip)' }}
     >
       <button
@@ -284,7 +282,7 @@ function PaymentModeToggle({
         onClick={() => onToggle('balance')}
         aria-pressed={mode === 'balance'}
         className={cn(
-          'flex-1 rounded-full px-4 py-2.5 text-sm font-medium transition-all duration-200',
+          'min-w-0 flex-1 basis-[8.5em] rounded-full px-3 py-2.5 text-center text-sm font-medium leading-tight transition-all duration-200',
           mode === 'balance'
             ? 'bg-white/10 text-dark-50 shadow-sm'
             : 'text-dark-400 hover:text-dark-200',
@@ -297,7 +295,7 @@ function PaymentModeToggle({
         onClick={() => onToggle('gateway')}
         aria-pressed={mode === 'gateway'}
         className={cn(
-          'flex-1 rounded-full px-4 py-2.5 text-sm font-medium transition-all duration-200',
+          'min-w-0 flex-1 basis-[8.5em] rounded-full px-3 py-2.5 text-center text-sm font-medium leading-tight transition-all duration-200',
           mode === 'gateway'
             ? 'bg-white/10 text-dark-50 shadow-sm'
             : 'text-dark-400 hover:text-dark-200',
@@ -615,7 +613,7 @@ function BuyTabContent({
       {periodsForDisplay.length > 0 && (
         <div>
           <h2 className="mb-3 text-sm font-medium text-dark-300">{t('gift.selectPeriod')}</h2>
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <div className="bc-period-grid gap-2.5">
             {periodsForDisplay.map((period) => (
               <PeriodCard
                 key={period.days}
@@ -711,7 +709,7 @@ function BuyTabContent({
               params.set('returnTo', '/gift');
               navigate(`/balance/top-up?${params.toString()}`);
             }}
-            className="btn-primary flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-base font-semibold"
+            className="btn-primary flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 py-2.5 text-center text-base font-semibold leading-snug"
           >
             {t('gift.topUpMissing', {
               amount: formatPrice(currentPrice - config.balance_kopeks),
@@ -724,7 +722,7 @@ function BuyTabContent({
           onClick={handleSubmit}
           disabled={!canSubmit || purchaseMutation.isPending}
           className={cn(
-            'flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition-all duration-200',
+            'flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 py-2.5 text-center text-base font-semibold leading-snug transition-all duration-200',
             canSubmit && !purchaseMutation.isPending
               ? 'btn-primary'
               : 'cursor-not-allowed bg-dark-50/5 text-dark-500',
@@ -903,7 +901,7 @@ function ActivateTabContent({ initialCode }: { initialCode?: string | null }) {
           type="button"
           onClick={handleScan}
           disabled={scanning}
-          className="bc-btn-glass mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-sm font-medium transition-colors disabled:opacity-50"
+          className="bc-btn-glass mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 py-2.5 text-center text-sm font-medium leading-snug transition-colors disabled:opacity-50"
         >
           {!scanning && <CameraIcon className="h-4 w-4 shrink-0" aria-hidden="true" />}
           {scanning ? t('gift.scanInProgress') : t('gift.scanButton')}
@@ -918,7 +916,7 @@ function ActivateTabContent({ initialCode }: { initialCode?: string | null }) {
           <button
             type="button"
             onClick={stopScan}
-            className="bc-btn-glass mt-2 h-10 w-full rounded-full px-6 text-xs transition-colors"
+            className="bc-btn-glass mt-2 min-h-10 w-full rounded-full px-6 py-2 text-xs transition-colors"
           >
             {t('gift.scanCancel')}
           </button>
@@ -945,7 +943,7 @@ function ActivateTabContent({ initialCode }: { initialCode?: string | null }) {
         onClick={handleActivate}
         disabled={!code.trim() || activateMutation.isPending}
         className={cn(
-          'h-12 w-full max-w-sm rounded-full px-6 text-base font-semibold transition-all duration-200',
+          'min-h-12 w-full max-w-sm rounded-full px-6 py-2.5 text-center text-base font-semibold leading-snug transition-all duration-200',
           code.trim() && !activateMutation.isPending
             ? 'btn-primary'
             : 'cursor-not-allowed bg-white/5 text-dark-500',
@@ -1078,7 +1076,7 @@ function SentGiftCard({ gift }: { gift: SentGift }) {
           <button
             type="button"
             onClick={handleShare}
-            className="btn-primary flex h-12 w-full items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold"
+            className="btn-primary flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-center text-sm font-semibold leading-snug"
           >
             <ExportIcon className="h-4 w-4" />
             {t('gift.shareGift')}
@@ -1337,10 +1335,10 @@ export default function GiftSubscription() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.05 }}
-          className="mb-6 rounded-full p-1"
+          className="mb-6 rounded-3xl p-1 sm:rounded-full"
           style={{ background: 'var(--bc-chip)' }}
         >
-          <div className="flex" role="tablist" aria-label={t('gift.pageTitle')}>
+          <div className="flex flex-wrap gap-1" role="tablist" aria-label={t('gift.pageTitle')}>
             {tabs.map((tab) => (
               <button
                 key={tab.id}
@@ -1350,10 +1348,8 @@ export default function GiftSubscription() {
                 aria-selected={activeTab === tab.id}
                 aria-controls={`tabpanel-${tab.id}`}
                 onClick={() => setActiveTab(tab.id)}
-                // Равные вкладки, узкие поля и шрифт на телефоне: «Мои подарки»
-                // переносилась в две строки, и пилюля была выше соседних.
                 className={cn(
-                  'min-w-0 flex-1 basis-0 whitespace-nowrap rounded-full px-1.5 py-2.5 text-[13px] font-medium transition-all duration-200 sm:px-3 sm:text-sm',
+                  'min-w-0 flex-1 basis-[7.5em] rounded-full px-2.5 py-2.5 text-center text-[0.8125rem] font-medium leading-tight transition-all duration-200 sm:px-3 sm:text-sm',
                   activeTab === tab.id
                     ? 'bg-white/10 text-dark-50 shadow-sm'
                     : 'text-dark-400 hover:text-dark-200',

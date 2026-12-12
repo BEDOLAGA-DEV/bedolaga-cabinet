@@ -64,7 +64,7 @@ export const NEUTRAL_CHIP = 'bg-dark-700/60 text-dark-300';
 export const NEUTRAL_BUTTON =
   'bg-dark-50/[0.08] text-dark-50 ring-1 ring-inset ring-dark-50/[0.14] hover:bg-dark-50/[0.14]';
 
-// whitespace-nowrap + flex-wrap у ряда: не влезли две кнопки — вторая уходит
-// на свою строку целиком, подпись не ломается посередине.
+// Без whitespace-nowrap: при увеличенном системном шрифте длинная подпись
+// переносится на вторую строку внутри капсулы, а не вылезает за края кнопки.
 export const BUTTON_BASE =
-  'inline-flex min-h-12 grow items-center justify-center gap-2 whitespace-nowrap rounded-2xl px-5 text-[15px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-dark-950 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 [&>svg]:h-[18px] [&>svg]:w-[18px]';
+  'inline-flex min-h-12 grow items-center justify-center gap-2 rounded-2xl px-5 py-2.5 text-center text-[15px] font-semibold leading-tight transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-dark-950 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 [&>svg]:h-[18px] [&>svg]:w-[18px]';

@@ -300,7 +300,7 @@ export function AppShell({ children }: AppShellProps) {
           и низ контента уходил под неё. */}
       <main
         data-area={location.pathname.startsWith('/admin') ? 'admin' : undefined}
-        className="mx-auto max-w-6xl py-6 pb-[calc(var(--mobile-nav-clearance)+0.5rem)] pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] lg:px-6 lg:pb-8"
+        className="mx-auto max-w-6xl py-6 pb-[calc(var(--mobile-nav-clearance)+0.5rem)] pl-[max(16px,env(safe-area-inset-left,0px))] pr-[max(16px,env(safe-area-inset-right,0px))] lg:px-6 lg:pb-8"
       >
         {children}
       </main>

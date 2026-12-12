@@ -560,11 +560,11 @@ export function TariffPurchaseForm({
 
   return (
     <div ref={ref} className="space-y-6">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="min-w-0 truncate text-xl font-semibold text-dark-50">{tariff.name}</h3>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="min-w-0 break-words text-xl font-semibold text-dark-50">{tariff.name}</h3>
         <button
           onClick={onBack}
-          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 text-sm text-dark-200 transition-colors hover:bg-white/10"
+          className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-sm text-dark-200 transition-colors hover:bg-white/10"
         >
           ← {t('common.back')}
         </button>
@@ -573,13 +573,19 @@ export function TariffPurchaseForm({
       {/* Tariff Info */}
       <div>
         <div className="flex flex-wrap gap-2 text-sm">
-          <div className="rounded-full px-3 py-1" style={{ background: 'var(--bc-chip)' }}>
+          <div
+            className="max-w-full break-words rounded-2xl px-3 py-1"
+            style={{ background: 'var(--bc-chip)' }}
+          >
             <span className="text-dark-400">{t('subscription.traffic')}:</span>
             <span className="ml-2 text-dark-200">
               {tariffTrafficLabel(tariff.traffic_limit_gb, t)}
             </span>
           </div>
-          <div className="rounded-full px-3 py-1" style={{ background: 'var(--bc-chip)' }}>
+          <div
+            className="max-w-full break-words rounded-2xl px-3 py-1"
+            style={{ background: 'var(--bc-chip)' }}
+          >
             <span className="text-dark-400">{t('subscription.devices')}:</span>
             <span className="ml-2 text-dark-200">
               {(selectedDevices ??
@@ -815,7 +821,7 @@ export function TariffPurchaseForm({
             <div className="mb-3 text-sm text-dark-400">{t('subscription.selectPeriod')}</div>
 
             {tariff.periods.length > 0 && !useCustomDays && (
-              <div className="mb-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <div className="bc-period-grid mb-4 gap-2.5">
                 {tariff.periods.map((period) => {
                   const promoPeriod = applyPromoDiscount(
                     period.price_kopeks,
@@ -835,7 +841,7 @@ export function TariffPurchaseForm({
                         setSelectedTariffPeriod(period);
                         setUseCustomDays(false);
                       }}
-                      className={`bc-period relative rounded-2xl p-4 text-left ${
+                      className={`bc-period relative min-w-0 overflow-hidden rounded-2xl p-[12px] text-left sm:p-4 ${
                         isSelectedPeriod ? 'is-on bg-accent-500/10' : ''
                       } ${
                         period.is_highlighted
@@ -846,30 +852,31 @@ export function TariffPurchaseForm({
                       }`}
                     >
                       {period.is_highlighted && <BestValueBadge className="mb-2" />}
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex items-center gap-2">
                         <span className="bc-radio" aria-hidden="true" />
-                        <span className="whitespace-nowrap text-base font-semibold text-dark-50">
+                        <span className="min-w-0 break-words text-base font-semibold leading-snug text-dark-50">
                           {periodLabel(t, period)}
                         </span>
                       </div>
-                      {/* Цена не рвётся между числом и знаком валюты. */}
-                      <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
-                        <span className="whitespace-nowrap text-lg font-semibold tabular-nums text-dark-50">
+                      {/* Цена не рвётся между числом и знаком валюты благодаря \u00A0,
+                          но при крупном шрифте может переноситься вместе со скидкой. */}
+                      <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                        <span className="break-words text-lg font-semibold leading-tight tabular-nums text-dark-50">
                           {formatPrice(displayPrice)}
                         </span>
                         {displayOriginal && displayOriginal > displayPrice && (
-                          <span className="whitespace-nowrap text-sm text-dark-500 line-through">
+                          <span className="text-sm leading-tight text-dark-500 line-through">
                             {formatPrice(displayOriginal)}
                           </span>
                         )}
                         {displayDiscount != null && displayDiscount > 0 && (
-                          <span className="rounded-full bg-success-500/15 px-1.5 text-[11px] font-medium leading-5 text-success-400">
+                          <span className="inline-flex min-h-5 items-center rounded-full bg-success-500/15 px-1.5 py-0.5 text-[11px] font-medium leading-tight text-success-400">
                             −{displayDiscount}%
                           </span>
                         )}
                       </div>
                       {displayPerMonth !== null && (
-                        <div className="mt-0.5 text-xs text-dark-400">
+                        <div className="mt-0.5 break-words text-xs leading-snug text-dark-400">
                           {formatPrice(displayPerMonth)}/{t('subscription.month')}
                         </div>
                       )}
@@ -971,7 +978,7 @@ export function TariffPurchaseForm({
                               </span>
                             )}
                           </span>
-                          <div className="flex items-center gap-2 whitespace-nowrap">
+                          <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-0.5">
                             <span className="font-medium text-accent-400">
                               {formatPrice(promoCustom.price)}
                             </span>
@@ -1091,7 +1098,7 @@ export function TariffPurchaseForm({
 
           {/* Summary & Purchase */}
           {(selectedTariffPeriod || useCustomDays) && (
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+            <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-[16px] sm:p-5">
               {(() => {
                 const customQuote = customDaysPrice(tariff, customDays);
                 const basePeriodPrice = useCustomDays
@@ -1172,7 +1179,7 @@ export function TariffPurchaseForm({
                               {t('subscription.stepPeriod')}:{' '}
                               {t('subscription.days', { count: customDays })}
                             </span>
-                            <div className="flex items-center gap-2 whitespace-nowrap">
+                            <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-0.5">
                               <span>{formatPrice(promoPeriod.price)}</span>
                               {promoPeriod.original && promoPeriod.original > promoPeriod.price && (
                                 <span className="text-xs text-dark-500 line-through">
@@ -1216,7 +1223,7 @@ export function TariffPurchaseForm({
                                       label: periodLabel(t, selectedTariffPeriod),
                                     })}
                                   </span>
-                                  <div className="flex items-center gap-2 whitespace-nowrap">
+                                  <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-0.5">
                                     <span>{formatPrice(promoPeriod.price)}</span>
                                     {promoPeriod.original &&
                                       promoPeriod.original > promoPeriod.price && (
@@ -1250,12 +1257,12 @@ export function TariffPurchaseForm({
                     )}
 
                     <div className="mb-4 border-t border-white/10 pt-3">
-                      <div className="flex items-center justify-between gap-3">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                         <span className="font-medium text-dark-100">{t('subscription.total')}</span>
                         <span
                           data-testid="tariff-purchase-total"
                           aria-busy={quoteBlocked}
-                          className="inline-block whitespace-nowrap text-2xl font-bold tabular-nums text-dark-50"
+                          className="ml-auto inline-block max-w-full text-[min(1.5rem,9vw)] font-bold leading-tight tabular-nums text-dark-50"
                         >
                           <PurchasePrice loading={quoteBlocked}>
                             {formatPrice(totalPrice)}

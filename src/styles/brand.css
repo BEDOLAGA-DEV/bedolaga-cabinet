@@ -23,6 +23,8 @@
   /* подложка под иконкой и пунктир «добавить» — нейтральные, без подкраски */
   --bc-chip: rgba(var(--color-dark-50), 0.06);
   --bc-dash: rgba(var(--color-dark-50), 0.16);
+  /* при увеличенном системном шрифте нижний таббар растёт по высоте */
+  --mobile-nav-height: max(76px, calc(48px + 1.8rem));
 }
 .light {
   --bc-chip: rgba(var(--color-champagne-900), 0.05);
@@ -476,7 +478,7 @@ html:not(.light) .bc-best.ring-1 {
 }
 .bc-tariff-row {
   position: relative;
-  padding: 0.95rem 1.1rem;
+  padding: 14px 16px;
   outline: none;
   transition: background-color 0.2s ease;
 }
@@ -503,8 +505,8 @@ html:not(.light) .bc-best.ring-1 {
 }
 .bc-radio {
   flex: none;
-  width: 1.375rem;
-  height: 1.375rem;
+  width: 22px;
+  height: 22px;
   border-radius: 999px;
   border: 1.5px solid rgba(var(--color-dark-50), 0.35);
   transition:
@@ -520,8 +522,13 @@ html:not(.light) .bc-best.ring-1 {
     inset 0 0 0 11px rgb(var(--color-dark-950));
 }
 .bc-tariff-more {
-  margin: 0.85rem 0 0.15rem 2.125rem;
+  margin: 0.85rem 0 0.15rem 0;
   animation: bc-tariff-open 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (min-width: 640px) {
+  .bc-tariff-more {
+    margin-left: 2.125rem;
+  }
 }
 @keyframes bc-tariff-open {
   from {
@@ -537,11 +544,48 @@ html:not(.light) .bc-best.ring-1 {
 
 /* Плитка срока на шаге оплаты: стекло, кружок выбора как в списке тарифов. */
 .bc-period {
+  min-width: 0;
+  overflow: hidden;
   border-color: rgba(var(--color-dark-50), 0.1);
   background-color: rgba(var(--color-dark-50), 0.03);
   transition:
     border-color 0.2s ease,
     background-color 0.2s ease;
+}
+
+/* Адаптивные сетки на em: при 100% шрифте держат привычные 2–4 колонки на
+   телефоне и десктопе, а при увеличении системного шрифта (iOS Dynamic Type,
+   Android WebView textZoom, масштаб rem) сами схлопываются до 1–2 колонок,
+   чтобы текст не вылезал за края ячеек. */
+:where(.bc-period-grid) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.75em), 1fr));
+}
+@media (min-width: 640px) {
+  :where(.bc-period-grid) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11em), 1fr));
+  }
+}
+:where(.bc-period-preview-grid) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.75em), 1fr));
+}
+@media (min-width: 640px) {
+  :where(.bc-period-preview-grid) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5em), 1fr));
+  }
+}
+:where(.bc-steps-grid) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5em), 1fr));
+}
+:where(.bc-platform-grid) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.25em), 1fr));
+}
+:where(.bc-stat-grid) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.25em), 1fr));
 }
 .bc-period.is-on {
   background-image: linear-gradient(

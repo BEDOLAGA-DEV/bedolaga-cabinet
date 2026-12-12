@@ -95,7 +95,7 @@ export function MobileBottomNav({ items, isMenuOpen = false }: MobileBottomNavPr
                 />
               )}
               <Icon className="relative z-10 h-5 w-5" />
-              <span className="relative z-10 mt-1 max-w-full truncate text-2xs">
+              <span className="relative z-10 mt-1 max-w-full truncate px-1 text-2xs">
                 {t(`navShort.${item.key}`, { defaultValue: t(`nav.${item.key}`) })}
               </span>
             </Link>

@@ -264,14 +264,14 @@ export function HomeOverview(props: HomeOverviewProps) {
         />
 
         <div className="mt-5 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
-          <div className="flex min-w-0 flex-1 items-end justify-between gap-4">
+          <div className="flex min-w-0 flex-1 flex-wrap items-end justify-between gap-x-4 gap-y-2">
             {bigParts ? (
               <div className="min-w-0 leading-none text-dark-50">
                 {bigParts[0]}
                 <span className="text-[52px] font-bold tracking-[-0.045em] tabular-nums sm:text-6xl">
                   <CountUpText text={bigParts[1]} value={bigCount ?? 0} />
                 </span>
-                <span className="ml-1.5 whitespace-nowrap text-[17px] font-medium text-dark-300">
+                <span className="ml-1.5 inline-block text-[17px] font-medium leading-tight text-dark-300">
                   {bigParts[2].trim()}
                 </span>
                 {!sideParts && (
@@ -280,14 +280,14 @@ export function HomeOverview(props: HomeOverviewProps) {
               </div>
             ) : (
               <div className="min-w-0">
-                <div className="text-[30px] font-bold leading-tight tracking-[-0.035em] text-dark-50 sm:text-4xl">
+                <div className="break-words text-[30px] font-bold leading-tight tracking-[-0.035em] text-dark-50 sm:text-4xl">
                   {big}
                 </div>
                 <p className="mt-2 max-w-[52ch] text-[15px] leading-snug text-dark-300">{sub1}</p>
               </div>
             )}
             {bigParts && sideParts && (
-              <p className="shrink-0 pb-1 text-right text-[13px] leading-snug text-dark-300">
+              <p className="ml-auto shrink-0 pb-1 text-right text-[13px] leading-snug text-dark-300">
                 {sideParts.map((part) => (
                   <span key={part} className="block">
                     {part}
@@ -314,11 +314,12 @@ export function HomeOverview(props: HomeOverviewProps) {
       {props.promo && <div className="col-span-2 empty:hidden lg:col-span-4">{props.promo}</div>}
 
       {showUsage && sub && (
-        <div className="relative" style={next()}>
+        <div className="relative min-w-0" style={next()}>
           <Tile
             to={subscriptionPagePath(sub.id, 'devices')}
             label={t('home.tile.devices')}
             icon={<DevicesIcon />}
+            reserveTopRight={!atDeviceLimit && Boolean(sub.subscription_url)}
             value={
               unlimitedDevices
                 ? String(devicesTotal)
@@ -343,7 +344,7 @@ export function HomeOverview(props: HomeOverviewProps) {
               aria-label={t('home.tile.addDevice')}
               title={t('home.tile.addDevice')}
               onClick={() => haptic.impact('light')}
-              className="absolute right-[calc(var(--bento-padding)-6px)] top-[calc(var(--bento-padding)-7px)] flex h-8 w-8 items-center justify-center rounded-full bg-accent-500/15 text-accent-400 transition-colors hover:bg-accent-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/60"
+              className="absolute right-[calc(var(--bento-padding)-6px)] top-[calc(var(--bento-padding)-7px)] flex h-[32px] w-[32px] items-center justify-center rounded-full bg-accent-500/15 text-accent-400 transition-colors hover:bg-accent-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/60"
             >
               <PlusIcon className="h-[18px] w-[18px]" />
             </Link>
@@ -352,7 +353,7 @@ export function HomeOverview(props: HomeOverviewProps) {
       )}
 
       {showUsage && sub && (
-        <div style={next()}>
+        <div className="min-w-0" style={next()}>
           <Tile
             to={tariffPath(sub)}
             label={t('home.tile.traffic')}
@@ -384,24 +385,24 @@ export function HomeOverview(props: HomeOverviewProps) {
       {!sub && (
         <div className="bento-card col-span-2" style={next()}>
           <h3 className="text-[15px] font-semibold text-dark-50">{t('home.steps.title')}</h3>
-          <ol className="mt-4 grid grid-cols-3 gap-3">
+          <ol className="bc-steps-grid mt-4 gap-3">
             {[
               props.freeTrial ? 'home.steps.trial' : 'home.steps.plan',
               'home.steps.app',
               'home.steps.connect',
             ].map((key, i) => (
-              <li key={key} className="flex flex-col gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-500/15 text-[13px] font-bold text-accent-400">
+              <li key={key} className="flex min-w-0 flex-col gap-2">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-500/15 text-[13px] font-bold text-accent-400">
                   {i + 1}
                 </span>
-                <span className="text-[13px] leading-snug text-dark-300">{t(key)}</span>
+                <span className="break-words text-[13px] leading-snug text-dark-300">{t(key)}</span>
               </li>
             ))}
           </ol>
         </div>
       )}
 
-      <div className={referral.enabled ? '' : 'col-span-2'} style={next()}>
+      <div className={`min-w-0 ${referral.enabled ? '' : 'col-span-2'}`} style={next()}>
         <Tile
           to="/balance"
           label={t('home.tile.balance')}
@@ -412,7 +413,7 @@ export function HomeOverview(props: HomeOverviewProps) {
       </div>
 
       {referral.enabled && (
-        <div style={next()}>
+        <div className="min-w-0" style={next()}>
           <Tile
             to="/referral"
             label={t('home.tile.friends')}
@@ -439,6 +440,7 @@ function Tile({
   link,
   hot,
   icon,
+  reserveTopRight = false,
   className = '',
   children,
 }: {
@@ -449,6 +451,7 @@ function Tile({
   link?: string;
   hot?: boolean;
   icon: ReactNode;
+  reserveTopRight?: boolean;
   className?: string;
   children?: ReactNode;
 }) {
@@ -456,25 +459,39 @@ function Tile({
   return (
     <Link
       to={to}
-      className={`bento-card-hover group flex h-full min-h-[148px] flex-col gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/60 ${className} ${
+      className={`bento-card-hover group flex h-full min-h-[148px] min-w-0 flex-col gap-1 [container-type:inline-size] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/60 ${className} ${
         hot ? '!border-warning-500/40' : ''
       }`}
     >
       <span
-        className={`mb-3 flex items-center gap-2 text-[13px] font-medium ${hot ? 'text-warning-400' : 'text-dark-300'}`}
+        className={`mb-3 flex min-w-0 items-center text-[13px] font-medium ${reserveTopRight ? 'gap-1.5 pr-[26px]' : 'gap-2'} ${hot ? 'text-warning-400' : 'text-dark-300'}`}
       >
         <span aria-hidden="true" className="flex shrink-0 [&>svg]:h-4 [&>svg]:w-4">
           {icon}
         </span>
-        {label}
-        <ChevronRightIcon className="h-3.5 w-3.5 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" />
+        <span className="min-w-0 break-words leading-snug">{label}</span>
+        {!reserveTopRight && (
+          <ChevronRightIcon className="hidden h-3.5 w-3.5 shrink-0 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100 lg:inline-block" />
+        )}
       </span>
-      <span className="mt-auto leading-none text-dark-50">
-        <span className="text-[34px] font-bold tracking-[-0.04em] tabular-nums">{lead}</span>
-        {rest && <span className="ml-1 text-[15px] font-medium text-dark-300">{rest.trim()}</span>}
+      <span className="mt-auto leading-tight text-dark-50 [overflow-wrap:anywhere]">
+        <span className="text-[min(2.125rem,25cqi)] font-bold tracking-[-0.04em] tabular-nums">
+          {lead}
+        </span>
+        {rest && (
+          <span className="ml-1 inline-block text-[15px] font-medium leading-tight text-dark-300">
+            {rest.trim()}
+          </span>
+        )}
       </span>
-      {note && <span className="mt-1 text-[13px] text-dark-300">{note}</span>}
-      {link && <span className="pt-2 text-[14px] font-semibold text-accent-400">{link}</span>}
+      {note && (
+        <span className="mt-1 break-words text-[13px] leading-snug text-dark-300">{note}</span>
+      )}
+      {link && (
+        <span className="break-words pt-2 text-[14px] font-semibold leading-snug text-accent-400">
+          {link}
+        </span>
+      )}
       {children}
     </Link>
   );

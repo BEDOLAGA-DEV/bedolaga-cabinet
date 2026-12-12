@@ -231,18 +231,18 @@ export default function RenewSubscription() {
                 }}
               >
                 {isBestValue && <BestValueBadge className="mb-2" />}
-                <div className="flex items-center justify-between">
-                  <div>
-                    <span className="text-base font-semibold" style={{ color: g.text }}>
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+                  <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="break-words text-base font-semibold" style={{ color: g.text }}>
                       {option.period_days} {t('subscription.days', 'дней')}
                     </span>
                     {option.discount_percent > 0 && (
-                      <span className="ml-2 rounded-full bg-success-400/15 px-2 py-0.5 text-[11px] font-semibold text-success-400">
+                      <span className="rounded-full bg-success-400/15 px-2 py-0.5 text-[11px] font-semibold text-success-400">
                         -{option.discount_percent}%
                       </span>
                     )}
                   </div>
-                  <div className="text-right">
+                  <div className="ml-auto shrink-0 text-right">
                     <div className="text-base font-semibold" style={{ color: g.text }}>
                       {option.price_kopeks === 0
                         ? t('subscription.free', 'Бесплатно')

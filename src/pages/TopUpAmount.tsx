@@ -547,7 +547,7 @@ export default function TopUpAmount() {
           <div className="px-1 text-sm font-medium text-dark-400">{t('balance.paymentMethod')}</div>
           {orderedOptions.length === 2 ? (
             <div
-              className="grid grid-cols-2 gap-1 rounded-full p-1"
+              className="grid grid-cols-2 gap-1 rounded-3xl p-1 sm:rounded-full"
               style={{ background: 'var(--bc-chip)' }}
             >
               {orderedOptions.map((opt) => {
@@ -559,7 +559,7 @@ export default function TopUpAmount() {
                     type="button"
                     aria-pressed={on}
                     onClick={() => setSelectedOption(opt.id)}
-                    className={`relative flex h-11 min-w-0 items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold transition-colors duration-200 ${
+                    className={`relative flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-full px-3 py-2 text-center text-sm font-semibold leading-tight transition-colors duration-200 ${
                       on ? 'text-dark-950' : 'text-dark-300 hover:text-dark-100'
                     }`}
                   >
@@ -571,7 +571,7 @@ export default function TopUpAmount() {
                       />
                     )}
                     <Icon className="relative h-4 w-4 shrink-0" />
-                    <span className="relative truncate">{optionLabel(opt.name)}</span>
+                    <span className="relative min-w-0 break-words">{optionLabel(opt.name)}</span>
                   </button>
                 );
               })}
@@ -724,7 +724,7 @@ export default function TopUpAmount() {
                       return;
                     }
                   }}
-                  className={`h-9 rounded-full border px-4 text-sm font-semibold tabular-nums transition-colors duration-200 ${
+                  className={`min-h-9 rounded-full border px-4 py-1.5 text-sm font-semibold tabular-nums transition-colors duration-200 ${
                     isSelected
                       ? 'border-accent-500/40 bg-accent-500/15 text-accent-400'
                       : 'border-dark-700/60 text-dark-200 hover:border-dark-600 hover:text-dark-50'
@@ -748,7 +748,7 @@ export default function TopUpAmount() {
           onClick={handleSubmit}
           disabled={isPending || !amount || parseFloat(amount) <= 0}
           aria-label={t('balance.topUp')}
-          className="bc-btn-main inline-flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+          className="bc-btn-main inline-flex min-h-12 w-full flex-wrap items-center justify-center gap-x-2 gap-y-0.5 rounded-full px-6 py-2.5 text-center text-[15px] font-semibold leading-snug transition-colors disabled:cursor-not-allowed disabled:opacity-40"
         >
           {isPending ? (
             <span className="h-5 w-5 animate-spin rounded-full border-2 border-dark-950/25 border-t-dark-950" />

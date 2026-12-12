@@ -176,7 +176,7 @@ export default function SubscriptionPurchase() {
           </div>
         </header>
         <div
-          className="relative overflow-hidden rounded-3xl p-4 sm:px-7 sm:py-6"
+          className="relative overflow-hidden rounded-3xl p-[14px] sm:px-7 sm:py-6"
           style={{ background: g.cardBg, border: `1px solid ${g.cardBorder}`, boxShadow: g.shadow }}
         >
           {switchTariffId === null ? (
@@ -250,7 +250,7 @@ export default function SubscriptionPurchase() {
       {/* Tariffs Section */}
       {isTariffsMode && tariffs.length > 0 && (
         <div
-          className="relative overflow-hidden rounded-3xl p-4 sm:px-7 sm:py-6"
+          className="relative overflow-hidden rounded-3xl p-[14px] sm:px-7 sm:py-6"
           style={{
             background: g.cardBg,
             border: `1px solid ${g.cardBorder}`,

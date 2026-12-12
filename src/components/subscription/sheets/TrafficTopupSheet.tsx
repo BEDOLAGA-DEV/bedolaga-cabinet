@@ -133,12 +133,12 @@ export function TrafficTopupSheet({
           {/* Лист сидит в карточке с большими полями: на телефоне плитке в две
               колонки оставалось ~78 px, и «Безлимит» и цены рвались посреди слова.
               Поля плитки меньше, крупный шрифт — с sm, цены не рвутся. */}
-          <div className="grid grid-cols-2 gap-2 sm:gap-3">
+          <div className="bc-period-preview-grid gap-2 sm:gap-3">
             {trafficPackages.map((pkg) => (
               <button
                 key={pkg.gb}
                 onClick={() => onSelectedTrafficPackageChange(pkg.gb)}
-                className={`min-w-0 rounded-2xl border px-2 py-3 text-center transition-all sm:p-4 ${
+                className={`min-w-0 overflow-hidden rounded-2xl border px-2.5 py-3 text-center transition-all sm:p-4 ${
                   selectedTrafficPackage === pkg.gb
                     ? 'border-accent-500 bg-accent-500/10'
                     : isDark
@@ -146,7 +146,7 @@ export function TrafficTopupSheet({
                       : 'border-champagne-300/60 bg-champagne-200/40 hover:border-champagne-400'
                 }`}
               >
-                <div className="text-base font-semibold text-dark-100 sm:text-lg">
+                <div className="break-words text-base font-semibold leading-snug text-dark-100 sm:text-lg">
                   {pkg.is_unlimited
                     ? t('subscription.additionalOptions.unlimited')
                     : `${pkg.gb} ${t('common.units.gb')}`}
@@ -163,10 +163,10 @@ export function TrafficTopupSheet({
                   pkg.discount_percent > 0 &&
                   pkg.base_price_kopeks ? (
                     <div className="flex flex-wrap items-baseline justify-center gap-x-1">
-                      <span className="whitespace-nowrap text-sm text-dark-500 line-through">
+                      <span className="text-sm text-dark-500 line-through">
                         {formatPrice(pkg.base_price_kopeks)}
                       </span>
-                      <span className="whitespace-nowrap">{formatPrice(pkg.price_kopeks)}</span>
+                      <span>{formatPrice(pkg.price_kopeks)}</span>
                     </div>
                   ) : (
                     formatPrice(pkg.price_kopeks)

@@ -222,14 +222,14 @@ export default function TicketNotificationBell({ isAdmin = false }: TicketNotifi
       {/* Bell button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`bc-icon-btn relative h-10 w-10 rounded-xl border p-2 transition-all duration-200 ${
+        className={`bc-icon-btn relative h-10 w-10 max-h-[44px] max-w-[44px] rounded-xl border p-0 transition-all duration-200 ${
           isOpen
             ? 'border-dark-600 bg-dark-700 text-accent-400'
             : 'border-dark-700/50 bg-dark-800/50 text-dark-400 hover:bg-dark-700 hover:text-accent-400'
         }`}
         title={t('notifications.ticketNotifications', 'Ticket notifications')}
       >
-        <BellIcon />
+        <BellIcon className="h-[20px] w-[20px]" />
         {unreadCount > 0 && (
           <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] animate-scale-in-bounce items-center justify-center rounded-full bg-error-500 px-1 text-xs font-bold text-white">
             {unreadCount > 99 ? '99+' : unreadCount}

@@ -62,7 +62,7 @@ export default function Info() {
     <div className="space-y-6">
       {/* Заголовок */}
       <h1 className="text-[22px] font-extrabold tracking-[-0.02em] text-dark-50 sm:text-[28px]">
-        Статус
+        {t('info.loyalty')}
       </h1>
 
       {/* Контент */}

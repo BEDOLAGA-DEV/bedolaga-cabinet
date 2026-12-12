@@ -84,9 +84,9 @@ export function TariffPickerLite({
 
         const body = (
           <>
-            <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-2">
-                <span className="truncate text-[16px] font-semibold text-dark-50">
+            <span className="min-w-0 flex-1 basis-[9.5em]">
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span className="break-words text-[16px] font-semibold text-dark-50">
                   {tariff.name}
                 </span>
                 {isCurrent && (
@@ -95,11 +95,11 @@ export function TariffPickerLite({
                   </span>
                 )}
               </span>
-              <span className="mt-1 block truncate text-[14px] text-dark-400">
+              <span className="mt-1 block break-words text-[14px] text-dark-400">
                 {details(tariff)}
               </span>
             </span>
-            <span className="flex shrink-0 items-center gap-2">
+            <span className="ml-auto flex shrink-0 items-center gap-2">
               <span className="text-right">
                 <span className="block text-[15px] font-medium tabular-nums text-accent-400">
                   {price.text}
@@ -119,7 +119,10 @@ export function TariffPickerLite({
         // и кнопка здесь обещала бы то, чего не произойдёт.
         if (action === 'current-daily') {
           return (
-            <div key={tariff.id} className="flex items-center justify-between gap-4 py-4">
+            <div
+              key={tariff.id}
+              className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4"
+            >
               {body}
             </div>
           );
@@ -132,7 +135,7 @@ export function TariffPickerLite({
             onClick={() =>
               action === 'switch' ? onSwitchTariff(tariff.id) : onSelectTariff(tariff)
             }
-            className="flex w-full items-center justify-between gap-4 py-4 text-left transition-colors hover:text-dark-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
+            className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4 text-left transition-colors hover:text-dark-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
           >
             {body}
           </button>

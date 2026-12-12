@@ -55,7 +55,7 @@ export default function LanguageSwitcher() {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="bc-icon-btn flex h-10 w-10 items-center justify-center gap-1.5 rounded-full border text-sm transition-colors sm:w-auto sm:px-3"
+        className="bc-icon-btn flex h-10 w-10 max-h-[44px] max-w-[44px] items-center justify-center gap-1.5 rounded-full border text-sm transition-colors sm:w-auto sm:max-w-none sm:px-3"
         aria-label={t('common.changeLanguage')}
         aria-haspopup="listbox"
         aria-expanded={isOpen}

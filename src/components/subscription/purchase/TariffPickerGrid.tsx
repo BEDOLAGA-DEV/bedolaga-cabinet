@@ -100,7 +100,7 @@ export function TariffPickerGrid({
 
   const discountChip = (percent: number | null | undefined) =>
     percent != null && percent > 0 ? (
-      <span className="rounded-full bg-success-500/15 px-1.5 text-[11px] leading-5 font-medium text-success-400">
+      <span className="inline-flex min-h-5 items-center rounded-full bg-success-500/15 px-1.5 py-0.5 text-[11px] leading-tight font-medium text-success-400">
         −{percent}%
       </span>
     ) : null;
@@ -159,7 +159,7 @@ export function TariffPickerGrid({
           tariff.is_highlighted && !current ? 'is-best' : ''
         } ${disabled ? 'cursor-default opacity-70' : 'cursor-pointer'}`}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <span
             className="bc-radio"
             aria-hidden="true"
@@ -169,9 +169,11 @@ export function TariffPickerGrid({
                 : undefined
             }
           />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 basis-[7.5em]">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="truncate text-base font-semibold text-dark-50">{tariff.name}</span>
+              <span className="min-w-0 break-words text-base font-semibold leading-snug text-dark-50">
+                {tariff.name}
+              </span>
               {current && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-accent-500/15 px-2 py-0.5 text-[11px] font-medium text-accent-300">
                   <CheckIcon className="h-3 w-3" />
@@ -181,23 +183,21 @@ export function TariffPickerGrid({
               {tariff.is_highlighted && !current && <BestValueBadge />}
             </div>
             <div className="mt-0.5 flex flex-wrap gap-x-1.5 text-sm text-dark-400">
-              <span className="whitespace-nowrap">
-                {tariffTrafficLabel(tariff.traffic_limit_gb, t)},
-              </span>
-              <span className="whitespace-nowrap">{devices}</span>
+              <span>{tariffTrafficLabel(tariff.traffic_limit_gb, t)},</span>
+              <span>{devices}</span>
             </div>
           </div>
-          <div className="shrink-0 text-right">
+          <div className="ml-auto min-w-0 max-w-full text-right">
             {(price.from || price.was) && (
-              <div className="flex justify-end gap-1.5 text-xs leading-none text-dark-400">
+              <div className="flex flex-wrap justify-end gap-x-1.5 gap-y-0.5 text-xs leading-tight text-dark-400">
                 {price.from && <span>{t('subscription.from')}</span>}
                 {price.was && <span className="line-through">{price.was}</span>}
               </div>
             )}
-            <div className="whitespace-nowrap text-lg font-semibold tabular-nums text-dark-50">
-              {price.main}
+            <div className="flex flex-wrap items-baseline justify-end gap-x-1 text-lg font-semibold leading-tight tabular-nums text-dark-50">
+              <span>{price.main}</span>
               {price.unit && (
-                <span className="ml-1 text-sm font-normal text-dark-400">{price.unit}</span>
+                <span className="text-sm font-normal text-dark-400">{price.unit}</span>
               )}
             </div>
           </div>
@@ -210,19 +210,24 @@ export function TariffPickerGrid({
             )}
             {reset && <p className="mt-1 text-xs text-dark-500">{reset}</p>}
             {!quote && tariff.periods.length > 1 && (
-              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div className="bc-period-preview-grid mt-3 gap-2">
                 {tariff.periods.map((period) => {
                   const promo = applyPromoDiscount(
                     period.price_kopeks || 0,
                     period.original_price_kopeks,
                   );
                   return (
-                    <div key={period.days} className="rounded-2xl bg-white/[0.04] px-3 py-2">
-                      <div className="truncate text-xs text-dark-400">{periodLabel(t, period)}</div>
-                      <div className="mt-0.5 whitespace-nowrap text-sm font-medium tabular-nums text-dark-100">
+                    <div
+                      key={period.days}
+                      className="min-w-0 overflow-hidden rounded-2xl bg-white/[0.04] px-[12px] py-[8px]"
+                    >
+                      <div className="break-words text-xs leading-snug text-dark-400">
+                        {periodLabel(t, period)}
+                      </div>
+                      <div className="mt-0.5 break-words text-sm font-medium leading-snug tabular-nums text-dark-100">
                         {formatPrice(promo.price)}
                       </div>
-                      <div className="mt-1 flex h-5 items-center">
+                      <div className="mt-1 flex min-h-5 flex-wrap items-center">
                         {discountChip(promo.percent)}
                       </div>
                     </div>
@@ -245,7 +250,7 @@ export function TariffPickerGrid({
           ? onSwitchTariff(chosen.tariff.id)
           : onSelectTariff(chosen.tariff)
       }
-      className="btn-primary mt-5 inline-flex h-12 w-full items-center justify-center rounded-full text-base font-semibold"
+      className="btn-primary mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-full px-5 py-2.5 text-center text-base font-semibold leading-snug"
       aria-label={
         switchSelection && chosen.action === 'switch'
           ? `${chosen.tariff.name}: ${t('subscription.switchTariff.choose')}`

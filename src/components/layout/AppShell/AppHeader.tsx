@@ -183,18 +183,18 @@ export function AppHeader({
           className="mx-auto w-full pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))]"
           onClick={() => mobileMenuOpen && setMobileMenuOpen(false)}
         >
-          <div className="flex h-16 items-center justify-between gap-2 min-[360px]:gap-3">
+          <div className="flex h-[64px] items-center justify-between gap-2 min-[360px]:gap-3">
             {/* Logo */}
             <Link
               to="/"
               onClick={() => setMobileMenuOpen(false)}
               className={cn(
-                'flex flex-shrink-0 items-center gap-2 min-[360px]:gap-2.5',
+                'flex min-w-0 flex-1 items-center gap-2 min-[360px]:gap-2.5',
                 !appName && 'mr-4',
               )}
             >
               <div
-                className="bc-logo-tile relative flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl bg-dark-800/80"
+                className="bc-logo-tile relative flex h-10 w-10 max-h-[44px] max-w-[44px] flex-shrink-0 items-center justify-center overflow-hidden rounded-xl bg-dark-800/80"
                 style={{
                   boxShadow:
                     '0 0 0 1px rgba(var(--color-accent-400), 0.2), 0 4px 12px rgba(0,0,0,0.4)',
@@ -221,14 +221,14 @@ export function AppHeader({
                 )}
               </div>
               {appName && (
-                <span className="whitespace-nowrap text-sm font-semibold text-dark-100 min-[360px]:text-[15px] min-[380px]:text-base">
+                <span className="min-w-0 truncate text-sm font-semibold text-dark-100 min-[360px]:text-[15px] min-[380px]:text-base">
                   <BrandName markup={appNameMarkup} />
                 </span>
               )}
             </Link>
 
             {/* Right side */}
-            <div className="flex items-center gap-1 min-[360px]:gap-1.5">
+            <div className="flex shrink-0 items-center gap-1 min-[360px]:gap-1.5">
               {/* Command palette trigger (web only) */}
               {platform !== 'telegram' && (
                 <button
@@ -289,7 +289,7 @@ export function AppHeader({
                   haptic.impact('light');
                   setMobileMenuOpen(!mobileMenuOpen);
                 }}
-                className={`bc-icon-btn h-10 w-10 rounded-xl p-2 transition-all duration-200 ${
+                className={`bc-icon-btn h-10 w-10 max-h-[44px] max-w-[44px] rounded-xl p-0 transition-all duration-200 ${
                   mobileMenuOpen
                     ? 'bg-dark-700 text-dark-100'
                     : 'text-dark-400 hover:bg-dark-800 hover:text-dark-100'
@@ -298,9 +298,9 @@ export function AppHeader({
                 aria-expanded={mobileMenuOpen}
               >
                 {mobileMenuOpen ? (
-                  <CloseIcon className="h-5 w-5" />
+                  <CloseIcon className="h-[20px] w-[20px]" />
                 ) : (
-                  <MenuIcon className="h-5 w-5" />
+                  <MenuIcon className="h-[20px] w-[20px]" />
                 )}
               </button>
             </div>
