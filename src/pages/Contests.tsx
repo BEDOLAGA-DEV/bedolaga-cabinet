@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { contestsApi, type ContestInfo, type ContestGameData } from '../api/contests';
-import { GamepadIcon, TrophyIcon, XIcon } from '@/components/icons';
+import { AdjustmentsIcon, GamepadIcon, LockIcon, TrophyIcon, XIcon } from '@/components/icons';
 import { PageSkeleton, Skeleton } from '@/components/ui/skeleton';
 
 export default function Contests() {
@@ -74,9 +74,10 @@ export default function Contests() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <GamepadIcon className="h-6 w-6" />
-        <h1 className="text-2xl font-bold text-dark-50 sm:text-3xl">{t('contests.title')}</h1>
+      <div>
+        <h1 className="text-[22px] font-extrabold tracking-[-0.02em] text-dark-50 sm:text-[28px]">
+          {t('contests.title')}
+        </h1>
       </div>
 
       {/* Game Modal */}
@@ -125,7 +126,11 @@ export default function Contests() {
                         disabled={submitAnswerMutation.isPending}
                         className="flex aspect-square items-center justify-center rounded-lg bg-dark-700 text-2xl transition-colors hover:bg-dark-600"
                       >
-                        {gameData.game_type === 'locks' ? '🔒' : '🎛'}
+                        {gameData.game_type === 'locks' ? (
+                          <LockIcon className="h-6 w-6 text-dark-300" />
+                        ) : (
+                          <AdjustmentsIcon className="h-6 w-6 text-dark-300" />
+                        )}
                       </button>
                     ))}
                   </div>
@@ -237,7 +242,12 @@ export default function Contests() {
         </div>
       ) : (
         <div className="card py-12 text-center">
-          <GamepadIcon className="h-6 w-6" />
+          <span
+            className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl text-dark-300"
+            style={{ background: 'var(--bc-chip)' }}
+          >
+            <GamepadIcon className="h-6 w-6" />
+          </span>
           <p className="mt-4 text-dark-400">{t('contests.noContests')}</p>
         </div>
       )}

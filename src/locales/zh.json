@@ -1,4 +1,73 @@
 {
+  "home": {
+    "status": {
+      "none": "暂无订阅",
+      "trial": "试用期",
+      "active": "有效",
+      "expiring": "即将到期",
+      "limited": "流量已用完",
+      "expired": "已到期"
+    },
+    "big": {
+      "days_other": "{{count}} 天",
+      "hours_other": "{{count}} 小时",
+      "trialDays_other": "免费 {{count}} 天",
+      "noSub": "暂无订阅",
+      "paused": "已暂停",
+      "trafficOut": "已达上限"
+    },
+    "sub": {
+      "until": "有效期至 {{date}}",
+      "autopayOn": "已开启自动付款",
+      "endedOn": "已于 {{date}} 到期。",
+      "devicesKept_other": "您的 {{count}} 台设备已保留，续订后即可恢复使用。",
+      "limited": "订阅有效期至 {{date}}。更换套餐即可继续使用。",
+      "trialOffer": "试用期内享受完整服务，无需绑定银行卡。",
+      "noSub": "选择套餐即可开始连接。"
+    },
+    "action": {
+      "connect": "连接设备",
+      "renew": "续订",
+      "switchTariff": "更换套餐",
+      "autopay": "自动付款",
+      "buyTariff": "购买套餐",
+      "plans": "套餐",
+      "tryFree": "免费试用",
+      "activating": "正在开通…"
+    },
+    "tile": {
+      "devices": "设备",
+      "devicesOf": "{{used}} / {{limit}}",
+      "devicesUnlimited": "不限数量",
+      "addDevice": "添加设备",
+      "traffic": "流量",
+      "trafficLimit": "共 {{limit}}",
+      "trafficUnlimited": "不限流量",
+      "balance": "余额",
+      "topUp": "充值",
+      "friends": "推荐",
+      "invite": "邀请",
+      "earned": "已赚 +{{amount}}"
+    },
+    "steps": {
+      "title": "如何连接",
+      "trial": "开通免费试用",
+      "plan": "选择套餐",
+      "app": "安装应用",
+      "connect": "点击“连接”"
+    }
+  },
+  "deviceCards": {
+    "countOf": "{{used}} / {{limit}}",
+    "countUnlimited": "{{count}} · 不限数量",
+    "added": "添加于 {{date}}",
+    "connectFirst": "连接第一台设备",
+    "connectMore": "连接设备",
+    "freeSlots": "剩余名额：{{count}}",
+    "freeUnlimited": "设备数量不限",
+    "limitReached": "名额已满。要连接新设备，请先删除旧设备。",
+    "deleteAll": "全部删除（{{count}}）"
+  },
   "common": {
     "loading": "加载中...",
     "error": "错误",
@@ -307,6 +376,11 @@
     "currentBalance": "当前余额",
     "activeUntil": "有效期至",
     "noActiveSubscription": "无有效订阅",
+    "linkAccountBanner": {
+      "title": "添加登录方式",
+      "subtitle": "您目前只有一种登录方式。请绑定邮箱或 Telegram，以免无法访问账户。",
+      "cta": "绑定账号"
+    },
     "devicesUsed": "设备：{{used}} / {{total}}",
     "trafficUsed": "流量：{{used}} / {{total}} GB",
     "unlimitedTraffic": "无限流量",
@@ -511,7 +585,11 @@
       "qrScanHint": "使用相机扫描以连接",
       "qrButton": "二维码",
       "openQr": "打开二维码",
-      "instructions": "使用说明"
+      "thisDevice": "本设备",
+      "instructions": "使用说明",
+      "change": "更换",
+      "showMore": "展开",
+      "showLess": "收起"
     },
     "additionalOptions": {
       "title": "附加选项",
@@ -554,7 +632,9 @@
       "reducing": "正在减少…"
     },
     "serverManagement": {
-      "statusLegend": "✅ — 已连接 • ➕ — 将添加（付费）• ➖ — 将断开",
+      "legendConnected": "已连接",
+      "legendAdded": "将添加（付费）",
+      "legendRemoved": "将断开",
       "discountBanner": "您的服务器折扣：-{{percent}}%",
       "forDays": "（{{days}} 天）",
       "perMonth": "/月",
@@ -612,7 +692,8 @@
       "confirm": "确认更换套餐",
       "preview": "预览",
       "switched": "套餐已更换",
-      "notEnoughBalance": "余额不足"
+      "notEnoughBalance": "余额不足",
+      "switchTo": "切换到{{name}}"
     },
     "promoGroup": {
       "yourGroup": "您的组：{{name}}",
@@ -621,7 +702,8 @@
     "tariff": {
       "perDay": "/ 天",
       "flexiblePayment": "灵活付费",
-      "selectForRenewal": "选择续费"
+      "selectForRenewal": "选择续费",
+      "dailyGroup": "按天"
     },
     "customDays": {
       "title": "自定义天数",
@@ -649,6 +731,7 @@
     "deviceRenamed": "设备名称已更新",
     "perExtraDevice": "/ 额外设备",
     "perMonth": "/月",
+    "periodMonths_other": "{{count}} 个月",
     "purchasedTraffic": "已购流量",
     "trafficResetAt": "重置",
     "dailyPurchase": {
@@ -716,7 +799,7 @@
         "year": "每年"
       },
       "autopayHint": "您的订阅将通过 SBP 自动扣款，无需保存银行卡",
-      "purchaseButton": "⚡ 通过SBP自动扣款订阅",
+      "purchaseButton": "通过SBP自动扣款订阅",
       "purchaseHint": "首次扣款即在银行应用中确认绑定；续费将按资费周期自动扣款。"
     },
     "lavaRecurring": {
@@ -743,7 +826,7 @@
         "year": "每年"
       },
       "autopayHint": "订阅将通过 Lava 自动续订",
-      "purchaseButton": "⚡ 使用 Lava 自动续订下单",
+      "purchaseButton": "使用 Lava 自动续订下单",
       "purchaseHint": "首期账单通过 Lava 链接支付；之后按产品周期自动扣款续订。"
     },
     "backToList": "返回订阅列表",
@@ -818,7 +901,7 @@
         "yearly": "每年"
       },
       "autopayHint": "订阅将通过 Cashera 自动续费",
-      "purchaseButton": "⚡ 使用 Cashera 自动付款订阅",
+      "purchaseButton": "使用 Cashera 自动付款订阅",
       "purchaseHint": "通过 Cashera 链接确认自动扣款，之后续费将自动扣款。"
     },
     "purchaseDevices": {
@@ -977,7 +1060,9 @@
       "title": "连接地址",
       "search": "搜索地址",
       "empty": "未找到地址"
-    }
+    },
+    "linkSection": "订阅链接",
+    "tariffs": "套餐"
   },
   "balance": {
     "paymentEmail": "支付邮箱",
@@ -1084,6 +1169,7 @@
       }
     },
     "transactionHistory": "交易记录",
+    "showAll": "显示全部",
     "noTransactions": "暂无交易",
     "date": "日期",
     "type": "类型",
@@ -1129,7 +1215,8 @@
         "server_error": "服务器错误"
       },
       "daysLeft": "剩余天数：{{count}}",
-      "selectSubscription": "选择订阅"
+      "selectSubscription": "选择订阅",
+      "hint": "奖励、订阅天数或折扣——激活后立即生效。"
     },
     "minAmountError": "最小金额：{{amount}}",
     "maxAmountError": "最大金额：{{amount}}",
@@ -1197,7 +1284,14 @@
     "selectPaymentOption": "选择付款方式",
     "paymentPhone": "SberPay 手机号码",
     "paymentPhoneHelp": "请输入绑定 SberBank Online 的手机号码。仅用于本次付款。",
-    "paymentPhoneInvalid": "请输入 +7XXXXXXXXXX 格式的手机号码。"
+    "paymentPhoneInvalid": "请输入 +7XXXXXXXXXX 格式的手机号码。",
+    "hero": {
+      "hint": "余额用于续费、增购设备和流量。"
+    },
+    "autopay": {
+      "title": "银行卡自动扣款",
+      "on": "已开启"
+    }
   },
   "referral": {
     "title": "推荐计划",
@@ -1390,6 +1484,15 @@
       "saveError": "设置保存失败",
       "kindMoneyHint": "奖励以金额计入余额",
       "kindDaysHint": "奖励延长您的订阅"
+    },
+    "hero": {
+      "noneYet": "还没有邀请任何人",
+      "invited_other": "已邀请 {{count}} 人",
+      "active_other": "{{count}} 人活跃",
+      "emptySub": "来自被邀请人每次充值，计入您的余额"
+    },
+    "qr": {
+      "toggle": "二维码：{{label}}"
     }
   },
   "support": {
@@ -1440,7 +1543,11 @@
       "replyFailed": "发送回复失败，请重试。"
     },
     "useProfile": "如需帮助，请前往机器人个人资料页面",
-    "goToProfile": "前往个人资料"
+    "goToProfile": "前往个人资料",
+    "faq": {
+      "title": "常见问题",
+      "subtitle": "服务知识库"
+    }
   },
   "wheel": {
     "title": "幸运转盘",
@@ -1486,7 +1593,7 @@
     "starsPaymentRedirected": "将打开Telegram进行支付。支付后请刷新页面。",
     "starsNotAvailable": "星星支付暂不可用。请联系客服。",
     "confirmStarsPayment": "您将被重定向到Telegram进行一次转盘支付。",
-    "payStars": "支付 {{count}} ⭐",
+    "payStars": "支付 {{count}}",
     "noHistory": "暂无抽奖记录",
     "banner": {
       "title": "试试运气！",
@@ -1494,7 +1601,8 @@
       "button": "前往转盘"
     },
     "selectSubscription": "选择订阅",
-    "noPrizesConfigured": "尚未设置奖品"
+    "noPrizesConfigured": "尚未设置奖品",
+    "backHome": "返回首页"
   },
   "admin": {
     "backgrounds": {
@@ -2589,6 +2697,10 @@
       "logoAndName": "标志和名称",
       "notSpecified": "未指定",
       "projectName": "项目名称",
+      "projectNameColorTitle": "为部分名称着色",
+      "projectNameColorDesc": "在单词前加上 {#HEX} 标记即可为其着色（#RGB 或 #RRGGBB）。颜色持续到空格或下一个标记。标签页标题和桌面快捷方式中会隐藏标记。",
+      "projectNameColorExample": "示例 — 点击填入",
+      "projectNameColorPreview": "名称在页眉中的显示效果",
       "quickPresets": "快速预设",
       "resetAllColors": "重置所有颜色",
       "statusColors": "状态颜色",
@@ -8136,7 +8248,8 @@
     "emailMergeCodeDescription": "该邮箱已属于另一个账户。我们已向其发送验证码——请输入以确认所有权并合并账户。",
     "emailMergeCodeLabel": "邮件中的验证码",
     "emailMergeConfirm": "确认并合并",
-    "emailMergeCodeInvalid": "验证码无效或已过期"
+    "emailMergeCodeInvalid": "验证码无效或已过期",
+    "documents": "文件"
   },
   "theme": {
     "colors": "主题颜色",
@@ -8223,7 +8336,8 @@
     "deviceDiscount": "设备",
     "periodDiscount": "{{days}}天",
     "noDiscounts": "无折扣",
-    "documentUnavailable": "文档暂不可用。"
+    "documentUnavailable": "文档暂不可用。",
+    "noStatusYet": "暂无"
   },
   "onboarding": {
     "skip": "跳过",
@@ -8879,7 +8993,7 @@
     "tabMyGifts": "我的礼物",
     "unlimitedTraffic": "无限流量",
     "qrHint": "扫描以激活礼物",
-    "scanButton": "📷 扫描二维码",
+    "scanButton": "扫描二维码",
     "scanInProgress": "扫描中…",
     "scanCancel": "停止扫描",
     "scanDescription": "将摄像头对准礼物二维码",
@@ -8895,7 +9009,8 @@
     "statusPendingActivation": "等待激活",
     "copyCode": "复制",
     "codeCopied": "兑换码已复制！",
-    "sharePreview": "待发送消息"
+    "sharePreview": "待发送消息",
+    "topUpMissing": "充值 {{amount}}"
   },
   "news": {
     "title": "新闻与更新",
@@ -9963,7 +10078,7 @@
     "invalidPrize": "错误：奖品数值无效",
     "prizeNoSubscription": "错误：未找到订阅",
     "prizeNoUser": "错误：未找到用户",
-    "contestWon": "🎉 恭喜您获胜！{{prize}}",
+    "contestWon": "恭喜您获胜！{{prize}}",
     "prizeDays": "订阅已延长 {{days}} 天",
     "prizeBalance": "余额已增加 {{amount}}",
     "prizeUnsupported": "不支持奖品类型“{{type}}”",

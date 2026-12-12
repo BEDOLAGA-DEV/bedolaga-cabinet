@@ -13,7 +13,7 @@ import type { SbpRecurringInfo, SubscriptionListItem } from '../types';
 
 import { Card } from '@/components/data-display/Card';
 import { Button } from '@/components/primitives/Button';
-import { BackIcon } from '@/components/icons';
+import { BackIcon, CreditCardIcon, RefreshIcon } from '@/components/icons';
 import { staggerContainer, staggerItem } from '@/components/motion/transitions';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 
@@ -184,11 +184,11 @@ export default function SavedCards() {
       <motion.div variants={staggerItem} className="flex items-center gap-3">
         <button
           onClick={() => navigate('/balance')}
-          className="flex h-10 w-10 items-center justify-center rounded-linear border border-dark-700/30 bg-dark-800/50 text-dark-300 transition-colors hover:bg-dark-700/50 hover:text-dark-100"
+          className="bc-back flex h-10 w-10 items-center justify-center rounded-full border border-dark-700/30 bg-dark-800/50 text-dark-300 transition-colors hover:bg-dark-700/50 hover:text-dark-100"
         >
           <BackIcon className="h-5 w-5" />
         </button>
-        <h1 className="text-2xl font-bold text-dark-50 sm:text-3xl">
+        <h1 className="text-[22px] font-extrabold tracking-[-0.02em] text-dark-50 sm:text-[28px]">
           {t('balance.savedCards.pageTitle')}
         </h1>
       </motion.div>
@@ -232,48 +232,54 @@ export default function SavedCards() {
       {/* Cards List */}
       {!isLoading && !isError && savedCards && savedCards.length > 0 ? (
         <motion.div variants={staggerItem}>
-          <Card>
-            <div className="space-y-3">
-              {savedCards.map((card) => (
-                <div
-                  key={card.id}
-                  className="flex items-center justify-between gap-3 rounded-linear border border-dark-700/30 bg-dark-800/30 p-4"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className="shrink-0 text-xl">💳</span>
-                    <div className="min-w-0">
-                      <div className="font-medium text-dark-100 [overflow-wrap:anywhere]">
-                        {card.title ||
-                          `${card.card_type || t('balance.savedCards.card')} ${card.card_last4 ? `*${card.card_last4}` : ''}`}
-                      </div>
-                      <div className="text-xs text-dark-500">
-                        {t('balance.savedCards.linkedAt', {
-                          date: formatCardDate(card.created_at),
-                        })}
-                      </div>
+          <div className="bc-tariff-list">
+            {savedCards.map((card) => (
+              <div
+                key={card.id}
+                className="bc-tariff-row is-static flex items-center justify-between gap-3"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <span
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-accent-400"
+                    style={{ background: 'var(--bc-chip)' }}
+                  >
+                    <CreditCardIcon className="h-5 w-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="font-medium text-dark-100 [overflow-wrap:anywhere]">
+                      {card.title ||
+                        `${card.card_type || t('balance.savedCards.card')} ${card.card_last4 ? `*${card.card_last4}` : ''}`}
+                    </div>
+                    <div className="text-xs text-dark-500">
+                      {t('balance.savedCards.linkedAt', {
+                        date: formatCardDate(card.created_at),
+                      })}
                     </div>
                   </div>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => handleDeleteCard(card.id)}
-                    loading={deletingCardId === card.id}
-                    className="shrink-0 text-error-400 hover:text-error-300"
-                  >
-                    {t('balance.savedCards.unlink')}
-                  </Button>
                 </div>
-              ))}
-            </div>
-          </Card>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => handleDeleteCard(card.id)}
+                  loading={deletingCardId === card.id}
+                  className="shrink-0 text-error-400 hover:text-error-300"
+                >
+                  {t('balance.savedCards.unlink')}
+                </Button>
+              </div>
+            ))}
+          </div>
         </motion.div>
       ) : !isLoading && !isError && savedCards ? (
         /* Empty state - only show when data loaded and empty */
         <motion.div variants={staggerItem}>
           <Card>
             <div className="py-12 text-center">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-linear-lg bg-dark-800">
-                <span className="text-3xl">💳</span>
+              <div
+                className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl text-dark-300"
+                style={{ background: 'var(--bc-chip)' }}
+              >
+                <CreditCardIcon className="h-6 w-6" />
               </div>
               <div className="text-dark-400">{t('balance.savedCards.empty')}</div>
             </div>
@@ -299,10 +305,15 @@ export default function SavedCards() {
                     key={sub.id}
                     // Кнопка с длинной подписью на телефоне — под текстом: рядом
                     // она сжималась в три строки и вываливалась из своей рамки.
-                    className="flex flex-col gap-3 rounded-linear border border-dark-700/30 bg-dark-800/30 p-4 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-3 rounded-2xl border border-dark-700/30 bg-dark-800/30 p-4 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="flex min-w-0 items-center gap-3">
-                      <span className="shrink-0 text-xl">🔁</span>
+                      <span
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-accent-400"
+                        style={{ background: 'var(--bc-chip)' }}
+                      >
+                        <RefreshIcon className="h-5 w-5" />
+                      </span>
                       <div className="min-w-0">
                         <div className="font-medium text-dark-100">
                           {sub.tariff_name || `#${sub.id}`}

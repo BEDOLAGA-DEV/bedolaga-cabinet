@@ -1,4 +1,77 @@
 {
+  "home": {
+    "status": {
+      "none": "بدون اشتراک",
+      "trial": "دوره آزمایشی",
+      "active": "فعال",
+      "expiring": "به‌زودی تمام می‌شود",
+      "limited": "ترافیک تمام شد",
+      "expired": "تمام شده"
+    },
+    "big": {
+      "days_one": "{{count}} روز",
+      "days_other": "{{count}} روز",
+      "hours_one": "{{count}} ساعت",
+      "hours_other": "{{count}} ساعت",
+      "trialDays_one": "{{count}} روز رایگان",
+      "trialDays_other": "{{count}} روز رایگان",
+      "noSub": "اشتراکی ندارید",
+      "paused": "متوقف",
+      "trafficOut": "سقف تمام شد"
+    },
+    "sub": {
+      "until": "تا {{date}}",
+      "autopayOn": "پرداخت خودکار فعال است",
+      "endedOn": "در {{date}} تمام شد.",
+      "devicesKept_one": "{{count}} دستگاه شما ذخیره شده و پس از تمدید دوباره کار می‌کند.",
+      "devicesKept_other": "{{count}} دستگاه شما ذخیره شده و پس از تمدید دوباره کار می‌کنند.",
+      "limited": "اشتراک تا {{date}} معتبر است. برای ادامه، تعرفه را تغییر دهید.",
+      "trialOffer": "دسترسی کامل در دوره آزمایشی. کارت لازم نیست.",
+      "noSub": "برای اتصال یک تعرفه انتخاب کنید."
+    },
+    "action": {
+      "connect": "اتصال دستگاه",
+      "renew": "تمدید",
+      "switchTariff": "تغییر تعرفه",
+      "autopay": "پرداخت خودکار",
+      "buyTariff": "خرید تعرفه",
+      "plans": "تعرفه‌ها",
+      "tryFree": "امتحان رایگان",
+      "activating": "در حال فعال‌سازی…"
+    },
+    "tile": {
+      "devices": "دستگاه‌ها",
+      "devicesOf": "{{used}} از {{limit}}",
+      "devicesUnlimited": "بدون محدودیت",
+      "addDevice": "افزودن دستگاه",
+      "traffic": "ترافیک",
+      "trafficLimit": "از {{limit}}",
+      "trafficUnlimited": "نامحدود",
+      "balance": "موجودی",
+      "topUp": "افزایش موجودی",
+      "friends": "زیرمجموعه‌ها",
+      "invite": "دعوت",
+      "earned": "+{{amount}} درآمد"
+    },
+    "steps": {
+      "title": "نحوه اتصال",
+      "trial": "دوره آزمایشی را فعال کنید",
+      "plan": "یک تعرفه انتخاب کنید",
+      "app": "برنامه را نصب کنید",
+      "connect": "روی «اتصال» بزنید"
+    }
+  },
+  "deviceCards": {
+    "countOf": "{{used}} از {{limit}}",
+    "countUnlimited": "{{count}} · نامحدود",
+    "added": "افزوده شده در {{date}}",
+    "connectFirst": "اتصال اولین دستگاه",
+    "connectMore": "اتصال دستگاه",
+    "freeSlots": "جای خالی: {{count}}",
+    "freeUnlimited": "بدون محدودیت تعداد دستگاه",
+    "limitReached": "همه جاها پر است. برای اتصال دستگاه جدید، یک دستگاه قدیمی را حذف کنید.",
+    "deleteAll": "حذف همه ({{count}})"
+  },
   "common": {
     "loading": "در حال بارگذاری...",
     "all": "همه",
@@ -318,6 +391,11 @@
     "currentBalance": "موجودی فعلی",
     "activeUntil": "فعال تا",
     "noActiveSubscription": "اشتراک فعال ندارید",
+    "linkAccountBanner": {
+      "title": "یک روش ورود اضافه کنید",
+      "subtitle": "در حال حاضر فقط یک روش ورود دارید. ایمیل یا تلگرام را متصل کنید تا دسترسی به حساب خود را از دست ندهید.",
+      "cta": "اتصال حساب"
+    },
     "devicesUsed": "دستگاه‌ها: {{used}} از {{total}}",
     "trafficUsed": "ترافیک: {{used}} از {{total}} گیگ",
     "unlimitedTraffic": "ترافیک نامحدود",
@@ -525,7 +603,11 @@
       "qrScanHint": "برای اتصال با دوربین اسکن کنید",
       "qrButton": "کد QR",
       "openQr": "باز کردن کد QR",
-      "instructions": "آموزش"
+      "thisDevice": "این دستگاه",
+      "instructions": "آموزش",
+      "change": "تغییر",
+      "showMore": "بیشتر",
+      "showLess": "کمتر"
     },
     "additionalOptions": {
       "title": "گزینه‌های اضافی",
@@ -579,7 +661,9 @@
       "newDeviceLimit_other": "سقف جدید: {{count}} دستگاه"
     },
     "serverManagement": {
-      "statusLegend": "✅ — متصل • ➕ — اضافه خواهد شد (پولی) • ➖ — قطع خواهد شد",
+      "legendConnected": "متصل",
+      "legendAdded": "اضافه خواهد شد (پولی)",
+      "legendRemoved": "قطع خواهد شد",
       "discountBanner": "تخفیف سرور شما: -{{percent}}%",
       "forDays": "(برای {{days}} روز)",
       "perMonth": "/ماه",
@@ -637,7 +721,8 @@
       "confirm": "تأیید تغییر طرح",
       "preview": "پیش‌نمایش",
       "notEnoughBalance": "موجودی ناکافی",
-      "switched": "تعرفه تغییر کرد"
+      "switched": "تعرفه تغییر کرد",
+      "switchTo": "تغییر به {{name}}"
     },
     "promoGroup": {
       "yourGroup": "گروه شما: {{name}}",
@@ -646,7 +731,8 @@
     "tariff": {
       "perDay": "/ روز",
       "flexiblePayment": "پرداخت انعطاف‌پذیر",
-      "selectForRenewal": "انتخاب برای تمدید"
+      "selectForRenewal": "انتخاب برای تمدید",
+      "dailyGroup": "روزانه"
     },
     "customDays": {
       "title": "تعداد روز سفارشی",
@@ -674,6 +760,8 @@
     "deviceRenamed": "نام دستگاه به‌روزرسانی شد",
     "perExtraDevice": "/ دستگاه اضافی",
     "perMonth": "/ماه",
+    "periodMonths_one": "{{count}} ماه",
+    "periodMonths_other": "{{count}} ماه",
     "purchasedTraffic": "ترافیک خریداری شده",
     "trafficResetAt": "بازنشانی",
     "dailyPurchase": {
@@ -743,7 +831,7 @@
         "year": "سالانه"
       },
       "autopayHint": "اشتراک شما به‌صورت خودکار از طریق SBP بدون نیاز به کارت ذخیره‌شده شارژ می‌شود",
-      "purchaseButton": "⚡ اشتراک با پرداخت خودکار SBP",
+      "purchaseButton": "اشتراک با پرداخت خودکار SBP",
       "purchaseHint": "اولین برداشت، اتصال را در اپ بانک تأیید می‌کند؛ تمدیدها به‌صورت خودکار برداشت می‌شوند."
     },
     "lavaRecurring": {
@@ -770,7 +858,7 @@
         "year": "سالانه"
       },
       "autopayHint": "اشتراک به‌طور خودکار از طریق Lava تمدید می‌شود",
-      "purchaseButton": "⚡ ثبت‌نام با تمدید خودکار Lava",
+      "purchaseButton": "ثبت‌نام با تمدید خودکار Lava",
       "purchaseHint": "صورتحساب اول از طریق لینک Lava پرداخت می‌شود؛ سپس تمدیدها بر اساس دوره محصول به‌طور خودکار کسر می‌شوند."
     },
     "backToList": "بازگشت به فهرست اشتراک‌ها",
@@ -849,7 +937,7 @@
         "yearly": "سالانه"
       },
       "autopayHint": "اشتراک به‌طور خودکار از طریق Cashera تمدید می‌شود",
-      "purchaseButton": "⚡ خرید با پرداخت خودکار Cashera",
+      "purchaseButton": "خرید با پرداخت خودکار Cashera",
       "purchaseHint": "برداشت خودکار را از طریق لینک Cashera تأیید کنید؛ سپس تمدیدها خودکار برداشت می‌شوند."
     },
     "purchaseDevices": {
@@ -1018,7 +1106,9 @@
       "title": "نشانی اتصال",
       "search": "جستجوی نشانی",
       "empty": "نشانی یافت نشد"
-    }
+    },
+    "linkSection": "لینک اشتراک",
+    "tariffs": "تعرفه‌ها"
   },
   "balance": {
     "paymentEmail": "ایمیل پرداخت",
@@ -1125,6 +1215,7 @@
       }
     },
     "transactionHistory": "تاریخچه تراکنش‌ها",
+    "showAll": "نمایش همه",
     "noTransactions": "تراکنشی موجود نیست",
     "date": "تاریخ",
     "type": "نوع",
@@ -1170,7 +1261,8 @@
         "server_error": "خطای سرور"
       },
       "daysLeft": "روزهای باقی‌مانده: {{count}}",
-      "selectSubscription": "اشتراک را انتخاب کنید"
+      "selectSubscription": "اشتراک را انتخاب کنید",
+      "hint": "پاداش، روز اشتراک یا تخفیف — بلافاصله پس از فعال‌سازی."
     },
     "minAmountError": "حداقل مبلغ: {{amount}}",
     "maxAmountError": "حداکثر مبلغ: {{amount}}",
@@ -1238,7 +1330,14 @@
     "selectPaymentOption": "روش پرداخت را انتخاب کنید",
     "paymentPhone": "شماره تلفن برای SberPay",
     "paymentPhoneHelp": "شماره متصل به SberBank Online را وارد کنید. فقط برای همین پرداخت استفاده می‌شود.",
-    "paymentPhoneInvalid": "شماره را با قالب ‎+7XXXXXXXXXX وارد کنید."
+    "paymentPhoneInvalid": "شماره را با قالب ‎+7XXXXXXXXXX وارد کنید.",
+    "hero": {
+      "hint": "موجودی برای تمدید، دستگاه و ترافیک اضافه استفاده می‌شود."
+    },
+    "autopay": {
+      "title": "پرداخت خودکار با کارت",
+      "on": "فعال"
+    }
   },
   "referral": {
     "title": "برنامه معرفی",
@@ -1431,6 +1530,17 @@
       "saveError": "ذخیره تنظیمات ممکن نشد",
       "kindMoneyHint": "پاداش به صورت مبلغ به موجودی شما اضافه می‌شود",
       "kindDaysHint": "پاداش اشتراک شما را تمدید می‌کند"
+    },
+    "hero": {
+      "noneYet": "هنوز کسی دعوت نشده",
+      "invited_one": "{{count}} زیرمجموعه",
+      "invited_other": "{{count}} زیرمجموعه",
+      "active_one": "{{count}} فعال",
+      "active_other": "{{count}} فعال",
+      "emptySub": "از هر شارژ زیرمجموعه‌ها به موجودی شما"
+    },
+    "qr": {
+      "toggle": "کد QR: {{label}}"
     }
   },
   "support": {
@@ -1481,7 +1591,11 @@
       "replyFailed": "ارسال پاسخ ناموفق بود. لطفاً دوباره تلاش کنید."
     },
     "useProfile": "برای دریافت پشتیبانی به پروفایل ربات بروید",
-    "goToProfile": "رفتن به پروفایل"
+    "goToProfile": "رفتن به پروفایل",
+    "faq": {
+      "title": "سؤالات متداول",
+      "subtitle": "پایگاه دانش سرویس"
+    }
   },
   "wheel": {
     "title": "چرخ شانس",
@@ -1523,7 +1637,7 @@
     "starsPaymentRedirected": "تلگرام برای پرداخت باز می‌شود. پس از پرداخت صفحه را بازخوانی کنید.",
     "starsNotAvailable": "پرداخت با ستاره در حال حاضر در دسترس نیست. با پشتیبانی تماس بگیرید.",
     "confirmStarsPayment": "شما به تلگرام برای پرداخت یک چرخش منتقل خواهید شد.",
-    "payStars": "پرداخت {{count}} ⭐",
+    "payStars": "پرداخت {{count}}",
     "noHistory": "هنوز تاریخچه‌ای نیست",
     "banner": {
       "title": "شانس خود را امتحان کنید!",
@@ -1536,7 +1650,8 @@
     "youWon": "شما برنده شدید",
     "selectSubscription": "اشتراک را انتخاب کنید",
     "days_one": "{{count}} روز",
-    "noPrizesConfigured": "جایزه‌ای تنظیم نشده است"
+    "noPrizesConfigured": "جایزه‌ای تنظیم نشده است",
+    "backHome": "بازگشت به خانه"
   },
   "admin": {
     "backgrounds": {
@@ -2563,6 +2678,10 @@
       "logoAndName": "لوگو و نام",
       "notSpecified": "مشخص نشده",
       "projectName": "نام پروژه",
+      "projectNameColorTitle": "رنگی کردن بخشی از نام",
+      "projectNameColorDesc": "پیش از یک کلمه نشانگر {#HEX} بگذارید تا رنگی شود (#RGB یا #RRGGBB). رنگ تا فاصله یا نشانگر بعدی ادامه دارد. در عنوان تب و میان‌بر صفحهٔ اصلی نشانگرها نمایش داده نمی‌شوند.",
+      "projectNameColorExample": "نمونه — برای استفاده کلیک کنید",
+      "projectNameColorPreview": "نمایش نام در هدر",
       "quickPresets": "پیش‌تنظیم‌های سریع",
       "resetAllColors": "بازنشانی همه رنگ‌ها",
       "statusColors": "رنگ‌های وضعیت",
@@ -8262,7 +8381,8 @@
     "emailMergeCodeDescription": "این ایمیل قبلاً به حساب دیگری تعلق دارد. کدی به آن ارسال کردیم — برای تأیید مالکیت و ادغام حساب‌ها آن را وارد کنید.",
     "emailMergeCodeLabel": "کد ارسال‌شده در ایمیل",
     "emailMergeConfirm": "تأیید و ادغام",
-    "emailMergeCodeInvalid": "کد نامعتبر یا منقضی‌شده"
+    "emailMergeCodeInvalid": "کد نامعتبر یا منقضی‌شده",
+    "documents": "اسناد"
   },
   "theme": {
     "colors": "رنگ‌های تم",
@@ -8351,7 +8471,8 @@
     "deviceDiscount": "دستگاه‌ها",
     "periodDiscount": "{{days}} روز",
     "noDiscounts": "بدون تخفیف",
-    "documentUnavailable": "سند هنوز در دسترس نیست."
+    "documentUnavailable": "سند هنوز در دسترس نیست.",
+    "noStatusYet": "هنوز ندارید"
   },
   "onboarding": {
     "skip": "رد کردن",
@@ -9012,7 +9133,7 @@
     "tabMyGifts": "هدایای من",
     "unlimitedTraffic": "ترافیک نامحدود",
     "qrHint": "برای فعال‌سازی هدیه اسکن کنید",
-    "scanButton": "📷 اسکن QR",
+    "scanButton": "اسکن QR",
     "scanInProgress": "در حال اسکن…",
     "scanCancel": "توقف اسکن",
     "scanDescription": "دوربین را روی کد QR هدیه بگیرید",
@@ -9032,7 +9153,8 @@
     "codeCopied": "کد کپی شد!",
     "sharePreview": "پیام برای ارسال",
     "deviceCount_other": "{{count}} دستگاه",
-    "devicesShort_other": "دستگاه"
+    "devicesShort_other": "دستگاه",
+    "topUpMissing": "شارژ {{amount}}"
   },
   "news": {
     "title": "اخبار و به‌روزرسانی‌ها",
@@ -10100,7 +10222,7 @@
     "invalidPrize": "خطا: مقدار جایزه نامعتبر است",
     "prizeNoSubscription": "خطا: اشتراک یافت نشد",
     "prizeNoUser": "خطا: کاربر یافت نشد",
-    "contestWon": "🎉 تبریک! شما برنده شدید! {{prize}}",
+    "contestWon": "تبریک! شما برنده شدید! {{prize}}",
     "prizeDays": "اشتراک {{days}} روز تمدید شد",
     "prizeBalance": "موجودی به میزان {{amount}} افزایش یافت",
     "prizeUnsupported": "نوع جایزه «{{type}}» پشتیبانی نمی‌شود",

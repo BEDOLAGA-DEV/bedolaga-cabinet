@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { subscriptionApi } from '../../../api/subscription';
 import { getErrorMessage } from '../../../utils/subscriptionHelpers';
 import InsufficientBalancePrompt from '../../InsufficientBalancePrompt';
-import { ChevronRightIcon } from '../../icons';
+import { ChevronRightIcon, CloseIcon } from '../../icons';
 import type { PurchaseOptions, Subscription } from '../../../types';
 
 // ──────────────────────────────────────────────────────────────────
@@ -101,10 +101,10 @@ export function DeviceTopupSheet({
         <h3 className="font-medium text-dark-100">{t('subscription.buyDevices')}</h3>
         <button
           onClick={onClose}
-          className="text-sm text-dark-400 hover:text-dark-200"
+          className="-me-1 flex h-9 w-9 items-center justify-center rounded-full text-dark-400 transition-colors hover:bg-dark-800/60 hover:text-dark-200"
           aria-label={t('common.close', 'Close')}
         >
-          ✕
+          <CloseIcon className="h-4 w-4" />
         </button>
       </div>
 

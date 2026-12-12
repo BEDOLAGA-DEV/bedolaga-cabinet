@@ -4,7 +4,7 @@ import { CheckIcon, CopyIcon } from '@/components/icons';
 import type { RemnawaveButtonClient, LocalizedText } from '@/types';
 import { copyToClipboard } from '@/utils/clipboard';
 import { collapseDoubledCryptPrefix, hasTemplates, resolveTemplate } from '@/utils/templateEngine';
-import { blockButtonClass } from './buttonStyles';
+import { blockButtonClass, mainButtonClass, quietRowClass } from './buttonStyles';
 
 // eslint-disable-next-line no-script-url
 const dangerousSchemes = ['javascript:', 'data:', 'vbscript:', 'file:'];
@@ -64,13 +64,13 @@ export function BlockButtons({
   const baseClass = blockButtonClass(variant, isLight);
 
   return (
-    <div className="mt-3 flex flex-wrap gap-2">
+    <div className="mt-4 flex flex-wrap gap-2">
       {buttons.map((btn, idx) => {
         const btnText = getLocalizedText(btn.text);
         const btnSvg = getSvgHtml(btn.svgIconKey);
         const btnIcon = btnSvg ? (
           <div
-            className="h-4 w-4 [&>svg]:h-full [&>svg]:w-full"
+            className="h-4 w-4 shrink-0 [&>svg]:h-full [&>svg]:w-full"
             dangerouslySetInnerHTML={{ __html: btnSvg }}
           />
         ) : null;
@@ -88,11 +88,7 @@ export function BlockButtons({
           const url = resolved ? collapseDoubledCryptPrefix(resolved) : resolved;
           if (!url || hasTemplates(url) || !isValidDeepLink(url)) return null;
           return (
-            <button
-              key={idx}
-              onClick={() => onOpenDeepLink(url)}
-              className={`flex items-center gap-2 ${baseClass}`}
-            >
+            <button key={idx} onClick={() => onOpenDeepLink(url)} className={mainButtonClass}>
               {btnIcon}
               {btnText || getBaseTranslation('openApp', 'subscription.connection.openLink')}
             </button>
@@ -107,16 +103,16 @@ export function BlockButtons({
             <button
               key={idx}
               onClick={() => handleCopy(url)}
-              className={`flex items-center gap-2 ${
-                copied
-                  ? `rounded-xl border border-success-500 bg-success-500/10 px-4 py-2 text-sm font-medium ${isLight ? 'text-success-600' : 'text-success-400'}`
-                  : baseClass
-              }`}
+              className={`${quietRowClass} ${copied ? 'is-done' : ''}`}
             >
-              {copied ? <CheckIcon /> : btnIcon || <CopyIcon />}
-              {copied
-                ? t('subscription.connection.copied')
-                : btnText || getBaseTranslation('copyLink', 'subscription.connection.copyLink')}
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center text-dark-300">
+                {copied ? <CheckIcon /> : btnIcon || <CopyIcon />}
+              </span>
+              <span className="min-w-0 truncate">
+                {copied
+                  ? t('subscription.connection.copied')
+                  : btnText || getBaseTranslation('copyLink', 'subscription.connection.copyLink')}
+              </span>
             </button>
           );
         }
@@ -130,10 +126,10 @@ export function BlockButtons({
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className={`inline-flex items-center gap-2 ${baseClass}`}
+            className={`${baseClass} ${variant === 'light' ? 'min-w-[calc(50%-0.25rem)] max-w-full flex-[1_1_auto] text-center' : ''}`}
           >
             {btnIcon}
-            {btnText}
+            <span>{btnText}</span>
           </a>
         );
       })}

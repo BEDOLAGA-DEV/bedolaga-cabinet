@@ -28,8 +28,12 @@ vi.mock('react-i18next', () => ({
     t: (key: string, fallback?: unknown, options?: Record<string, unknown>) => {
       const opts = typeof fallback === 'object' && fallback !== null ? fallback : options;
       let template: string;
+      const count = (opts as { count?: number } | undefined)?.count;
       try {
-        template = ru(key);
+        template =
+          typeof count === 'number'
+            ? ru(`${key}_${new Intl.PluralRules('ru').select(count)}`)
+            : ru(key);
       } catch {
         template = typeof fallback === 'string' ? fallback : key;
       }

@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { subscriptionApi } from '../../../api/subscription';
 import { getErrorMessage, getFlagEmoji } from '../../../utils/subscriptionHelpers';
 import InsufficientBalancePrompt from '../../InsufficientBalancePrompt';
-import { ChevronRightIcon } from '../../icons';
+import { CheckIcon, ChevronRightIcon, CloseIcon, GiftIcon, MinusIcon, PlusIcon } from '../../icons';
 import type { PurchaseOptions, Subscription } from '../../../types';
 import { Skeleton, SkeletonGroup } from '../../ui/skeleton';
 
@@ -109,10 +109,10 @@ export function ServerManagementSheet({
             onClose();
             onSelectedServersChange([]);
           }}
-          className="text-sm text-dark-400 hover:text-dark-200"
+          className="-me-1 flex h-9 w-9 items-center justify-center rounded-full text-dark-400 transition-colors hover:bg-dark-800/60 hover:text-dark-200"
           aria-label={t('common.close', 'Close')}
         >
-          ✕
+          <CloseIcon className="h-4 w-4" />
         </button>
       </div>
 
@@ -123,14 +123,32 @@ export function ServerManagementSheet({
       ) : countriesData && countriesData.countries.length > 0 ? (
         <div className="space-y-4">
           <div
-            className={`rounded-lg p-2 text-xs ${isDark ? 'bg-dark-700/30 text-dark-500' : 'bg-champagne-300/40 text-champagne-600'}`}
+            className={`rounded-2xl px-3 py-2.5 text-xs ${isDark ? 'bg-dark-700/30 text-dark-500' : 'bg-champagne-300/40 text-champagne-600'}`}
           >
-            {t('subscription.serverManagement.statusLegend')}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+              {(
+                [
+                  ['legendConnected', CheckIcon, 'bg-accent-500 text-white'],
+                  ['legendAdded', PlusIcon, 'bg-success-500 text-white'],
+                  ['legendRemoved', MinusIcon, 'bg-error-500/20 text-error-400'],
+                ] as const
+              ).map(([key, Icon, tone]) => (
+                <span key={key} className="inline-flex items-center gap-1.5">
+                  <span
+                    className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${tone}`}
+                    aria-hidden="true"
+                  >
+                    <Icon className="h-2.5 w-2.5" />
+                  </span>
+                  {t(`subscription.serverManagement.${key}`)}
+                </span>
+              ))}
+            </div>
           </div>
 
           {countriesData.discount_percent > 0 && (
-            <div className="rounded-lg border border-success-500/30 bg-success-500/10 p-2 text-xs text-success-400">
-              🎁{' '}
+            <div className="flex items-start gap-2 rounded-2xl border border-success-500/30 bg-success-500/10 px-3 py-2.5 text-xs text-success-400">
+              <GiftIcon className="mt-px h-4 w-4 shrink-0" />{' '}
               {t('subscription.serverManagement.discountBanner', {
                 percent: countriesData.discount_percent,
               })}
@@ -157,7 +175,7 @@ export function ServerManagementSheet({
                       }
                     }}
                     disabled={!country.is_available && !isCurrentlyConnected}
-                    className={`flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left transition-all ${
+                    className={`flex w-full items-center justify-between gap-3 rounded-2xl border p-3 text-left transition-all ${
                       isSelected
                         ? willBeAdded
                           ? 'border-success-500 bg-success-500/10'
@@ -170,8 +188,25 @@ export function ServerManagementSheet({
                     } ${!country.is_available && !isCurrentlyConnected ? 'cursor-not-allowed opacity-50' : ''}`}
                   >
                     <div className="flex min-w-0 items-center gap-3">
-                      <span className="shrink-0 text-lg">
-                        {willBeAdded ? '➕' : willBeRemoved ? '➖' : isSelected ? '✅' : '⚪'}
+                      <span
+                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
+                          willBeAdded
+                            ? 'bg-success-500 text-white'
+                            : willBeRemoved
+                              ? 'bg-error-500/20 text-error-400'
+                              : isSelected
+                                ? 'bg-accent-500 text-white'
+                                : 'border border-dark-600'
+                        }`}
+                        aria-hidden="true"
+                      >
+                        {willBeAdded ? (
+                          <PlusIcon className="h-3.5 w-3.5" />
+                        ) : willBeRemoved ? (
+                          <MinusIcon className="h-3.5 w-3.5" />
+                        ) : isSelected ? (
+                          <CheckIcon className="h-3.5 w-3.5" />
+                        ) : null}
                       </span>
                       <div className="min-w-0">
                         <div className="flex min-w-0 items-center gap-2 font-medium text-dark-100">

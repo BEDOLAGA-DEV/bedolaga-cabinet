@@ -120,7 +120,9 @@ export default function SubscriptionPurchase() {
   if (optionsError || (!purchaseOptions && !optionsLoading)) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-dark-50 sm:text-3xl">{t('subscription.extend')}</h1>
+        <h1 className="text-[22px] font-extrabold tracking-[-0.02em] text-dark-50 sm:text-[28px]">
+          {t('subscription.extend')}
+        </h1>
         <div
           className="rounded-3xl p-6 text-center"
           style={{
@@ -158,7 +160,7 @@ export default function SubscriptionPurchase() {
         <header className="flex items-start gap-3">
           <WebBackButton to={`/subscriptions/${subscription.id}`} />
           <div className="min-w-0">
-            <h1 className="text-2xl font-bold text-dark-50 sm:text-3xl">
+            <h1 className="text-[22px] font-extrabold tracking-[-0.02em] text-dark-50 sm:text-[28px]">
               {t('subscription.switchTariff.title')}
             </h1>
             <p className="mt-2 break-words text-sm text-dark-400">
@@ -174,7 +176,7 @@ export default function SubscriptionPurchase() {
           </div>
         </header>
         <div
-          className="relative overflow-hidden rounded-3xl p-5 sm:px-7 sm:py-6"
+          className="relative overflow-hidden rounded-3xl p-[14px] sm:px-7 sm:py-6"
           style={{ background: g.cardBg, border: `1px solid ${g.cardBorder}`, boxShadow: g.shadow }}
         >
           {switchTariffId === null ? (
@@ -230,7 +232,7 @@ export default function SubscriptionPurchase() {
         <WebBackButton
           to={subscriptionId ? `/subscriptions/${subscriptionId}` : '/subscriptions'}
         />
-        <h1 className="text-2xl font-bold text-dark-50 sm:text-3xl">
+        <h1 className="text-[22px] font-extrabold tracking-[-0.02em] text-dark-50 sm:text-[28px]">
           {needsTariff(subscription)
             ? t('subscription.cta.moveToTariff')
             : isTariffsMode && subscriptionId && canOpenTariffSwitch(subscription)
@@ -248,12 +250,11 @@ export default function SubscriptionPurchase() {
       {/* Tariffs Section */}
       {isTariffsMode && tariffs.length > 0 && (
         <div
-          className="relative overflow-hidden rounded-3xl"
+          className="relative overflow-hidden rounded-3xl p-[14px] sm:px-7 sm:py-6"
           style={{
             background: g.cardBg,
             border: `1px solid ${g.cardBorder}`,
             boxShadow: g.shadow,
-            padding: '24px 28px',
           }}
         >
           {/* Trial upgrade prompt — hidden when expired banner is active */}

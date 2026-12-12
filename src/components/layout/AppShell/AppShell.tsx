@@ -27,13 +27,13 @@ import TicketNotificationBell from '@/components/TicketNotificationBell';
 import {
   SubscriptionIcon,
   GiftIcon,
+  StarIcon,
   HomeIcon,
   CreditCardIcon,
   ChatIcon,
   UserIcon,
   UsersIcon,
   ShieldIcon,
-  InfoIcon,
   SunIcon,
   MoonIcon,
 } from '@/components/icons';
@@ -42,6 +42,7 @@ import { MobileBottomNav } from './MobileBottomNav';
 import { isMobileNavScreen, mobileNavItems } from './mobileNavRoutes';
 import { AppHeader } from './AppHeader';
 import { LogoutButton } from './LogoutButton';
+import { BrandName } from '@/components/BrandName';
 import { useBackgroundConsumer } from '@/components/backgrounds/BackgroundHost';
 
 interface AppShellProps {
@@ -60,7 +61,7 @@ export function AppShell({ children }: AppShellProps) {
   const { toggleTheme, isDark } = useTheme();
 
   // Extracted hooks
-  const { appName, logoLetter, hasCustomLogo, logoUrl } = useBranding();
+  const { appName, appNameMarkup, logoLetter, hasCustomLogo, logoUrl } = useBranding();
   const { referralEnabled, wheelEnabled, hasContests, hasPolls, giftEnabled } = useFeatureFlags();
   const { lite } = useLiteMode();
   useScrollRestoration();
@@ -102,7 +103,7 @@ export function AppShell({ children }: AppShellProps) {
     ...(referralEnabled ? [{ path: '/referral', label: t('nav.referral'), icon: UsersIcon }] : []),
     ...(giftEnabled ? [{ path: '/gift', label: t('nav.gift'), icon: GiftIcon }] : []),
     { path: '/support', label: t('nav.support'), icon: ChatIcon },
-    { path: '/info', label: t('nav.info'), icon: InfoIcon },
+    { path: '/info', label: t('info.loyalty'), icon: StarIcon },
     { path: '/profile', label: t('nav.profile'), icon: UserIcon },
   ];
 
@@ -130,6 +131,9 @@ export function AppShell({ children }: AppShellProps) {
         to={path}
         onClick={handleNavClick}
         aria-label={label}
+        // Сюда в конце заставки садится оранжевая точка (src/intro/intro.js).
+        data-intro-nav=""
+        aria-current={active ? 'page' : undefined}
         className={cn(
           'relative flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors duration-200',
           active
@@ -163,7 +167,12 @@ export function AppShell({ children }: AppShellProps) {
   // headerHeight comes from useHeaderHeight() — accounts for TG safe area in fullscreen
 
   return (
-    <div className="min-h-viewport" data-mobile-nav={showMobileNav ? 'on' : 'off'}>
+    <div
+      className="min-h-viewport"
+      data-mobile-nav={showMobileNav ? 'on' : 'off'}
+      // Оформление «Плитки-виджеты» (src/styles/brand.css) — только на экранах
+      // пользователя; админка остаётся в прежнем виде.
+    >
       {/* Global components */}
       <WebSocketNotifications />
       <CampaignBonusNotifier />
@@ -175,7 +184,7 @@ export function AppShell({ children }: AppShellProps) {
           скроллбара, и капсула по центру прыгала бы на полширины скроллбара при
           переходах между страницами со скроллом и без. 100vw даёт ту же ось
           центрирования, что и у body (тоже 100vw). */}
-      <header className="fixed left-0 top-0 z-50 hidden w-screen border-b border-dark-800/50 bg-dark-950/95 lg:block">
+      <header className="bc-topbar fixed left-0 top-0 z-50 hidden w-screen border-b border-dark-800/50 bg-dark-950/95 lg:block">
         {/* 3-зонный grid: лого | капсула | действия. Колонки 1fr_auto_1fr держат
             капсулу строго по центру вьюпорта НЕЗАВИСИМО от ширины лого/действий,
             а действия — у правого края. Поэтому ничего не «скачет» при переходах
@@ -187,7 +196,13 @@ export function AppShell({ children }: AppShellProps) {
             className="flex shrink-0 items-center gap-2.5 justify-self-start"
             onClick={handleNavClick}
           >
-            <div className="relative flex h-8 w-8 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg bg-dark-800">
+            <div
+              className="bc-logo-tile relative flex h-9 w-9 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl bg-dark-800"
+              style={{
+                boxShadow:
+                  '0 0 0 1px rgba(var(--color-accent-400), 0.2), 0 4px 12px rgba(0,0,0,0.4)',
+              }}
+            >
               <span
                 className={cn(
                   'absolute text-sm font-bold text-accent-400 transition-opacity duration-200',
@@ -207,7 +222,9 @@ export function AppShell({ children }: AppShellProps) {
                 />
               )}
             </div>
-            <span className="text-base font-semibold text-dark-100">{appName}</span>
+            <span className="text-base font-semibold text-dark-100">
+              <BrandName markup={appNameMarkup} />
+            </span>
           </Link>
 
           {/* Navigation — единая «капсула» (segmented control): все пункты видны
@@ -281,7 +298,10 @@ export function AppShell({ children }: AppShellProps) {
       {/* Боковые отступы не меньше вырезов (альбомная ориентация iPhone); снизу —
           просвет под панелью: фиксированные 112px в standalone iOS не хватало,
           и низ контента уходил под неё. */}
-      <main className="mx-auto max-w-6xl py-6 pb-[calc(var(--mobile-nav-clearance)+0.5rem)] pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] lg:px-6 lg:pb-8">
+      <main
+        data-area={location.pathname.startsWith('/admin') ? 'admin' : undefined}
+        className="mx-auto max-w-6xl py-6 pb-[calc(var(--mobile-nav-clearance)+0.5rem)] pl-[max(16px,env(safe-area-inset-left,0px))] pr-[max(16px,env(safe-area-inset-right,0px))] lg:px-6 lg:pb-8"
+      >
         {children}
       </main>
 

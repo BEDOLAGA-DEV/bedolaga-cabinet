@@ -79,7 +79,7 @@ const TagBadge = memo(function TagBadge({ text, color }: TagBadgeProps) {
   const c = safeColor(color);
   return (
     <span
-      className="inline-block rounded px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider"
+      className="inline-block rounded px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider"
       style={{
         color: c,
         border: `1px solid ${c}33`,
@@ -280,7 +280,7 @@ const NewsCard = memo(function NewsCard({ item, index, onClick }: NewsCardProps)
         <div>
           <div className="mb-3.5 flex items-center gap-2.5">
             <span
-              className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-widest"
+              className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-widest"
               style={{ color }}
             >
               <span

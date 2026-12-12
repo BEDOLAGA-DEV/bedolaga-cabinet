@@ -1,0 +1,778 @@
+/* berlinconnection — оформление кабинета «Плитки-виджеты» (2026-12).
+   Общие правила для .card/.btn-* — в globals.css (@layer components, блок
+   «Плитки-виджеты»). Здесь — то, что не перебивает утилиты: обои, таббар,
+   шапка, точки-дни, акценты плиток главной.
+   Действует во всём кабинете (и в админке) в тёмной теме.
+   Цвета — из токенов темы (админка → «Брендинг → цвета»: --color-accent-*,
+   --color-dark-*, --color-warning-*…), чтобы их можно было поменять там.
+   Свой только фиолетовый (--bc-vi): такого токена нет.
+   Без лагов на телефоне: без filter: blur и backdrop-filter на больших слоях,
+   двигаются только transform/opacity, бесконечные анимации — только на экране. */
+
+:root {
+  --bc-bg: rgb(var(--color-dark-950));
+  --bc-ink: rgb(var(--color-dark-50));
+  --bc-or: rgb(var(--color-accent-500));
+  --bc-or-2: rgb(var(--color-accent-300));
+  /* фиолетовый — второй цвет бренда; в токенах темы его нет, задаётся здесь */
+  --bc-vi-rgb: 124, 92, 255;
+  --bc-vi-2-rgb: 167, 139, 255;
+  --bc-vi: rgb(var(--bc-vi-rgb));
+  --bc-vi-2: rgb(var(--bc-vi-2-rgb));
+  --bc-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* подложка под иконкой и пунктир «добавить» — нейтральные, без подкраски */
+  --bc-chip: rgba(var(--color-dark-50), 0.06);
+  --bc-dash: rgba(var(--color-dark-50), 0.16);
+  /* при увеличенном системном шрифте нижний таббар растёт по высоте */
+  --mobile-nav-height: max(76px, calc(48px + 1.8rem));
+}
+.light {
+  --bc-chip: rgba(var(--color-champagne-900), 0.05);
+  --bc-dash: rgba(var(--color-champagne-900), 0.16);
+}
+
+html:not(.light) {
+  --bento-radius: 24px;
+  --bento-radius-lg: 26px;
+}
+@media (min-width: 1024px) {
+  html:not(.light) {
+    --bento-radius: 26px;
+  }
+}
+
+/* ── обои: два свечения чуть плывут, звёзды стоят ── */
+.bc-wall {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bc-bg);
+}
+.light .bc-wall {
+  display: none;
+}
+.bc-wall-glow {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+}
+.bc-wall-or {
+  width: 95vmax;
+  height: 80vmax;
+  left: -38vmax;
+  top: -42vmax;
+  background: radial-gradient(
+    closest-side,
+    rgba(var(--color-accent-500), 0.26),
+    rgba(var(--color-accent-500), 0.09) 48%,
+    transparent
+  );
+  animation: bc-drift-or 28s ease-in-out infinite alternate;
+}
+.bc-wall-vi {
+  width: 90vmax;
+  height: 85vmax;
+  right: -40vmax;
+  bottom: -38vmax;
+  background: radial-gradient(
+    closest-side,
+    rgba(var(--bc-vi-rgb), 0.24),
+    rgba(var(--bc-vi-rgb), 0.08) 48%,
+    transparent
+  );
+  animation: bc-drift-vi 23s ease-in-out infinite alternate;
+}
+/* Дрейф заметный, но спокойный: цикл ~24–30 с, путь не по прямой (три точки),
+   только transform — композитор, без перерисовки. reduce motion — стоп. */
+@keyframes bc-drift-or {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(14vw, 6vh, 0) scale(1.12);
+  }
+  100% {
+    transform: translate3d(5vw, 14vh, 0) scale(1.04);
+  }
+}
+@keyframes bc-drift-vi {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-12vw, -8vh, 0) scale(1.1);
+  }
+  100% {
+    transform: translate3d(-4vw, -15vh, 0) scale(1.03);
+  }
+}
+.bc-wall[data-paused="true"] .bc-wall-glow {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bc-wall-glow {
+    animation: none;
+  }
+}
+.bc-wall-stars {
+  position: absolute;
+  inset: 0;
+  opacity: 0.45;
+  background-image:
+    radial-gradient(1px 1px at 8% 14%, rgb(var(--color-dark-50)), transparent),
+    radial-gradient(1px 1px at 27% 61%, rgb(var(--color-dark-50)), transparent),
+    radial-gradient(1.2px 1.2px at 46% 23%, rgb(var(--color-dark-50)), transparent),
+    radial-gradient(1px 1px at 63% 78%, rgb(var(--color-dark-50)), transparent),
+    radial-gradient(1px 1px at 81% 37%, rgb(var(--color-dark-50)), transparent),
+    radial-gradient(1.2px 1.2px at 92% 88%, rgb(var(--color-dark-50)), transparent),
+    radial-gradient(1px 1px at 16% 92%, rgb(var(--color-dark-50)), transparent);
+  background-size: 380px 460px;
+}
+
+/* ── шапки и таббар ── */
+html:not(.light) .app-mobile-header {
+  border-color: transparent;
+  border-bottom-color: rgba(var(--color-dark-50), 0.06);
+  background: rgba(var(--color-dark-950), 0.86);
+  box-shadow: none;
+}
+html:not(.light) .bc-topbar {
+  border-bottom-color: rgba(var(--color-dark-50), 0.06);
+  background: rgba(var(--color-dark-950), 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+}
+html:not(.light) .bc-tabbar {
+  border-color: rgba(var(--color-dark-50), 0.08);
+  background: rgba(var(--color-dark-900), 0.92);
+  border-radius: 9999px !important;
+  box-shadow:
+    0 8px 28px rgb(0 0 0 / 0.35),
+    inset 0 1px 0 rgba(var(--color-dark-50), 0.06) !important;
+}
+html:not(.light) .bc-tabbar-pill {
+  background: rgba(var(--color-dark-50), 0.07);
+}
+
+/* ── точки-дни: 30 точек слева направо. Оранжевые — оставшиеся дни (с левого
+      верхнего угла), прошедшие гаснут с правого нижнего. Последняя оранжевая —
+      «сегодня», пульсирует. Загорание и пульс — только пока блок на экране. ── */
+.bc-dots {
+  display: grid;
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+  gap: clamp(5px, 1.5vw, 8px);
+  max-width: 440px;
+}
+.bc-dots b {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(var(--color-dark-50), 0.12);
+}
+.bc-dots b.o {
+  background: var(--bc-or);
+}
+.bc-dots.on b.o {
+  animation: bc-dot-in 0.5s var(--bc-ease) both;
+  animation-delay: calc(var(--i) * 24ms + 0.1s);
+}
+.bc-dots.on b.now {
+  animation:
+    bc-dot-in 0.5s var(--bc-ease) both calc(var(--i) * 24ms + 0.1s),
+    bc-dot-now 2.4s ease-in-out calc(var(--i) * 24ms + 0.9s) infinite;
+}
+.bc-dots.paused b.now {
+  animation-play-state: paused;
+}
+.bc-dots.dim b.o {
+  background: rgba(var(--color-dark-50), 0.36);
+}
+.bc-dots.dim b.now,
+.bc-dots.off b.now {
+  animation: none;
+}
+@keyframes bc-dot-in {
+  from {
+    background: rgba(var(--color-dark-50), 0.12);
+    transform: scale(0.6);
+  }
+}
+@keyframes bc-dot-now {
+  50% {
+    box-shadow:
+      0 0 0 4px rgba(var(--color-accent-500), 0.22),
+      0 0 12px rgba(var(--color-accent-500), 0.7);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .bc-dots:not(.dim) b.o {
+    box-shadow: 0 0 8px rgba(var(--color-accent-500), 0.55);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bc-dots b {
+    animation: none !important;
+  }
+}
+
+/* ── главная: плитка статуса — мягкий тёплый свет в углу (не тень, не рамка) ── */
+.bc-hero {
+  position: relative;
+  isolation: isolate;
+}
+.bc-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(var(--color-accent-500), 0.16), transparent 60%),
+    radial-gradient(90% 80% at 100% 100%, rgba(var(--bc-vi-rgb), 0.13), transparent 62%);
+}
+.bc-hero[data-tone="error"]::before,
+.bc-hero[data-kind="expired"]::before {
+  background: radial-gradient(90% 80% at 100% 100%, rgba(var(--bc-vi-rgb), 0.12), transparent 62%);
+}
+
+/* плитка трафика — фиолетовая, единственная цветная среди маленьких */
+html:not(.light) .bc-tile-vi {
+  background-image: linear-gradient(
+    165deg,
+    rgba(var(--bc-vi-rgb), 0.2),
+    rgba(var(--bc-vi-rgb), 0.05) 70%
+  );
+  border-color: rgba(var(--bc-vi-2-rgb), 0.16);
+}
+
+/* ── белая основная кнопка («Подключить», «Поделиться»): как на сайте.
+      В светлой теме белое на светлом не видно — там она цвета акцента. ── */
+.bc-btn-main {
+  background-color: rgb(var(--color-dark-50));
+  color: rgb(var(--color-dark-950));
+}
+.bc-btn-main:hover {
+  background-color: rgb(var(--color-dark-50));
+  filter: brightness(1.08);
+}
+.light .bc-btn-main {
+  background-color: rgb(var(--color-accent-500));
+  color: rgb(var(--color-on-accent, 255, 255, 255));
+}
+.light .bc-btn-main:hover {
+  background-color: rgb(var(--color-accent-600));
+}
+.light .bc-dots b {
+  background: rgb(0 0 0 / 0.1);
+}
+.light .bc-dots.dim b.o {
+  background: rgb(0 0 0 / 0.3);
+}
+
+/* ── Card (components/data-display/Card): то же стекло, что у .card.
+      Вне @layer — перебивает утилиты bg-dark-900/70 самого компонента. ── */
+html:not(.light) .bc-card {
+  border-color: rgba(var(--color-dark-50), 0.075);
+  background-color: rgba(var(--color-dark-900), 0.62);
+  background-image: linear-gradient(
+    165deg,
+    rgba(var(--color-dark-50), 0.05),
+    rgba(var(--color-dark-50), 0.012) 62%
+  );
+  box-shadow: inset 0 1px 0 rgba(var(--color-dark-50), 0.06);
+}
+@media (hover: hover) and (pointer: fine) {
+  html:not(.light) .bc-card {
+    background-color: rgba(var(--color-dark-900), 0.42);
+    -webkit-backdrop-filter: blur(22px) saturate(1.6);
+    backdrop-filter: blur(22px) saturate(1.6);
+  }
+  html:not(.light) .bc-card.cursor-pointer:hover {
+    border-color: rgba(var(--color-dark-50), 0.12);
+    background-color: rgba(var(--color-dark-850), 0.6);
+  }
+}
+
+/* ── кнопка «назад»: круглая, светлое стекло ── */
+html:not(.light) .bc-back {
+  border-radius: 9999px;
+  border-color: rgba(var(--color-dark-50), 0.1);
+  background: rgba(var(--color-dark-50), 0.06);
+  color: var(--bc-ink);
+}
+html:not(.light) .bc-back:hover {
+  border-color: rgba(var(--color-dark-50), 0.16);
+  background: rgba(var(--color-dark-50), 0.11);
+}
+
+/* ── шапка телефона: круглые кнопки-иконки, меню-бургер ── */
+html:not(.light) .bc-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px !important;
+  border: 1px solid rgba(var(--color-dark-50), 0.08) !important;
+  background: rgba(var(--color-dark-50), 0.05) !important;
+  color: rgb(var(--color-dark-200)) !important;
+}
+html:not(.light) .bc-icon-btn:hover,
+html:not(.light) .bc-icon-btn[aria-expanded="true"] {
+  background: rgba(var(--color-dark-50), 0.11) !important;
+  color: var(--bc-ink) !important;
+}
+html:not(.light) .bc-logo-tile {
+  border-radius: 9999px;
+  background: rgba(var(--color-dark-50), 0.06) !important;
+  box-shadow: inset 0 0 0 1px rgba(var(--color-dark-50), 0.08) !important;
+}
+/* самые узкие телефоны (320–359px): кнопки шапки и плитка логотипа чуть меньше,
+   чтобы надпись бренда и меню помещались целиком */
+@media (max-width: 359px) {
+  html:not(.light) .bc-icon-btn,
+  html:not(.light) .bc-logo-tile {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+html:not(.light) .mobile-menu-content {
+  border-top-color: rgba(var(--color-dark-50), 0.06);
+  background: rgba(var(--color-dark-950), 0.97);
+}
+html:not(.light) .bc-menu-scrim {
+  background: rgb(0 0 0 / 0.55);
+}
+html:not(.light) .nav-item {
+  border-radius: 9999px;
+  padding-top: 0.8rem;
+  padding-bottom: 0.8rem;
+  color: rgb(var(--color-dark-300));
+}
+html:not(.light) .nav-item:hover {
+  background: rgba(var(--color-dark-50), 0.05);
+  color: var(--bc-ink);
+}
+html:not(.light) .nav-item-active,
+html:not(.light) .nav-item-active:hover {
+  background: rgba(var(--color-dark-50), 0.08);
+  color: var(--bc-ink);
+}
+html:not(.light) .nav-item-active svg {
+  color: var(--bc-or);
+}
+html:not(.light) .divider {
+  border-color: rgba(var(--color-dark-50), 0.06);
+}
+
+/* ── системные правила вместо старых приёмов (действуют на весь кабинет).
+      Цвет — в содержимом (иконка, число, точки), а не в заливках и рамках. ── */
+
+/* Толстые рамки → тонкие (спиннеры и круглые переключатели не трогаем). */
+html:not(.light) .border-2:not(.animate-spin):not(.rounded-full) {
+  border-width: 1px;
+}
+/* Выбранное / выгодное: тонкая тёплая рамка и мягкий свет в углу. */
+html:not(.light)
+:is(.border-accent-500, .border-accent-400, .border-accent-500\/70):not(.animate-spin) {
+  border-color: rgba(var(--color-accent-400), 0.5);
+}
+html:not(.light)
+  :is(.border-accent-500, .border-accent-400):not(.animate-spin):not(.rounded-full):not(
+    button.bg-accent-500
+  ) {
+  background-image: radial-gradient(
+    130% 100% at 0% 0%,
+    rgba(var(--color-accent-500), 0.13),
+    transparent 62%
+  );
+  box-shadow: none;
+}
+html:not(.light)
+  :is(
+    .border-accent-500\/50,
+    .border-accent-500\/40,
+    .border-accent-500\/30,
+    .border-accent-500\/20,
+    .border-accent-500\/15,
+    .border-accent-400\/50,
+    .border-accent-400\/40
+  ) {
+  border-color: rgba(var(--color-accent-500), 0.24);
+}
+/* Подкрашенные плашки и квадратики под иконкой → светлое стекло. */
+html:not(.light)
+:is(
+  .bg-accent-500\/5,
+  .bg-accent-500\/10,
+  .bg-accent-500\/15,
+  .bg-accent-400\/10,
+  .bg-success-500\/5,
+  .bg-success-500\/10,
+  .bg-success-500\/15
+) {
+  background-color: rgba(var(--color-dark-50), 0.05);
+}
+html:not(.light)
+  :is(
+    .border-success-500\/20,
+    .border-success-500\/30,
+    .border-success-400\/20,
+    .border-success-500\/40,
+    .border-success-500\/50
+  ) {
+  border-color: rgba(var(--color-dark-50), 0.08);
+}
+/* Оранжевые кнопки — «пилюли», как на сайте. */
+html:not(.light) :is(button, a).bg-accent-500 {
+  border-radius: 9999px;
+  box-shadow: none;
+}
+html:not(.light) :is(button, a).bg-accent-500:not(:disabled):hover {
+  background-color: rgb(var(--color-accent-400));
+}
+/* Пунктирные «добавить …» — волосяная пунктирная рамка без заливки. */
+html:not(.light)
+.border-dashed:is(.border-accent-500\/30, .border-accent-500\/40, .border-accent-500\/50) {
+  border-color: rgba(var(--color-dark-50), 0.14);
+  background-color: transparent;
+}
+
+/* «Выгодно» (BestValueBadge.bestValueFrame): тонкое золото и тёплый свет в углу. */
+html:not(.light) .bc-best {
+  border-color: rgba(var(--color-urgent-400), 0.5);
+  background-image: radial-gradient(
+    130% 100% at 0% 0%,
+    rgba(var(--color-accent-300), 0.12),
+    transparent 62%
+  );
+}
+
+/* Кнопки-иконки (p-2 / p-1.5, квадрат 8–10) — круглые; цветные залитые кнопки — пилюли. */
+html:not(.light) button:is(.rounded-lg, .rounded-xl):is(.p-1, .p-1\.5, .p-2, .p-2\.5):not(.w-full),
+html:not(.light)
+  :is(button, a):is(.rounded-lg, .rounded-xl):is(.h-8, .h-9, .h-10):is(.w-8, .w-9, .w-10) {
+  border-radius: 9999px;
+}
+html:not(.light)
+  :is(button, a):is(.bg-success-500, .bg-error-500, .bg-warning-500, .bg-dark-700, .bg-accent-600) {
+  border-radius: 9999px;
+}
+/* Выбранный «выгодный»: одна рамка цвета выбора вместо двух (отметка «Выгодно» остаётся плашкой). */
+html:not(.light) .bc-best.ring-1 {
+  border-color: rgba(var(--color-accent-400), 0.6);
+  --tw-ring-shadow: 0 0 #0000;
+  box-shadow: none;
+}
+
+/* Витрина тарифов: единый стеклянный список, строка = радио, выбранная
+   раскрывается в карточку. Цвета — токены темы. */
+.bc-tariff-list {
+  overflow: hidden;
+  border-radius: 1.5rem;
+  border: 1px solid rgba(var(--color-dark-50), 0.1);
+  background: rgba(var(--color-dark-50), 0.03);
+}
+.light .bc-tariff-list {
+  border-color: rgba(var(--color-champagne-900), 0.12);
+  background: rgba(255, 255, 255, 0.6);
+}
+.bc-tariff-row {
+  position: relative;
+  padding: 14px 16px;
+  outline: none;
+  transition: background-color 0.2s ease;
+}
+.bc-tariff-row + .bc-tariff-row {
+  border-top: 1px solid rgba(var(--color-dark-50), 0.08);
+}
+.light .bc-tariff-row + .bc-tariff-row {
+  border-top-color: rgba(var(--color-champagne-900), 0.1);
+}
+@media (hover: hover) {
+  .bc-tariff-row:not(.is-on):not(.is-static):not([aria-disabled]):hover {
+    background: rgba(var(--color-dark-50), 0.03);
+  }
+}
+.bc-tariff-row:focus-visible {
+  box-shadow: inset 0 0 0 2px rgba(var(--color-accent-400), 0.6);
+}
+.bc-tariff-row.is-on {
+  background: linear-gradient(
+    180deg,
+    rgba(var(--color-accent-500), 0.1),
+    rgba(var(--color-accent-500), 0.03)
+  );
+}
+.bc-radio {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(var(--color-dark-50), 0.35);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.is-on .bc-radio {
+  border-color: rgb(var(--color-accent-500));
+  background: rgb(var(--color-accent-500));
+  box-shadow:
+    inset 0 0 0 5px rgb(var(--color-accent-500)),
+    inset 0 0 0 11px rgb(var(--color-dark-950));
+}
+.bc-tariff-more {
+  margin: 0.85rem 0 0.15rem 0;
+  animation: bc-tariff-open 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (min-width: 640px) {
+  .bc-tariff-more {
+    margin-left: 2.125rem;
+  }
+}
+@keyframes bc-tariff-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bc-tariff-more {
+    animation: none;
+  }
+}
+
+/* Плитка срока на шаге оплаты: стекло, кружок выбора как в списке тарифов. */
+.bc-period {
+  min-width: 0;
+  overflow: hidden;
+  border-color: rgba(var(--color-dark-50), 0.1);
+  background-color: rgba(var(--color-dark-50), 0.03);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+/* Адаптивные сетки на em: при 100% шрифте держат привычные 2–4 колонки на
+   телефоне и десктопе, а при увеличении системного шрифта (iOS Dynamic Type,
+   Android WebView textZoom, масштаб rem) сами схлопываются до 1–2 колонок,
+   чтобы текст не вылезал за края ячеек. */
+:where(.bc-period-grid) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.75em), 1fr));
+}
+@media (min-width: 640px) {
+  :where(.bc-period-grid) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11em), 1fr));
+  }
+}
+:where(.bc-period-preview-grid) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.75em), 1fr));
+}
+@media (min-width: 640px) {
+  :where(.bc-period-preview-grid) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5em), 1fr));
+  }
+}
+:where(.bc-steps-grid) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5em), 1fr));
+}
+:where(.bc-platform-grid) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.25em), 1fr));
+}
+:where(.bc-stat-grid) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.25em), 1fr));
+}
+.bc-period.is-on {
+  background-image: linear-gradient(
+    180deg,
+    rgba(var(--color-accent-500), 0.1),
+    rgba(var(--color-accent-500), 0.03)
+  );
+}
+@media (hover: hover) {
+  .bc-period:not(.is-on):hover {
+    border-color: rgba(var(--color-dark-50), 0.18);
+  }
+}
+.light .bc-period {
+  border-color: rgba(var(--color-champagne-900), 0.12);
+  background-color: rgba(255, 255, 255, 0.6);
+}
+
+/* ── Подключение: плитки платформ, стеклянная кнопка, тихая строка ── */
+.bc-platform {
+  border: 1px solid rgba(var(--color-dark-50), 0.08);
+  background: rgba(var(--color-dark-50), 0.03);
+  color: rgb(var(--color-dark-300));
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+.bc-platform:hover {
+  border-color: rgba(var(--color-dark-50), 0.14);
+  color: rgb(var(--color-dark-100));
+}
+.bc-platform.is-on {
+  border-color: rgba(var(--color-accent-500), 0.55);
+  background: linear-gradient(
+    165deg,
+    rgba(var(--color-accent-500), 0.14),
+    rgba(var(--color-accent-500), 0.04)
+  );
+  color: rgb(var(--color-dark-50));
+}
+.bc-platform:focus-visible,
+.bc-btn-glass:focus-visible,
+.bc-row-quiet:focus-visible {
+  outline: 2px solid rgba(var(--color-accent-500), 0.7);
+  outline-offset: 2px;
+}
+.bc-btn-glass {
+  border: 1px solid rgba(var(--color-dark-50), 0.1);
+  background: rgba(var(--color-dark-50), 0.05);
+  color: rgb(var(--color-dark-50));
+}
+.bc-btn-glass:hover {
+  background: rgba(var(--color-dark-50), 0.1);
+}
+.bc-row-quiet {
+  border: 1px solid rgba(var(--color-dark-50), 0.08);
+  background: rgba(var(--color-dark-50), 0.03);
+  color: rgb(var(--color-dark-100));
+}
+.bc-row-quiet:hover {
+  background: rgba(var(--color-dark-50), 0.07);
+}
+.bc-row-quiet.is-done {
+  border-color: rgba(var(--color-success-500), 0.4);
+  color: rgb(var(--color-success-400));
+}
+.bc-step {
+  border: 1px solid rgba(var(--color-dark-50), 0.08);
+  background: rgba(var(--color-dark-50), 0.03);
+}
+.light .bc-platform,
+.light .bc-row-quiet,
+.light .bc-step {
+  border-color: rgba(var(--color-champagne-900), 0.12);
+  background: rgba(255, 255, 255, 0.65);
+}
+.light .bc-platform.is-on {
+  border-color: rgba(var(--color-accent-500), 0.6);
+  background: rgba(var(--color-accent-500), 0.08);
+}
+.light .bc-btn-glass {
+  border-color: rgba(var(--color-accent-500), 0.45);
+  background: transparent;
+  color: rgb(var(--color-accent-600));
+}
+.light .bc-btn-glass:hover {
+  background: rgba(var(--color-accent-500), 0.08);
+}
+.light .bc-back {
+  border-radius: 9999px;
+}
+
+/* ── промо-предложение: стекло с тёплым отсветом акцента, без рамки-тревоги ── */
+.bc-offer {
+  border: 1px solid rgba(var(--color-dark-50), 0.09);
+  background-color: rgba(var(--color-dark-900), 0.55);
+  background-image:
+    radial-gradient(120% 140% at 0% 0%, rgba(var(--color-accent-500), 0.14), transparent 55%),
+    linear-gradient(165deg, rgba(var(--color-dark-50), 0.05), rgba(var(--color-dark-50), 0.01) 62%);
+  box-shadow: inset 0 1px 0 rgba(var(--color-dark-50), 0.06);
+}
+.light .bc-offer {
+  border-color: rgba(var(--color-champagne-900), 0.12);
+  background-color: rgba(255, 255, 255, 0.7);
+  background-image: radial-gradient(
+    120% 140% at 0% 0%,
+    rgba(var(--color-accent-500), 0.1),
+    transparent 55%
+  );
+}
+
+/* ── Админка: единый вид полей (рамка, фон, скругление, фокус).
+   Размеры и отступы — как в разметке; поля-«невидимки» внутри своей рамки
+   (bg-transparent / border-0 / border-none) и капсулы не трогаем. ── */
+[data-area="admin"]
+:is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(
+    [type="file"]
+  ):not([type="hidden"]),
+  select,
+  textarea
+):not([class*="bg-transparent"]):not([class*="border-0"]):not([class*="border-none"]):not(
+  [class*="rounded-full"]
+):not(.input-error):not([aria-invalid="true"]):not([class*="border-error"]) {
+  border: 1px solid rgba(var(--color-dark-50), 0.1);
+  border-radius: 14px;
+  background-color: rgba(var(--color-dark-50), 0.045);
+  color: rgb(var(--color-dark-50));
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
+}
+[data-area="admin"]
+  :is(input, select, textarea):not([class*="bg-transparent"]):not([class*="border-0"]):not(
+    [class*="border-none"]
+  ):hover:not(:focus):not(:disabled) {
+  border-color: rgba(var(--color-dark-50), 0.18);
+}
+[data-area="admin"]
+  :is(input, select, textarea):not([class*="bg-transparent"]):not([class*="border-0"]):not(
+    [class*="border-none"]
+  ):not(.input-error):not([aria-invalid="true"]):not([class*="border-error"]):focus {
+  outline: none;
+  border-color: rgba(var(--color-accent-500), 0.55);
+  box-shadow: 0 0 0 3px rgba(var(--color-accent-500), 0.15);
+}
+[data-area="admin"] select:not([multiple]):not([class*="bg-transparent"]) {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-inline-end: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8f98' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+  background-size: 14px;
+}
+[dir="rtl"] [data-area="admin"] select:not([multiple]) {
+  background-position: left 0.9rem center;
+}
+[data-area="admin"] select option {
+  background-color: rgb(var(--color-dark-900));
+  color: rgb(var(--color-dark-50));
+}
+[data-area="admin"] input::-webkit-calendar-picker-indicator {
+  opacity: 0.55;
+  cursor: pointer;
+}
+html:not(.light) [data-area="admin"] input::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+}
+.light
+  [data-area="admin"]
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(
+      [type="file"]
+    ):not([type="hidden"]),
+    select,
+    textarea
+  ):not([class*="bg-transparent"]):not([class*="border-0"]):not([class*="border-none"]):not(
+    [class*="rounded-full"]
+  ):not(.input-error):not([aria-invalid="true"]):not([class*="border-error"]) {
+  border-color: rgba(var(--color-champagne-900), 0.14);
+  background-color: rgba(255, 255, 255, 0.7);
+  color: rgb(var(--color-champagne-900));
+}
+.light [data-area="admin"] select option {
+  background-color: #fff;
+  color: rgb(var(--color-champagne-900));
+}

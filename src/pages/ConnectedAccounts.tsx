@@ -274,7 +274,7 @@ export function TelegramLinkWidget() {
   if (isOIDC) {
     return (
       <Button
-        variant="primary"
+        variant="secondary"
         size="sm"
         disabled={oidcLoading || !scriptLoaded}
         loading={oidcLoading}
@@ -616,7 +616,7 @@ export default function ConnectedAccounts() {
       if (!isEmailAuthEnabled) return null;
       return (
         <Button
-          variant="primary"
+          variant="secondary"
           size="sm"
           onClick={() => {
             setEmailFormOpen((prev) => !prev);
@@ -634,7 +634,7 @@ export default function ConnectedAccounts() {
         // Mini App: one-click button
         return (
           <Button
-            variant="primary"
+            variant="secondary"
             size="sm"
             disabled={linkingProvider !== null || waitingExternalLink}
             loading={linkingProvider === 'telegram'}
@@ -651,7 +651,7 @@ export default function ConnectedAccounts() {
     if (isOAuthProvider(provider.provider)) {
       return (
         <Button
-          variant="primary"
+          variant="secondary"
           size="sm"
           disabled={linkingProvider !== null || waitingExternalLink}
           loading={linkingProvider === provider.provider}
@@ -678,7 +678,7 @@ export default function ConnectedAccounts() {
     >
       {/* Page title */}
       <motion.div variants={staggerItem}>
-        <h1 className="text-2xl font-bold text-dark-50 sm:text-3xl">
+        <h1 className="text-[22px] font-extrabold tracking-[-0.02em] text-dark-50 sm:text-[28px]">
           {t('profile.accounts.title')}
         </h1>
         <p className="mt-1 text-dark-400">{t('profile.accounts.subtitle')}</p>
@@ -701,191 +701,206 @@ export default function ConnectedAccounts() {
       )}
 
       {/* Provider cards */}
-      {data?.providers.map((provider) => (
-        <motion.div key={provider.provider} variants={staggerItem}>
-          <Card>
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-3">
-                <ProviderIcon provider={provider.provider} />
-                <div className="min-w-0">
-                  <p className="truncate font-medium text-dark-100">
-                    {t(`profile.accounts.providers.${provider.provider}`)}
-                  </p>
-                  {provider.identifier && (
-                    <p className="truncate text-sm text-dark-400">{provider.identifier}</p>
+      {data && data.providers.length > 0 && (
+        <motion.div variants={staggerItem} className="bc-tariff-list">
+          {data.providers.map((provider) => (
+            <div key={provider.provider} className="bc-tariff-row is-static">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <ProviderIcon provider={provider.provider} />
+                  <div className="min-w-0">
+                    <p className="truncate font-medium text-dark-100">
+                      {t(`profile.accounts.providers.${provider.provider}`)}
+                    </p>
+                    {provider.identifier && (
+                      <p className="truncate text-sm text-dark-400">{provider.identifier}</p>
+                    )}
+                  </div>
+                </div>
+                <div className="flex shrink-0 flex-col items-end gap-1.5">
+                  {provider.linked ? (
+                    <>
+                      <span className="text-sm text-success-500">
+                        {t('profile.accounts.linked')}
+                      </span>
+                      {canUnlink(provider) && (
+                        <Button
+                          variant={
+                            confirmingUnlink === provider.provider ? 'destructive' : 'outline'
+                          }
+                          size="sm"
+                          disabled={unlinkMutation.isPending}
+                          loading={
+                            unlinkMutation.isPending &&
+                            unlinkMutation.variables === provider.provider
+                          }
+                          onClick={() => handleUnlink(provider.provider)}
+                          onBlur={() => {
+                            blurTimeoutRef.current = setTimeout(() => {
+                              setConfirmingUnlink((cur) =>
+                                cur === provider.provider ? null : cur,
+                              );
+                            }, 150);
+                          }}
+                        >
+                          {confirmingUnlink === provider.provider
+                            ? t('profile.accounts.unlinkConfirmBtn')
+                            : t('profile.accounts.unlink')}
+                        </Button>
+                      )}
+                    </>
+                  ) : (
+                    isLinkableProvider(provider.provider) && renderLinkButton(provider)
                   )}
                 </div>
               </div>
-              <div className="flex shrink-0 flex-col items-end gap-1.5">
-                {provider.linked ? (
-                  <>
-                    <span className="text-sm text-success-500">{t('profile.accounts.linked')}</span>
-                    {canUnlink(provider) && (
-                      <Button
-                        variant={confirmingUnlink === provider.provider ? 'destructive' : 'outline'}
-                        size="sm"
-                        disabled={unlinkMutation.isPending}
-                        loading={
-                          unlinkMutation.isPending && unlinkMutation.variables === provider.provider
-                        }
-                        onClick={() => handleUnlink(provider.provider)}
-                        onBlur={() => {
-                          blurTimeoutRef.current = setTimeout(() => {
-                            setConfirmingUnlink((cur) => (cur === provider.provider ? null : cur));
-                          }, 150);
-                        }}
-                      >
-                        {confirmingUnlink === provider.provider
-                          ? t('profile.accounts.unlinkConfirmBtn')
-                          : t('profile.accounts.unlink')}
-                      </Button>
-                    )}
-                  </>
-                ) : (
-                  isLinkableProvider(provider.provider) && renderLinkButton(provider)
-                )}
-              </div>
+
+              {confirmingUnlink === provider.provider && provider.forgets_email && (
+                <p className="mt-2 text-xs text-warning-400">
+                  {t('profile.accounts.unlinkForgetsEmail', { email: provider.forgets_email })}
+                </p>
+              )}
+
+              {/* Inline email linking form */}
+              {provider.provider === 'email' && !provider.linked && (
+                <AnimatePresence>
+                  {emailFormOpen && (
+                    <motion.div
+                      key="email-link-form"
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="overflow-hidden"
+                    >
+                      <div className="mt-4 border-t border-dark-700/30 pt-4">
+                        <p className="mb-4 text-sm text-dark-400">
+                          {emailMergeCodePending
+                            ? t('profile.emailMergeCodeDescription')
+                            : t('profile.linkEmailDescription')}
+                        </p>
+                        {emailMergeCodePending ? (
+                          <form onSubmit={handleVerifyMergeCode} className="space-y-3">
+                            <div>
+                              <label htmlFor="email-merge-code" className="label">
+                                {t('profile.emailMergeCodeLabel')}
+                              </label>
+                              <input
+                                id="email-merge-code"
+                                type="text"
+                                inputMode="numeric"
+                                maxLength={6}
+                                value={emailMergeCode}
+                                onChange={(e) =>
+                                  setEmailMergeCode(e.target.value.replace(/\D/g, ''))
+                                }
+                                placeholder="000000"
+                                className="input tracking-[0.5em]"
+                                autoComplete="one-time-code"
+                              />
+                            </div>
+                            {emailError && (
+                              <div className="rounded-xl border border-error-500/30 bg-error-500/10 p-3 text-sm text-error-400">
+                                {emailError}
+                              </div>
+                            )}
+                            {emailSuccess && (
+                              <div className="rounded-xl border border-success-500/30 bg-success-500/10 p-3 text-sm text-success-400">
+                                {emailSuccess}
+                              </div>
+                            )}
+                            <Button
+                              type="submit"
+                              fullWidth
+                              loading={verifyEmailMergeMutation.isPending}
+                            >
+                              {t('profile.emailMergeConfirm')}
+                            </Button>
+                            <button
+                              type="button"
+                              onClick={cancelEmailMerge}
+                              className="w-full text-sm text-dark-400 transition-colors hover:text-dark-200"
+                            >
+                              {t('common.cancel')}
+                            </button>
+                          </form>
+                        ) : (
+                          <form onSubmit={handleEmailSubmit} className="space-y-3">
+                            <div>
+                              <label htmlFor="email-link-input" className="label">
+                                {t('auth.email')}
+                              </label>
+                              <input
+                                id="email-link-input"
+                                type="email"
+                                value={emailValue}
+                                onChange={(e) => setEmailValue(e.target.value)}
+                                placeholder="email@example.com"
+                                className="input"
+                                autoComplete="email"
+                              />
+                            </div>
+                            <div>
+                              <label htmlFor="email-link-password" className="label">
+                                {t('auth.password')}
+                              </label>
+                              <input
+                                id="email-link-password"
+                                type="password"
+                                value={emailPassword}
+                                onChange={(e) => setEmailPassword(e.target.value)}
+                                placeholder={t('profile.passwordPlaceholder')}
+                                className="input"
+                                autoComplete="new-password"
+                              />
+                              <p className="mt-1 text-xs text-dark-500">
+                                {t('profile.passwordHint')}
+                              </p>
+                            </div>
+                            <div>
+                              <label htmlFor="email-link-confirm" className="label">
+                                {t('auth.confirmPassword')}
+                              </label>
+                              <input
+                                id="email-link-confirm"
+                                type="password"
+                                value={emailConfirmPassword}
+                                onChange={(e) => setEmailConfirmPassword(e.target.value)}
+                                placeholder={t('profile.confirmPasswordPlaceholder')}
+                                className="input"
+                                autoComplete="new-password"
+                              />
+                            </div>
+
+                            {emailError && (
+                              <div className="rounded-xl border border-error-500/30 bg-error-500/10 p-3 text-sm text-error-400">
+                                {emailError}
+                              </div>
+                            )}
+                            {emailSuccess && (
+                              <div className="rounded-xl border border-success-500/30 bg-success-500/10 p-3 text-sm text-success-400">
+                                {emailSuccess}
+                              </div>
+                            )}
+
+                            <Button
+                              type="submit"
+                              fullWidth
+                              loading={registerEmailMutation.isPending}
+                            >
+                              {t('profile.linkEmail')}
+                            </Button>
+                          </form>
+                        )}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              )}
             </div>
-
-            {confirmingUnlink === provider.provider && provider.forgets_email && (
-              <p className="mt-2 text-xs text-warning-400">
-                {t('profile.accounts.unlinkForgetsEmail', { email: provider.forgets_email })}
-              </p>
-            )}
-
-            {/* Inline email linking form */}
-            {provider.provider === 'email' && !provider.linked && (
-              <AnimatePresence>
-                {emailFormOpen && (
-                  <motion.div
-                    key="email-link-form"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                    className="overflow-hidden"
-                  >
-                    <div className="mt-4 border-t border-dark-700/30 pt-4">
-                      <p className="mb-4 text-sm text-dark-400">
-                        {emailMergeCodePending
-                          ? t('profile.emailMergeCodeDescription')
-                          : t('profile.linkEmailDescription')}
-                      </p>
-                      {emailMergeCodePending ? (
-                        <form onSubmit={handleVerifyMergeCode} className="space-y-3">
-                          <div>
-                            <label htmlFor="email-merge-code" className="label">
-                              {t('profile.emailMergeCodeLabel')}
-                            </label>
-                            <input
-                              id="email-merge-code"
-                              type="text"
-                              inputMode="numeric"
-                              maxLength={6}
-                              value={emailMergeCode}
-                              onChange={(e) => setEmailMergeCode(e.target.value.replace(/\D/g, ''))}
-                              placeholder="000000"
-                              className="input tracking-[0.5em]"
-                              autoComplete="one-time-code"
-                            />
-                          </div>
-                          {emailError && (
-                            <div className="rounded-xl border border-error-500/30 bg-error-500/10 p-3 text-sm text-error-400">
-                              {emailError}
-                            </div>
-                          )}
-                          {emailSuccess && (
-                            <div className="rounded-xl border border-success-500/30 bg-success-500/10 p-3 text-sm text-success-400">
-                              {emailSuccess}
-                            </div>
-                          )}
-                          <Button
-                            type="submit"
-                            fullWidth
-                            loading={verifyEmailMergeMutation.isPending}
-                          >
-                            {t('profile.emailMergeConfirm')}
-                          </Button>
-                          <button
-                            type="button"
-                            onClick={cancelEmailMerge}
-                            className="w-full text-sm text-dark-400 transition-colors hover:text-dark-200"
-                          >
-                            {t('common.cancel')}
-                          </button>
-                        </form>
-                      ) : (
-                        <form onSubmit={handleEmailSubmit} className="space-y-3">
-                          <div>
-                            <label htmlFor="email-link-input" className="label">
-                              {t('auth.email')}
-                            </label>
-                            <input
-                              id="email-link-input"
-                              type="email"
-                              value={emailValue}
-                              onChange={(e) => setEmailValue(e.target.value)}
-                              placeholder="email@example.com"
-                              className="input"
-                              autoComplete="email"
-                            />
-                          </div>
-                          <div>
-                            <label htmlFor="email-link-password" className="label">
-                              {t('auth.password')}
-                            </label>
-                            <input
-                              id="email-link-password"
-                              type="password"
-                              value={emailPassword}
-                              onChange={(e) => setEmailPassword(e.target.value)}
-                              placeholder={t('profile.passwordPlaceholder')}
-                              className="input"
-                              autoComplete="new-password"
-                            />
-                            <p className="mt-1 text-xs text-dark-500">
-                              {t('profile.passwordHint')}
-                            </p>
-                          </div>
-                          <div>
-                            <label htmlFor="email-link-confirm" className="label">
-                              {t('auth.confirmPassword')}
-                            </label>
-                            <input
-                              id="email-link-confirm"
-                              type="password"
-                              value={emailConfirmPassword}
-                              onChange={(e) => setEmailConfirmPassword(e.target.value)}
-                              placeholder={t('profile.confirmPasswordPlaceholder')}
-                              className="input"
-                              autoComplete="new-password"
-                            />
-                          </div>
-
-                          {emailError && (
-                            <div className="rounded-xl border border-error-500/30 bg-error-500/10 p-3 text-sm text-error-400">
-                              {emailError}
-                            </div>
-                          )}
-                          {emailSuccess && (
-                            <div className="rounded-xl border border-success-500/30 bg-success-500/10 p-3 text-sm text-success-400">
-                              {emailSuccess}
-                            </div>
-                          )}
-
-                          <Button type="submit" fullWidth loading={registerEmailMutation.isPending}>
-                            {t('profile.linkEmail')}
-                          </Button>
-                        </form>
-                      )}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            )}
-          </Card>
+          ))}
         </motion.div>
-      ))}
+      )}
     </motion.div>
   );
 }
