@@ -131,7 +131,7 @@ export function DeviceLimitSheet({
           <p className="rounded-xl bg-dark-800/60 px-3 py-2.5 text-[12px] leading-snug text-dark-400">
             {t(
               'subscription.connectFooter.noTopupHint',
-              'На тестовой подписке слоты докупить нельзя — освободите занятый или оформите платный тариф.',
+              'На тестовой подписке слоты докупить нельзя — освободите занятый или оформите полную подписку.',
             )}
           </p>
         )}

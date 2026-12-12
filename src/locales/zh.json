@@ -766,7 +766,7 @@
       "addSlots": "增加名额",
       "limitExplained": "「{{name}}」套餐提供 {{count}} 个名额，且已全部占用。请释放一个名额或增加名额。",
       "limitExplainedNoTopup": "「{{name}}」套餐提供 {{count}} 个名额，且已全部占用。请先释放一个名额。",
-      "noTopupHint": "试用订阅无法购买名额 — 请释放已占用的名额或改用付费套餐。"
+      "noTopupHint": "试用订阅无法购买名额 — 请释放已占用的名额或改用完整订阅。"
     },
     "delete": "删除",
     "deleteTitle": "删除订阅",
@@ -1382,7 +1382,7 @@
       "kindHint": "请选择一项。在等级同时提供现金和天数时生效；若等级只给其中一种，您将获得该种。",
       "targetHeader": "天数计入何处",
       "targetAuto": "自动选择",
-      "targetAutoHint": "天数计入到期日最晚的付费订阅。",
+      "targetAutoHint": "天数计入到期日最晚的完整订阅。",
       "targetHint": "若等级指定了资费，天数仍会计入该资费的订阅——这是管理员的设置。",
       "targetNone": "您还没有可供选择的订阅。",
       "subscription": "订阅",
@@ -1660,7 +1660,7 @@
       "statsBot": "机器人",
       "statsCabinet": "控制台",
       "statsTrials": "试用",
-      "statsPaid": "付费",
+      "statsPaid": "完整",
       "statsOnline": "在线",
       "statsToday": "今日",
       "searchPlaceholder": "搜索...",
@@ -1728,7 +1728,7 @@
         "activeSubs": "活跃订阅",
         "activeTrials": "活跃试用",
         "newTrials": "新试用",
-        "newPaid": "新增付费订阅",
+        "newPaid": "新增完整订阅",
         "conversion": "转化率",
         "renewals": "续订",
         "addonRevenue": "附加服务收入",
@@ -1827,9 +1827,9 @@
         "campaignUser": "来自活动",
         "partnerCampaignEdge": "合作伙伴 → 活动",
         "campaignNode": "广告活动",
-        "paidActive": "付费订阅",
+        "paidActive": "完整订阅",
         "trialActive": "试用",
-        "paidExpired": "付费已过期",
+        "paidExpired": "完整订阅已过期",
         "trialExpired": "试用已过期"
       },
       "user": {
@@ -1852,9 +1852,9 @@
         "organic": "自然流量",
         "subscriptionStatus": {
           "trial_active": "试用",
-          "paid_active": "付费",
+          "paid_active": "完整",
           "trial_expired": "试用已过期",
-          "paid_expired": "付费已过期"
+          "paid_expired": "完整订阅已过期"
         }
       },
       "campaign": {
@@ -2500,13 +2500,13 @@
         "disableTrialOnUnsub": "取消订阅时禁用试用",
         "disableTrialOnUnsubDesc": "用户取消订阅任何频道时撤销试用权限",
         "requiredForAll": "对所有用户强制",
-        "requiredForAllDesc": "对所有用户（包括付费用户）检查频道订阅"
+        "requiredForAllDesc": "对所有用户（包括完整订阅用户）检查频道订阅"
       },
       "perChannel": {
         "disableTrial": "退出时禁用试用",
         "disableTrialDesc": "用户退出此频道时撤销试用权限",
-        "disablePaid": "退出时禁用付费",
-        "disablePaidDesc": "用户退出此频道时撤销付费权限"
+        "disablePaid": "退出时禁用完整订阅",
+        "disablePaidDesc": "用户退出此频道时禁用完整订阅"
       }
     },
     "settings": {
@@ -2963,7 +2963,7 @@
         "Simple Subscription Squad Uuid": "节点组 UUID",
         "Simple Subscription Traffic Gb": "流量（GB）",
         "Trial Activation Price": "激活价格",
-        "Trial Add Remaining Days To Paid": "将剩余试用天数加入付费订阅",
+        "Trial Add Remaining Days To Paid": "将剩余试用天数加入完整订阅",
         "Trial Device Limit": "设备数量限制",
         "Trial Duration Days": "时长（天）",
         "Trial Payment Enabled": "付费试用",
@@ -2971,7 +2971,7 @@
         "Trial Traffic Limit Gb": "流量限额（GB）",
         "Trial User Tag": "用户标签",
         "Trial Warning Hours": "提前提醒时间（小时）",
-        "Paid Subscription User Tag": "付费订阅标签",
+        "Paid Subscription User Tag": "完整订阅标签",
         "Price 14 Days": "14 天价格",
         "Price 180 Days": "180 天价格",
         "Price 30 Days": "30 天价格",
@@ -7163,8 +7163,8 @@
       "deleteSubscription": {
         "warning": "选中的订阅将从机器人和Remnawave面板中永久删除！",
         "hint": "用户将失去已删除订阅的VPN访问权限。此操作无法撤销。",
-        "activePaidWarning": "所选订阅中有 {{count}} / {{total}} 是有效的付费订阅",
-        "forceDeleteConfirm": "我确认删除有效的付费订阅"
+        "activePaidWarning": "所选订阅中有 {{count}} / {{total}} 是有效的完整订阅",
+        "forceDeleteConfirm": "我确认删除有效的完整订阅"
       },
       "deleteUser": {
         "warning": "选中的用户将从机器人中永久删除！他们的所有订阅、余额和数据将丢失！",
@@ -7328,7 +7328,7 @@
       "registrationNeedsTariff": "注册时被邀请人还没有订阅：未选择套餐则天数无法发放",
       "invalidValue": "值无效：{{field}}",
       "importLegacy": "将当前设置导入第 1 级",
-      "noTariffHint": "未选择套餐时，天数计入收件人的付费订阅；有多个时选到期最晚的那个。",
+      "noTariffHint": "未选择套餐时，天数计入收件人的完整订阅；有多个时选到期最晚的那个。",
       "schemeOffWarning": "当前为经典奖励方案：以下规则已配置但不会生效。",
       "chainDepth": "链条深度",
       "chainDepthHint": "向上有多少层可获得奖励。第 1 级是直接推荐人，第 2 级是其推荐人。超过该深度的规则不发放奖励。最大值：{{max}}。",
@@ -7966,13 +7966,13 @@
       "subtitle": "订阅统计",
       "active": "活跃",
       "trial": "试用",
-      "paid": "付费",
+      "paid": "完整",
       "expired": "过期",
       "newSubscriptions": "新订阅",
       "today": "今日",
       "week": "本周",
       "month": "本月",
-      "conversion": "试用转付费率"
+      "conversion": "试用转完整率"
     },
     "servers": {
       "title": "服务器",
@@ -9338,7 +9338,7 @@
     "purchase146": "您的订阅未生效",
     "purchase147": "试用期间无法加购流量",
     "purchase148": "您的流量已不限量",
-    "purchase149": "流量管理仅适用于付费订阅",
+    "purchase149": "流量管理仅适用于完整订阅",
     "purchase150": "此订阅无法管理流量",
     "purchase151": "您已在使用此流量包",
     "purchase152": "流量包无效",
@@ -9508,7 +9508,7 @@
     "admin037": "Remnawave 标识符关联了多个订阅",
     "admin038": "无法更新余额",
     "admin039": "用户没有订阅",
-    "admin040": "订阅已付款且处于有效状态；如仍要删除，请传入 force=true",
+    "admin040": "完整订阅处于有效状态；如仍要删除，请传入 force=true",
     "admin041": "未找到用户或封禁失败",
     "admin042": "未找到用户或解封失败",
     "admin043": "管理员不能修改自己的推荐佣金",

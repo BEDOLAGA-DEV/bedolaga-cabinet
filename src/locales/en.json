@@ -847,7 +847,7 @@
       "limitExplained_other": "The «{{name}}» plan gives {{count}} slots and all are in use. Free one up or add more.",
       "limitExplainedNoTopup_one": "The «{{name}}» plan gives {{count}} slot and it is in use. Free it up to continue.",
       "limitExplainedNoTopup_other": "The «{{name}}» plan gives {{count}} slots and all are in use. Free up a slot to continue.",
-      "noTopupHint": "Slots cannot be bought on a trial subscription — free one up or switch to a paid plan."
+      "noTopupHint": "Slots cannot be bought on a trial subscription — free one up or switch to a full subscription."
     },
     "delete": "Delete",
     "deleteTitle": "Delete subscription",
@@ -1430,7 +1430,7 @@
       "kindHint": "Pick one. Applies where a level gives both money and days; if a level gives just one, you get that one.",
       "targetHeader": "Where the days go",
       "targetAuto": "Pick automatically",
-      "targetAutoHint": "Days go to the paid subscription with the latest end date.",
+      "targetAutoHint": "Days go to the full subscription with the latest end date.",
       "targetHint": "If a level targets a tariff, the days still go to that tariff — the administrator set it that way.",
       "targetNone": "You have no subscriptions to choose between yet.",
       "subscription": "Subscription",
@@ -1717,7 +1717,7 @@
       "statsBot": "Bot",
       "statsCabinet": "Cabinet",
       "statsTrials": "Trials",
-      "statsPaid": "Paid",
+      "statsPaid": "Full",
       "statsOnline": "Online",
       "statsToday": "today",
       "searchPlaceholder": "Search...",
@@ -1785,7 +1785,7 @@
         "activeSubs": "Active Subs",
         "activeTrials": "Active Trials",
         "newTrials": "New Trials",
-        "newPaid": "New Paid Subscriptions",
+        "newPaid": "New Full Subscriptions",
         "conversion": "Conversion",
         "renewals": "Renewals",
         "addonRevenue": "Add-on Revenue",
@@ -1884,9 +1884,9 @@
         "campaignUser": "From campaign",
         "partnerCampaignEdge": "Partner → Campaign",
         "campaignNode": "Ad campaign",
-        "paidActive": "Paid subscription",
+        "paidActive": "Full subscription",
         "trialActive": "Trial",
-        "paidExpired": "Paid expired",
+        "paidExpired": "Full expired",
         "trialExpired": "Trial expired"
       },
       "user": {
@@ -1909,9 +1909,9 @@
         "organic": "Organic",
         "subscriptionStatus": {
           "trial_active": "Trial",
-          "paid_active": "Paid",
+          "paid_active": "Full",
           "trial_expired": "Trial expired",
-          "paid_expired": "Paid expired"
+          "paid_expired": "Full expired"
         }
       },
       "campaign": {
@@ -3339,13 +3339,13 @@
         "disableTrialOnUnsub": "Disable trial on unsubscribe",
         "disableTrialOnUnsubDesc": "Revoke trial access when user unsubscribes from any channel",
         "requiredForAll": "Required for all users",
-        "requiredForAllDesc": "Apply channel subscription check to all users, including paid"
+        "requiredForAllDesc": "Apply channel subscription check to all users, including those with a full subscription"
       },
       "perChannel": {
         "disableTrial": "Disable trial on leave",
         "disableTrialDesc": "Revoke trial when user leaves this channel",
-        "disablePaid": "Disable paid on leave",
-        "disablePaidDesc": "Revoke paid access when user leaves this channel"
+        "disablePaid": "Disable full subscription on leave",
+        "disablePaidDesc": "Disable the full subscription when the user leaves this channel"
       }
     },
     "settings": {
@@ -3802,7 +3802,7 @@
         "Simple Subscription Squad Uuid": "Squad UUID",
         "Simple Subscription Traffic Gb": "Traffic (GB)",
         "Trial Activation Price": "Activation Price",
-        "Trial Add Remaining Days To Paid": "Add Remaining Days to Paid Subscription",
+        "Trial Add Remaining Days To Paid": "Add Remaining Days to Full Subscription",
         "Trial Device Limit": "Device Limit",
         "Trial Duration Days": "Duration (Days)",
         "Trial Payment Enabled": "Paid Trial",
@@ -3810,7 +3810,7 @@
         "Trial Traffic Limit Gb": "Traffic Limit (GB)",
         "Trial User Tag": "User Tag",
         "Trial Warning Hours": "Warning (Hours)",
-        "Paid Subscription User Tag": "Paid Subscription Tag",
+        "Paid Subscription User Tag": "Full Subscription Tag",
         "Price 14 Days": "14-day Price",
         "Price 180 Days": "180-day Price",
         "Price 30 Days": "30-day Price",
@@ -4859,8 +4859,8 @@
       "deleteSubscription": {
         "warning": "Selected subscriptions will be permanently deleted from the bot and Remnawave panel!",
         "hint": "Users will lose VPN access for deleted subscriptions. This action cannot be undone.",
-        "activePaidWarning": "{{count}} of {{total}} selected subscriptions are active paid",
-        "forceDeleteConfirm": "I confirm deletion of active paid subscriptions"
+        "activePaidWarning": "{{count}} of {{total}} selected subscriptions are active full",
+        "forceDeleteConfirm": "I confirm deletion of active full subscriptions"
       },
       "deleteUser": {
         "warning": "Selected users will be permanently deleted from the bot! All their subscriptions, balance, and data will be lost!",
@@ -7545,7 +7545,7 @@
       "registrationNeedsTariff": "At sign-up the invited user has no subscription yet: without a tariff the days cannot be granted",
       "invalidValue": "Invalid value: {{field}}",
       "importLegacy": "Import current settings into level 1",
-      "noTariffHint": "Without a tariff the days go to the recipient’s paid subscription; with several, the one ending latest.",
+      "noTariffHint": "Without a tariff the days go to the recipient’s full subscription; with several, the one ending latest.",
       "schemeOffWarning": "The reward scheme is classic: the rules below are configured but NOT applied.",
       "chainDepth": "Chain depth",
       "chainDepthHint": "How many links up the chain are paid. Level 1 is the direct referrer, level 2 is theirs. Rules deeper than this pay nothing. Maximum: {{max}}.",
@@ -8125,13 +8125,13 @@
       "subtitle": "Subscription statistics",
       "active": "Active",
       "trial": "Trial",
-      "paid": "Paid",
+      "paid": "Full",
       "expired": "Expired",
       "newSubscriptions": "New Subscriptions",
       "today": "Today",
       "week": "Week",
       "month": "Month",
-      "conversion": "Trial to Paid Conversion"
+      "conversion": "Trial to Full Conversion"
     },
     "servers": {
       "title": "Servers",
@@ -9466,7 +9466,7 @@
     "purchase146": "Your subscription is inactive",
     "purchase147": "Extra traffic is unavailable during the trial period",
     "purchase148": "You already have unlimited traffic",
-    "purchase149": "Traffic management is only available for paid subscriptions",
+    "purchase149": "Traffic management is only available for full subscriptions",
     "purchase150": "Traffic management is unavailable for this subscription",
     "purchase151": "Already on this traffic package",
     "purchase152": "Invalid traffic package",
@@ -9636,7 +9636,7 @@
     "admin037": "Remnawave identifier is linked to multiple subscriptions",
     "admin038": "Failed to update balance",
     "admin039": "User has no subscription",
-    "admin040": "Subscription is active and paid; pass force=true to delete it anyway",
+    "admin040": "The full subscription is active; pass force=true to delete it anyway",
     "admin041": "User not found or block failed",
     "admin042": "User not found or unblock failed",
     "admin043": "Admin cannot modify their own referral commission",
