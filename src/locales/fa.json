@@ -3321,7 +3321,8 @@
       "settingsLoadError": "بارگذاری تنظیمات همکاری ناموفق بود",
       "settingsSection": {
         "referralProgram": "برنامه معرفی",
-        "withdrawalSettings": "تنظیمات برداشت"
+        "withdrawalSettings": "تنظیمات برداشت",
+        "withdrawalReminders": "یادآوری درخواست‌های برداشت"
       },
       "settingsSubtitle": "تنظیمات برنامه معرفی و برداشت همکاران",
       "settingsUpdateError": "ذخیره تنظیمات همکاری ناموفق بود"

@@ -3313,7 +3313,8 @@
       "settingsLoadError": "加载推荐设置失败",
       "settingsSection": {
         "referralProgram": "推荐计划",
-        "withdrawalSettings": "提款设置"
+        "withdrawalSettings": "提款设置",
+        "withdrawalReminders": "提现申请提醒"
       },
       "settingsSubtitle": "推荐计划和合作伙伴提款设置",
       "settingsUpdateError": "保存推荐设置失败"
