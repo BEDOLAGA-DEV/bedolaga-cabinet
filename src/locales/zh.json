@@ -8844,7 +8844,7 @@
     "period": "时长",
     "giftMessageLabel": "消息",
     "recipientLabel": "收件人",
-    "featureDisabled": "礼物功能暂时不可用",
+    "featureDisabled": "礼物功能不可用",
     "redirecting": "正在跳转...",
     "pending": {
       "title": "您收到了一份礼物！",

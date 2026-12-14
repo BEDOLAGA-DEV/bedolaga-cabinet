@@ -9008,7 +9008,7 @@
     "period": "Period",
     "giftMessageLabel": "Message",
     "recipientLabel": "Recipient",
-    "featureDisabled": "Gift feature is temporarily unavailable",
+    "featureDisabled": "Gift feature is unavailable",
     "redirecting": "Redirecting...",
     "pending": {
       "title": "You received a gift!",
