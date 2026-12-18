@@ -1,7 +1,5 @@
 // Currency exchange rate API
-// Primary: open.er-api.com (free, no key, CORS). exchangerate.host убран:
-// сервис переехал на APILayer с обязательным access_key (окт 2026), /latest отдаёт
-// 301 -> docs -> 403. Фоллбэк — константы FALLBACK_RATES.
+// Source: open.er-api.com (free, no key, CORS-enabled); FALLBACK_RATES if it fails.
 
 import axios from 'axios';
 import { FALLBACK_RATES } from '../utils/currencyUnits';
@@ -22,7 +20,7 @@ const CACHE_DURATION = 60 * 60 * 1000; // 1 hour in milliseconds
 
 let cachedRates: CachedRates | null = null;
 
-// Both providers return currency units per RUB; the UI consumes the inverse.
+// open.er-api.com returns currency units per RUB; the UI consumes the inverse.
 function readRates(value: unknown): ExchangeRates | null {
   if (!value || typeof value !== 'object') return null;
   const raw = value as Record<string, unknown>;
@@ -49,8 +47,6 @@ export const currencyApi = {
       return cachedRates.rates;
     }
 
-    // Each source has its own failure boundary: a rejected primary request
-    // must still reach the backup, just like an unsuccessful API response.
     try {
       const response = await axios.get('https://open.er-api.com/v6/latest/RUB');
       const rates = readRates(response.data?.rates);
