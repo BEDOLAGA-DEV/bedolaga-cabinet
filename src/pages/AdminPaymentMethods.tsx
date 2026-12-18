@@ -1,3 +1,4 @@
+import { usePermissionStore } from '@/store/permissions';
 import { useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -28,7 +29,7 @@ import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 
 interface SortableCardProps {
   config: PaymentMethodConfig;
-  onClick: () => void;
+  onClick?: () => void;
 }
 
 function SortablePaymentCard({ config, onClick }: SortableCardProps) {
@@ -95,7 +96,7 @@ function SortablePaymentCard({ config, onClick }: SortableCardProps) {
       </button>
 
       {/* Content */}
-      <div className="min-w-0 flex-1 cursor-pointer" onClick={onClick}>
+      <div className={`min-w-0 flex-1 ${onClick ? 'cursor-pointer' : ''}`} onClick={onClick}>
         <div className="flex flex-wrap items-center gap-2">
           <span className="truncate font-semibold text-dark-100">{displayName}</span>
           {config.is_enabled ? (
@@ -135,17 +136,20 @@ function SortablePaymentCard({ config, onClick }: SortableCardProps) {
       </div>
 
       {/* Chevron */}
-      <button
-        onClick={onClick}
-        className="flex-shrink-0 p-1 text-dark-500 transition-colors hover:text-dark-300"
-      >
-        <ChevronRightIcon />
-      </button>
+      {onClick && (
+        <button
+          onClick={onClick}
+          className="flex-shrink-0 p-1 text-dark-500 transition-colors hover:text-dark-300"
+        >
+          <ChevronRightIcon />
+        </button>
+      )}
     </div>
   );
 }
 
 export default function AdminPaymentMethods() {
+  const canEdit = usePermissionStore((state) => state.hasPermission('payment_methods:edit'));
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -262,7 +266,11 @@ export default function AdminPaymentMethods() {
                   <SortablePaymentCard
                     key={config.method_id}
                     config={config}
-                    onClick={() => navigate(`/admin/payment-methods/${config.method_id}/edit`)}
+                    onClick={
+                      canEdit
+                        ? () => navigate(`/admin/payment-methods/${config.method_id}/edit`)
+                        : undefined
+                    }
                   />
                 ))}
               </div>

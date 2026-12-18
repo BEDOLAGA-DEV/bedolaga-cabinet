@@ -219,6 +219,14 @@ class TokenRefreshManager {
    */
   lastFailureWasTransport = false;
 
+  /**
+   * True when the most recent refresh was explicitly refused by the backend
+   * (401/403): the refresh token is no longer usable. Other failures (5xx,
+   * transport errors) may be temporary. Set together with
+   * `lastFailureWasTransport`, before the shared promise resolves.
+   */
+  lastFailureWasRejection = false;
+
   setRefreshEndpoint(endpoint: string): void {
     this.refreshEndpoint = endpoint;
   }
@@ -229,6 +237,7 @@ class TokenRefreshManager {
     }
 
     this.lastFailureWasTransport = false;
+    this.lastFailureWasRejection = false;
 
     const refreshToken = tokenStorage.getRefreshToken();
     if (!refreshToken) {
@@ -274,6 +283,10 @@ class TokenRefreshManager {
       // here and silently fall through to a login redirect. Distinguish a
       // transport-level failure (no response) from an invalid/expired token (a
       // 4xx response) and surface the service-unavailable screen for the former.
+      const status = axios.isAxiosError(err) ? err.response?.status : undefined;
+      if (status === 401 || status === 403) {
+        this.lastFailureWasRejection = true;
+      }
       if (isBackendUnavailableError(err)) {
         this.lastFailureWasTransport = true;
         void reportPossibleBackendDown();

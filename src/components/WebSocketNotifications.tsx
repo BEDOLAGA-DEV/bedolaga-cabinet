@@ -13,6 +13,22 @@ import { useAuthStore } from '../store/auth';
 import { useCurrency } from '../hooks/useCurrency';
 import { useSuccessNotification } from '../store/successNotification';
 
+const PROVIDER_RECURRING = {
+  cashera: { name: 'Cashera', queryKey: 'cashera-recurring' },
+  lava: { name: 'Lava', queryKey: 'lava-recurring' },
+} as const;
+
+// PayHot agreement states that do not stand for a successful auto-payment.
+const PAYHOT_SILENT_STATUSES = new Set(['REVIEW', 'FAILED']);
+
+const RECURRING_TOASTS = {
+  activated: { key: 'activated', type: 'success', icon: '🔁', duration: 8000 },
+  confirmed: { key: 'confirmed', type: 'success', icon: '🔁', duration: 8000 },
+  failed: { key: 'failed', type: 'error', icon: '❌', duration: 10000 },
+  past_due: { key: 'pastDue', type: 'warning', icon: '⚠️', duration: 10000 },
+  cancelled: { key: 'cancelled', type: 'warning', icon: '🔕', duration: 8000 },
+} as const;
+
 export default function WebSocketNotifications() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -301,6 +317,82 @@ export default function WebSocketNotifications() {
         queryClient.invalidateQueries({ queryKey: ['subscription'] });
         queryClient.invalidateQueries({ queryKey: ['subscriptions-list'] });
         queryClient.invalidateQueries({ queryKey: ['balance'] });
+        return;
+      }
+
+      if (type === 'payhot_recurring.updated') {
+        // Sent when a PayHot charge has been accepted. `status` is the state of
+        // the recurring agreement, not of the charge: REVIEW (refund check) and
+        // FAILED (binding failed) are not reported as a successful auto-payment.
+        const agreementStatus = String(message.status ?? '').toUpperCase();
+        if (!PAYHOT_SILENT_STATUSES.has(agreementStatus)) {
+          const hasAmount = message.amount_rubles != null || message.amount_kopeks != null;
+          const amount = message.amount_rubles ?? (message.amount_kopeks ?? 0) / 100;
+          showToast({
+            type: 'success',
+            title: t('wsNotifications.payhotRecurring.chargedTitle'),
+            message: hasAmount
+              ? t('wsNotifications.payhotRecurring.chargedAmountMessage', {
+                  amount: formatAmount(amount),
+                  currency: currencySymbol,
+                })
+              : t('wsNotifications.payhotRecurring.chargedMessage'),
+            icon: <span className="text-lg">🔁</span>,
+            onClick: () => navigate('/subscriptions'),
+            duration: 8000,
+          });
+        }
+        queryClient.invalidateQueries({ queryKey: ['payhot-recurring'] });
+        queryClient.invalidateQueries({
+          predicate: (query) =>
+            Array.isArray(query.queryKey) && query.queryKey[0] === 'subscription',
+        });
+        queryClient.invalidateQueries({ queryKey: ['subscriptions-list'] });
+        queryClient.invalidateQueries({ queryKey: ['balance'] });
+        return;
+      }
+
+      // Cashera / Lava recurring events: `<provider>_recurring.<kind>`
+      const recurringMatch =
+        /^(cashera|lava)_recurring\.(activated|confirmed|failed|past_due|cancelled)$/.exec(type);
+      if (recurringMatch) {
+        const [, providerKey, kind] = recurringMatch;
+        const provider = PROVIDER_RECURRING[providerKey as keyof typeof PROVIDER_RECURRING];
+        const toast = RECURRING_TOASTS[kind as keyof typeof RECURRING_TOASTS];
+        const amount = message.amount_rubles ?? (message.amount_kopeks ?? 0) / 100;
+        const params = {
+          provider: provider.name,
+          amount: formatAmount(amount),
+          currency: currencySymbol,
+        };
+        // A failed charge on an agreement the user already cancelled (e.g. an
+        // expired invoice) is routine: refresh the data without an error toast.
+        const failedAfterCancel =
+          kind === 'failed' && String(message.status ?? '').toUpperCase() === 'CANCELLED';
+        if (!failedAfterCancel) {
+          showToast({
+            type: toast.type,
+            title: t(`wsNotifications.providerRecurring.${toast.key}Title`, params),
+            message: t(`wsNotifications.providerRecurring.${toast.key}Message`, params),
+            icon: <span className="text-lg">{toast.icon}</span>,
+            onClick: () => navigate('/subscriptions'),
+            duration: toast.duration,
+          });
+        }
+        queryClient.invalidateQueries({
+          queryKey:
+            message.subscription_id != null
+              ? [provider.queryKey, message.subscription_id]
+              : [provider.queryKey],
+        });
+        queryClient.invalidateQueries({
+          predicate: (query) =>
+            Array.isArray(query.queryKey) && query.queryKey[0] === 'subscription',
+        });
+        queryClient.invalidateQueries({ queryKey: ['subscriptions-list'] });
+        if (kind === 'confirmed' || kind === 'activated') {
+          refreshUser();
+        }
         return;
       }
 
