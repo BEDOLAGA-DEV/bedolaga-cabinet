@@ -166,6 +166,23 @@
       "activatedTitle": "پرداخت خودکار SBP متصل شد",
       "activatedMessage": "پرداخت خودکار SBP با موفقیت متصل شد"
     },
+    "providerRecurring": {
+      "activatedTitle": "پرداخت خودکار {{provider}} متصل شد",
+      "activatedMessage": "پرداخت خودکار {{provider}} با موفقیت متصل شد",
+      "confirmedTitle": "پرداخت {{provider}} تأیید شد",
+      "confirmedMessage": "مبلغ {{amount}} {{currency}} با موفقیت برداشت شد",
+      "failedTitle": "پرداخت {{provider}} ناموفق بود",
+      "failedMessage": "برداشت پرداخت خودکار {{provider}} ناموفق بود",
+      "pastDueTitle": "پرداخت {{provider}} معوق است",
+      "pastDueMessage": "پرداخت خودکار {{provider}} شما معوق است. لطفاً روش پرداخت را بررسی کنید.",
+      "cancelledTitle": "پرداخت خودکار {{provider}} غیرفعال شد",
+      "cancelledMessage": "پرداخت خودکار {{provider}} غیرفعال شده است"
+    },
+    "payhotRecurring": {
+      "chargedTitle": "پرداخت خودکار PayHot انجام شد",
+      "chargedMessage": "پرداخت خودکار PayHot دریافت شد",
+      "chargedAmountMessage": "مبلغ {{amount}} {{currency}} با موفقیت برداشت شد"
+    },
     "account": {
       "bannedTitle": "حساب مسدود شد",
       "bannedMessage": "حساب شما مسدود شده است",

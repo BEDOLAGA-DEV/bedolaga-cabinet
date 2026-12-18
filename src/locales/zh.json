@@ -155,6 +155,23 @@
       "activatedTitle": "SBP 自动扣款已开通",
       "activatedMessage": "SBP 自动扣款已成功开通"
     },
+    "providerRecurring": {
+      "activatedTitle": "{{provider}} 自动扣款已开通",
+      "activatedMessage": "{{provider}} 自动扣款已成功开通",
+      "confirmedTitle": "{{provider}} 扣款已确认",
+      "confirmedMessage": "已成功扣款 {{amount}} {{currency}}",
+      "failedTitle": "{{provider}} 扣款失败",
+      "failedMessage": "{{provider}} 自动扣款失败",
+      "pastDueTitle": "{{provider}} 扣款已逾期",
+      "pastDueMessage": "您的 {{provider}} 自动扣款已逾期，请检查支付方式。",
+      "cancelledTitle": "{{provider}} 自动扣款已关闭",
+      "cancelledMessage": "{{provider}} 自动扣款已被关闭"
+    },
+    "payhotRecurring": {
+      "chargedTitle": "PayHot 自动扣款成功",
+      "chargedMessage": "已收到 PayHot 自动扣款",
+      "chargedAmountMessage": "已成功扣款 {{amount}} {{currency}}"
+    },
     "account": {
       "bannedTitle": "账户已封禁",
       "bannedMessage": "您的账户已被封禁",

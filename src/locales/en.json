@@ -166,6 +166,23 @@
       "activatedTitle": "SBP auto-payment connected",
       "activatedMessage": "SBP auto-payment has been successfully connected"
     },
+    "providerRecurring": {
+      "activatedTitle": "{{provider}} auto-payment connected",
+      "activatedMessage": "{{provider}} auto-payment has been successfully connected",
+      "confirmedTitle": "{{provider}} payment confirmed",
+      "confirmedMessage": "Payment of {{amount}} {{currency}} was charged successfully",
+      "failedTitle": "{{provider}} payment failed",
+      "failedMessage": "Failed to charge your {{provider}} auto-payment",
+      "pastDueTitle": "{{provider}} payment overdue",
+      "pastDueMessage": "Your {{provider}} auto-payment is overdue. Please check your payment method.",
+      "cancelledTitle": "{{provider}} auto-payment disabled",
+      "cancelledMessage": "{{provider}} auto-payment has been disabled"
+    },
+    "payhotRecurring": {
+      "chargedTitle": "PayHot auto-payment completed",
+      "chargedMessage": "Your PayHot auto-payment has been received",
+      "chargedAmountMessage": "Payment of {{amount}} {{currency}} was charged successfully"
+    },
     "account": {
       "bannedTitle": "Account blocked",
       "bannedMessage": "Your account has been blocked",
