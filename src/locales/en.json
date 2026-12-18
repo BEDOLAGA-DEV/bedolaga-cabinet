@@ -4876,7 +4876,7 @@
       "deleteSubscription": {
         "warning": "Selected subscriptions will be permanently deleted from the bot and Remnawave panel!",
         "hint": "Users will lose VPN access for deleted subscriptions. This action cannot be undone.",
-        "activePaidWarning": "{{count}} of {{total}} selected subscriptions are active full",
+        "activePaidWarning": "{{count}} of {{total}} selected subscriptions are active full subscriptions",
         "forceDeleteConfirm": "I confirm deletion of active full subscriptions"
       },
       "deleteUser": {
