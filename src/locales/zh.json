@@ -3381,6 +3381,7 @@
         "Yookassa Recurrent Required": "YooKassa — 要求定期付款",
         "Yookassa Test Mode": "YooKassa — 测试模式",
         "Nalogo Enabled": "Nalogo 集成",
+        "Nalogo Send Receipt To User": "向买家发送收据",
         "Nalogo Inn": "Nalogo 纳税人识别号",
         "Nalogo Password": "Nalogo 密码",
         "Nalogo Device Id": "Nalogo 设备 ID",
@@ -5760,7 +5761,12 @@
         "promoGroupNotFound": "未找到推广分组",
         "subscriptionNotFound": "未找到订阅",
         "userNotFound": "未找到用户",
-        "trialBlockedBySubscription": "试用仍不可用：该用户还有其他订阅，请先删除。"
+        "trialBlockedBySubscription": "试用仍不可用：该用户还有其他订阅，请先删除。",
+        "ownerProtected": "这是 ADMIN_IDS/ADMIN_EMAILS 中的所有者，无法在此更改",
+        "roleLevel": "该用户的角色与您同级或更高，无法更改",
+        "trafficPanelUnavailable": "未添加流量：面板不可用。请稍后再试",
+        "trafficAccountingConflict": "未添加流量：订阅的流量记录与面板不一致。请将订阅与面板同步后重试",
+        "subscriptionChanged": "订阅在续期过程中发生了变化。请刷新后重试"
       },
       "moreTariffs": "另有 {{count}} 个"
     },
@@ -10026,7 +10032,10 @@
     "auth042": "管理员账户不能通过机器人链接登录。请通过 Telegram 登录。",
     "template095": "设置“{{param1}}”影响基础设施或信任，只有 ADMIN_IDS/ADMIN_EMAILS 中列出的所有者才能更改。",
     "admin206": "只有 ADMIN_IDS/ADMIN_EMAILS 中列出的所有者才能管理全局策略",
-    "admin207": "无法管理与您同级或更高级别角色的策略"
+    "admin207": "无法管理与您同级或更高级别角色的策略",
+    "user093": "订阅已被管理员停用，无法恢复",
+    "user094": "未找到附件，请重新上传",
+    "user095": "附件暂时不可用，请稍后再试"
   },
   "apiResults": {
     "emptyNode": "空节点",

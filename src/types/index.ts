@@ -654,11 +654,25 @@ export interface ReferralRewardLevels {
 }
 
 // Ticket types
+/** Attachment sent with a ticket message (request body). */
 export interface TicketMediaItem {
   type: 'photo' | 'video' | 'document';
   file_id: string;
   caption?: string | null;
   /** Signed, expiring download token (response only). */
+  token?: string | null;
+}
+
+/**
+ * Stored attachment as returned by the backend (TicketMediaItemResponse).
+ * Unlike request items, any Telegram type may come back (albums keep audio,
+ * voice, stickers…), and captions can be up to 1024 characters.
+ */
+export interface TicketMediaItemResponse {
+  type: string;
+  file_id: string;
+  caption?: string | null;
+  /** Signed, expiring download token. */
   token?: string | null;
 }
 
@@ -672,7 +686,7 @@ export interface TicketMessage {
   /** Signed, expiring download token for the legacy single media_file_id. */
   media_token?: string | null;
   media_caption: string | null;
-  media_items?: TicketMediaItem[] | null;
+  media_items?: TicketMediaItemResponse[] | null;
   created_at: string;
 }
 

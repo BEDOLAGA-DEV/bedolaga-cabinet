@@ -4220,6 +4220,7 @@
         "Yookassa Recurrent Required": "YooKassa — Require recurring payments",
         "Yookassa Test Mode": "YooKassa — Test mode",
         "Nalogo Enabled": "Nalogo integration",
+        "Nalogo Send Receipt To User": "Send the receipt to the buyer",
         "Nalogo Inn": "Taxpayer ID for Nalogo",
         "Nalogo Password": "Nalogo password",
         "Nalogo Device Id": "Nalogo device ID",
@@ -6836,7 +6837,12 @@
         "promoGroupNotFound": "Promo group not found",
         "subscriptionNotFound": "Subscription not found",
         "userNotFound": "User not found",
-        "trialBlockedBySubscription": "The trial is still unavailable: this person has another subscription. Remove it first."
+        "trialBlockedBySubscription": "The trial is still unavailable: this person has another subscription. Remove it first.",
+        "ownerProtected": "This is an owner listed in ADMIN_IDS/ADMIN_EMAILS and cannot be changed here",
+        "roleLevel": "This user's role is at or above your level and cannot be changed",
+        "trafficPanelUnavailable": "Traffic was not added: the panel is unavailable. Try again later",
+        "trafficAccountingConflict": "Traffic was not added: the subscription's traffic accounting does not match the panel. Sync the subscription with the panel and try again",
+        "subscriptionChanged": "The subscription changed while it was being extended. Reload the card and try again"
       },
       "moreTariffs": "{{count}} more"
     },
@@ -10154,7 +10160,10 @@
     "auth042": "Administrator accounts cannot sign in via a bot link. Please sign in via Telegram.",
     "template095": "Setting '{{param1}}' controls infrastructure or trust and can only be changed by an owner listed in ADMIN_IDS/ADMIN_EMAILS.",
     "admin206": "Only owners listed in ADMIN_IDS/ADMIN_EMAILS can manage global policies",
-    "admin207": "Cannot manage policies of a role at or above your own level"
+    "admin207": "Cannot manage policies of a role at or above your own level",
+    "user093": "Subscription was disabled by an administrator and cannot be resumed",
+    "user094": "Attachment not found, upload it again",
+    "user095": "Attachments are temporarily unavailable, try again later"
   },
   "apiResults": {
     "emptyNode": "Empty node",

@@ -63,8 +63,8 @@ for (const [language, resource] of Object.entries({ ru, en, zh, fa })) {
     });
   });
 }
-it('has ninety-two distinct exact messages and translation keys', () => {
-  expect(USER_ERROR_LITERAL_KEYS).toHaveLength(92);
-  expect(new Set(USER_ERROR_LITERAL_KEYS.map(([raw]) => raw)).size).toBe(92);
-  expect(new Set(USER_ERROR_LITERAL_KEYS.map(([, key]) => key)).size).toBe(92);
+it('has ninety-five distinct exact messages and translation keys', () => {
+  expect(USER_ERROR_LITERAL_KEYS).toHaveLength(95);
+  expect(new Set(USER_ERROR_LITERAL_KEYS.map(([raw]) => raw)).size).toBe(95);
+  expect(new Set(USER_ERROR_LITERAL_KEYS.map(([, key]) => key)).size).toBe(95);
 });
