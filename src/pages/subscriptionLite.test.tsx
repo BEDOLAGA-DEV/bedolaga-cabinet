@@ -98,13 +98,16 @@ const subscription = {
   device_limit: 5,
 };
 
-function renderScreen() {
+function renderScreen(devicesOnly = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={['/subscriptions/7']}>
         <Routes>
-          <Route path="/subscriptions/:subscriptionId" element={<SubscriptionLite />} />
+          <Route
+            path="/subscriptions/:subscriptionId"
+            element={<SubscriptionLite devicesOnly={devicesOnly} />}
+          />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -127,6 +130,16 @@ afterEach(() => {
 });
 
 describe('SubscriptionLite', () => {
+  it('открывает список устройств и управление лимитом для выбранной подписки', async () => {
+    renderScreen(true);
+    expect(await screen.findByTestId('devices-list')).toBeTruthy();
+    expect(screen.getByTestId('reissue')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Докупить устройства/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Уменьшить число устройств/ })).toBeTruthy();
+    expect(getSubscription).toHaveBeenCalledWith(7);
+    expect(getConnectionLink).not.toHaveBeenCalled();
+  });
+
   it('смена доступна прямо на странице выбранной оплаченной подписки', async () => {
     getPurchaseOptions.mockResolvedValue({ sales_mode: 'tariffs' });
     getSubscription.mockResolvedValue({ subscription: { ...subscription, tariff_id: 3 } });
