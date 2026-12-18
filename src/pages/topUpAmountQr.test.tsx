@@ -199,7 +199,7 @@ it('выбирает последний привязанный способ и �
   const current = await screen.findByRole('button', { name: /Alfa Pay/ });
   expect(current.getAttribute('aria-pressed')).toBe('true');
   fireEvent.click(current);
-  fireEvent.click(screen.getByRole('button', { name: 'СБП' }));
+  fireEvent.click(screen.getByRole('button', { name: 'balance.sbpLabel' }));
   for (const rub of [100, 300, 500, 1000]) expect(screen.getByText(String(rub))).toBeTruthy();
   fireEvent.click(screen.getByText('300'));
   expect(vi.mocked(balanceApi.createSavedCardTopUp)).not.toHaveBeenCalled();
@@ -278,4 +278,40 @@ it.each([true, false])('honors YooKassa direct opening setting (%s)', async (dir
     fireEvent.click(button);
     expect(openLink).toHaveBeenCalledWith(url);
   }
+});
+
+const yookassaWithLinking = {
+  id: 'yookassa',
+  name: 'YooKassa',
+  is_available: true,
+  description: null,
+  min_amount_kopeks: 100,
+  max_amount_kopeks: 1000000,
+  quick_amounts: [30000],
+  options: ['sbp', 'card', 'link_method'].map((id) => ({ id, name: id })),
+};
+
+it('предлагает привязать способ уже при первой оплате', async () => {
+  vi.mocked(balanceApi.getPaymentMethods).mockResolvedValueOnce([yookassaWithLinking]);
+  vi.mocked(balanceApi.getSavedCards).mockResolvedValueOnce({
+    recurrent_enabled: true,
+    topup_enabled: true,
+    cards: [],
+  });
+  renderPage('/balance/top-up/yookassa');
+  fireEvent.click(await screen.findByText('300'));
+  // Обычные СБП и карта остаются, отдельная кнопка открывает оплату с привязкой.
+  expect(await screen.findByRole('button', { name: 'balance.sbpLabel' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'balance.payAndLinkMethod' }));
+  await waitFor(() => expect(createTopUp).toHaveBeenCalledWith(30000, 'yookassa', 'link_method'));
+  expect(balanceApi.createSavedCardTopUp).not.toHaveBeenCalled();
+});
+
+it('пока загружаются сохранённые способы, кнопка оплаты и выглядит неактивной', async () => {
+  vi.mocked(balanceApi.getPaymentMethods).mockResolvedValueOnce([yookassaWithLinking]);
+  vi.mocked(balanceApi.getSavedCards).mockReturnValueOnce(new Promise(() => {}));
+  renderPage('/balance/top-up/yookassa?amount=300');
+  const button = await screen.findByRole('button', { name: 'balance.topUpByAmount' });
+  expect(button.hasAttribute('disabled')).toBe(true);
+  expect(button.className).toContain('cursor-not-allowed');
 });

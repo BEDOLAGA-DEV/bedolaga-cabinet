@@ -7,7 +7,7 @@ import { useAuthStore } from './store/auth';
  * Wrapper around React.lazy that auto-reloads the page when a chunk fails to load
  * (e.g. after a new deploy with different chunk hashes).
  */
-function lazyWithRetry<T extends ComponentType<unknown>>(factory: () => Promise<{ default: T }>) {
+function lazyWithRetry<P extends object>(factory: () => Promise<{ default: ComponentType<P> }>) {
   return lazy(() =>
     factory().catch(() => {
       const key = 'chunk_reload_ts';
@@ -60,7 +60,7 @@ import HomeScreen from './pages/HomeScreen';
 // User pages - lazy load
 const Subscriptions = lazyWithRetry(() => import('./pages/Subscriptions'));
 // Развилка простого и полного вида страницы подписки (оба экрана внутри ленивые).
-const SubscriptionLite = lazy(() => import('./pages/SubscriptionLite'));
+const SubscriptionLite = lazyWithRetry(() => import('./pages/SubscriptionLite'));
 const SubscriptionScreen = lazyWithRetry(() => import('./pages/SubscriptionScreen'));
 const SubscriptionPurchase = lazyWithRetry(() => import('./pages/SubscriptionPurchase'));
 const Balance = lazyWithRetry(() => import('./pages/Balance'));

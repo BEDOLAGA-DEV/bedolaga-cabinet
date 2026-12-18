@@ -2,12 +2,13 @@ import { useTranslation } from 'react-i18next';
 import type { SavedCard } from '@/types';
 import { CardIcon } from './icons';
 
-const brands = new Map([
-  ['sbp', 'СБП'],
-  ['sberbank', 'SberPay'],
-  ['alfa_pay', 'Alfa Pay'],
-  ['tinkoff_bank', 'T-Pay'],
-  ['yoo_money', 'ЮMoney'],
+// Brand names that differ between languages are labelled through the locales.
+const brands = new Map<string, { name?: string; key?: string }>([
+  ['sbp', { key: 'balance.sbpLabel' }],
+  ['sberbank', { name: 'SberPay' }],
+  ['alfa_pay', { name: 'Alfa Pay' }],
+  ['tinkoff_bank', { name: 'T-Pay' }],
+  ['yoo_money', { key: 'balance.yooMoneyLabel' }],
 ]);
 
 export function savedMethodChannel(kind: string) {
@@ -38,7 +39,8 @@ export function SavedMethodIcon({ method }: { method: SavedCard }) {
 
 export function SavedMethodLabel({ method }: { method: SavedCard }) {
   const { t } = useTranslation();
-  const brand = brands.get(method.method_type);
+  const entry = brands.get(method.method_type);
+  const brand = entry?.key ? t(entry.key) : entry?.name;
   if (brand) return method.title ? `${brand} · ${method.title}` : brand;
   if (method.method_type === 'bank_card' && method.card_last4)
     return t('balance.savedCardMasked', { last4: method.card_last4 });

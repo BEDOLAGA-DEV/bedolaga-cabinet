@@ -384,12 +384,21 @@ export default function TopUpAmount() {
   }
 
   const hasOptions = method.options && method.options.length > 0;
-  const orderedOptions =
-    canLink && (pickedCard || missingCard)
-      ? (method.options ?? []).filter((option) => option.id === 'link_method')
-      : sortOptionsWithSbpFirst(method.options).filter(
+  // With a saved method the hosted page is the only alternative. Without one, plain
+  // card/SBP stay as before and linking is offered separately: only link_method
+  // forces YooKassa to save the method (SBP can be linked no other way).
+  const linkOptions = isYooKassa
+    ? (method.options ?? []).filter((option) => option.id === 'link_method')
+    : [];
+  const hasSavedChoice = Boolean(canLink && (pickedCard || missingCard));
+  const orderedOptions = hasSavedChoice
+    ? linkOptions
+    : [
+        ...sortOptionsWithSbpFirst(method.options).filter(
           (option) => !isYooKassa || option.id !== 'link_method',
-        );
+        ),
+        ...linkOptions,
+      ];
   const selectedOptionMinimum =
     method.options?.find(
       (option) =>
@@ -496,6 +505,13 @@ export default function TopUpAmount() {
       ? Math.round(convertAmount(rub)).toString()
       : convertAmount(rub).toFixed(currencyDecimals);
   const isPending = topUpMutation.isPending || starsPaymentMutation.isPending;
+  const submitDisabled = Boolean(
+    isPending ||
+      (supportsSaved && loadingCards) ||
+      missingCard ||
+      !amount ||
+      parseFloat(amount) <= 0,
+  );
 
   const handleOpenPayment = () => {
     if (!paymentUrl) return;
@@ -599,7 +615,7 @@ export default function TopUpAmount() {
                     {t('balance.savedCards.card')}
                   </span>
                 ) : isYooKassa && opt.id === 'link_method' ? (
-                  t('balance.otherPaymentMethod')
+                  t(hasSavedChoice ? 'balance.otherPaymentMethod' : 'balance.payAndLinkMethod')
                 ) : (
                   opt.name
                 )}
@@ -686,15 +702,9 @@ export default function TopUpAmount() {
           <button
             type="button"
             onClick={() => handleSubmit()}
-            disabled={
-              isPending ||
-              (supportsSaved && loadingCards) ||
-              missingCard ||
-              !amount ||
-              parseFloat(amount) <= 0
-            }
+            disabled={submitDisabled}
             className={`flex h-14 shrink-0 items-center justify-center gap-2 overflow-hidden rounded-2xl px-6 text-base font-bold transition-colors duration-200 ${
-              isPending || !amount || parseFloat(amount) <= 0
+              submitDisabled
                 ? 'cursor-not-allowed bg-dark-700 text-dark-500'
                 : isStarsMethod
                   ? 'bg-gradient-to-r from-yellow-500 to-orange-500 text-white shadow-lg shadow-yellow-500/25 hover:from-yellow-400 hover:to-orange-400 active:from-yellow-600 active:to-orange-600'
