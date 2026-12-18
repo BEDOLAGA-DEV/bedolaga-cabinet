@@ -4676,7 +4676,10 @@
         "midnight": "Midnight",
         "turquoise": "Turquoise"
       },
-      "logoAlt": "Logo"
+      "logoAlt": "Logo",
+      "badgeCritical": "Critical",
+      "criticalHint": "This setting controls infrastructure or trust. Owners listed in ADMIN_IDS/ADMIN_EMAILS are notified of changes.",
+      "criticalOwnerOnlyHint": "This setting controls infrastructure or trust: only an owner listed in ADMIN_IDS/ADMIN_EMAILS can change it."
     },
     "graceAccess": {
       "title": "Grace access",
@@ -7191,9 +7194,7 @@
         "ipCount_one": "{{count}} IP",
         "ipCount_other": "{{count}} IPs",
         "rateLimit": "Rate limit",
-        "rateLimitValue": "Rate limit value",
         "rateValue": "{{count}}/hr",
-        "perHour": "actions per hour",
         "weekdays": "Days of week",
         "day0": "Sun",
         "day1": "Mon",
@@ -7202,7 +7203,8 @@
         "day4": "Thu",
         "day5": "Fri",
         "day6": "Sat",
-        "ipCount": "IP count"
+        "ipCount": "IP count",
+        "unsupportedDropped": "This policy has conditions that are no longer supported and were not enforced: {{keys}}. Saving removes them."
       },
       "confirm": {
         "title": "Delete policy?",
@@ -10149,7 +10151,10 @@
     "subscriptionNotActive": "Subscription is not active (status: {{status}}). Cannot switch tariff.",
     "user091": "Invalid answer format",
     "user092": "Could not process the answer, please try again",
-    "auth042": "Administrator accounts cannot sign in via a bot link. Please sign in via Telegram."
+    "auth042": "Administrator accounts cannot sign in via a bot link. Please sign in via Telegram.",
+    "template095": "Setting '{{param1}}' controls infrastructure or trust and can only be changed by an owner listed in ADMIN_IDS/ADMIN_EMAILS.",
+    "admin206": "Only owners listed in ADMIN_IDS/ADMIN_EMAILS can manage global policies",
+    "admin207": "Cannot manage policies of a role at or above your own level"
   },
   "apiResults": {
     "emptyNode": "Empty node",

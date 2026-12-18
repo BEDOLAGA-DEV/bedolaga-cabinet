@@ -604,4 +604,13 @@ export const API_ERROR_TEMPLATE_RULES = [
       { method: 'post', path: /^\/cabinet\/subscription\/devices\/purchase$/ },
     ],
   },
+  {
+    key: 'template095',
+    pattern:
+      /^Setting '(?<param1>[A-Z0-9_]{1,128})' controls infrastructure or trust and can only be changed by an owner listed in ADMIN_IDS\/ADMIN_EMAILS\.$/,
+    routes: [
+      { method: 'put', path: /^\/cabinet\/admin\/settings\/[^/?#]+$/ },
+      { method: 'delete', path: /^\/cabinet\/admin\/settings\/[^/?#]+$/ },
+    ],
+  },
 ] as const;

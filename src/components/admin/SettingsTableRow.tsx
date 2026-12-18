@@ -101,7 +101,27 @@ export function SettingsTableRow({
                 <LockIcon className="h-3 w-3" />
               </span>
             )}
+
+            {setting.critical && (
+              <span
+                className="flex items-center gap-0.5 rounded-full bg-error-500/15 px-1.5 py-0.5 text-[10px] font-medium leading-none text-error-400"
+                title={
+                  setting.read_only
+                    ? t('admin.settings.criticalOwnerOnlyHint')
+                    : t('admin.settings.criticalHint')
+                }
+              >
+                {t('admin.settings.badgeCritical')}
+                {setting.read_only && <LockIcon className="h-3 w-3" />}
+              </span>
+            )}
           </div>
+
+          {setting.critical && setting.read_only && (
+            <p className="mt-1 text-xs leading-relaxed text-dark-400">
+              {t('admin.settings.criticalOwnerOnlyHint')}
+            </p>
+          )}
 
           {/* Setting key */}
           <div className="mt-0.5">

@@ -3837,7 +3837,10 @@
         "midnight": "午夜",
         "turquoise": "青绿"
       },
-      "logoAlt": "标志"
+      "logoAlt": "标志",
+      "badgeCritical": "关键",
+      "criticalHint": "此设置影响基础设施或信任。更改会通知 ADMIN_IDS/ADMIN_EMAILS 中的所有所有者。",
+      "criticalOwnerOnlyHint": "此设置影响基础设施或信任：只有 ADMIN_IDS/ADMIN_EMAILS 中列出的所有者才能更改。"
     },
     "graceAccess": {
       "title": "宽限访问",
@@ -6870,9 +6873,7 @@
         "removeIp": "移除 {{ip}}",
         "ipCount_other": "{{count}} 个IP",
         "rateLimit": "速率限制",
-        "rateLimitValue": "速率限制值",
         "rateValue": "{{count}}/小时",
-        "perHour": "每小时操作数",
         "weekdays": "星期",
         "day0": "日",
         "day1": "一",
@@ -6881,7 +6882,8 @@
         "day4": "四",
         "day5": "五",
         "day6": "六",
-        "ipCount": "IP 数量"
+        "ipCount": "IP 数量",
+        "unsupportedDropped": "此策略包含已不再支持且未生效的条件：{{keys}}。保存时将删除它们。"
       },
       "confirm": {
         "title": "删除策略？",
@@ -10021,7 +10023,10 @@
     "subscriptionNotActive": "订阅未处于有效状态（状态：{{status}}），无法更换套餐。",
     "user091": "答案格式无效",
     "user092": "无法处理答案，请重试",
-    "auth042": "管理员账户不能通过机器人链接登录。请通过 Telegram 登录。"
+    "auth042": "管理员账户不能通过机器人链接登录。请通过 Telegram 登录。",
+    "template095": "设置“{{param1}}”影响基础设施或信任，只有 ADMIN_IDS/ADMIN_EMAILS 中列出的所有者才能更改。",
+    "admin206": "只有 ADMIN_IDS/ADMIN_EMAILS 中列出的所有者才能管理全局策略",
+    "admin207": "无法管理与您同级或更高级别角色的策略"
   },
   "apiResults": {
     "emptyNode": "空节点",
