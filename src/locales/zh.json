@@ -8214,7 +8214,10 @@
     "alreadyPlayed": "已参与",
     "enterAnswer": "输入答案",
     "submit": "提交",
-    "imHere": "我在这里！"
+    "imHere": "我在这里！",
+    "gameError": "无法打开游戏",
+    "answerError": "无法提交答案",
+    "sendAgain": "再次提交"
   },
   "polls": {
     "title": "问卷",
@@ -9980,7 +9983,9 @@
     "plategaSubscriptionCreateFailed": "无法创建 Platega 订阅",
     "cartUnavailable": "购物车不可用",
     "tariffServersUnavailable": "此套餐的服务器暂不可用，请选择其他套餐或联系支持。",
-    "subscriptionNotActive": "订阅未处于有效状态（状态：{{status}}），无法更换套餐。"
+    "subscriptionNotActive": "订阅未处于有效状态（状态：{{status}}），无法更换套餐。",
+    "user091": "答案格式无效",
+    "user092": "无法处理答案，请重试"
   },
   "apiResults": {
     "emptyNode": "空节点",
@@ -10018,6 +10023,8 @@
     "testUnlimited": "试用访问已激活，无到期限制",
     "testUntil": "试用访问已激活，有效期至 {{until}}",
     "discount": "{{percent}}% 折扣已激活！",
-    "discountUntil": "{{percent}}% 折扣已激活！有效期至 {{until}}"
+    "discountUntil": "{{percent}}% 折扣已激活！有效期至 {{until}}",
+    "prizeAutopayBlocked": "奖品未发放：您的订阅已开启自动续费。请联系客服。",
+    "prizeNotCredited": "奖品未发放。请联系客服。"
   }
 }

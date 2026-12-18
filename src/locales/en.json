@@ -8622,7 +8622,10 @@
     "alreadyPlayed": "Already played",
     "enterAnswer": "Enter your answer",
     "submit": "Submit",
-    "imHere": "I'm here!"
+    "imHere": "I'm here!",
+    "gameError": "Could not open the game",
+    "answerError": "Could not send the answer",
+    "sendAgain": "Send again"
   },
   "polls": {
     "title": "Polls",
@@ -10108,7 +10111,9 @@
     "plategaSubscriptionCreateFailed": "Could not create Platega subscription",
     "cartUnavailable": "Cart is unavailable",
     "tariffServersUnavailable": "Servers for this tariff are currently unavailable. Choose another tariff or contact support.",
-    "subscriptionNotActive": "Subscription is not active (status: {{status}}). Cannot switch tariff."
+    "subscriptionNotActive": "Subscription is not active (status: {{status}}). Cannot switch tariff.",
+    "user091": "Invalid answer format",
+    "user092": "Could not process the answer, please try again"
   },
   "apiResults": {
     "emptyNode": "Empty node",
@@ -10146,6 +10151,8 @@
     "testUnlimited": "Test access activated without an expiry",
     "testUntil": "Test access activated until {{until}}",
     "discount": "Discount of {{percent}}% activated!",
-    "discountUntil": "Discount of {{percent}}% activated! Valid until {{until}}"
+    "discountUntil": "Discount of {{percent}}% activated! Valid until {{until}}",
+    "prizeAutopayBlocked": "Prize not credited: autopay is enabled on your subscription. Please contact support.",
+    "prizeNotCredited": "Prize not credited. Please contact support."
   }
 }

@@ -97,4 +97,6 @@ export const USER_ERROR_LITERAL_KEYS: ReadonlyArray<readonly [string, string]> =
   ['Призы не настроены', 'user088'],
   ['Ошибка создания инвойса', 'user089'],
   ['Failed to load tab replacements', 'user090'],
+  ['Invalid answer format', 'user091'],
+  ['Could not process the answer, please try again', 'user092'],
 ];

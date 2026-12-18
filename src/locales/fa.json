@@ -8341,7 +8341,10 @@
     "enterAnswer": "پاسخ خود را وارد کنید",
     "submit": "ارسال",
     "imHere": "من اینجام!",
-    "days_one": "{{count}} روز"
+    "days_one": "{{count}} روز",
+    "gameError": "بازی باز نشد",
+    "answerError": "پاسخ ارسال نشد",
+    "sendAgain": "ارسال دوباره"
   },
   "polls": {
     "title": "نظرسنجی‌ها",
@@ -10117,7 +10120,9 @@
     "plategaSubscriptionCreateFailed": "ایجاد اشتراک Platega ناموفق بود",
     "cartUnavailable": "سبد خرید در دسترس نیست",
     "tariffServersUnavailable": "سرورهای این تعرفه اکنون در دسترس نیستند. تعرفه دیگری انتخاب کنید یا با پشتیبانی تماس بگیرید.",
-    "subscriptionNotActive": "اشتراک فعال نیست (وضعیت: {{status}}). تغییر تعرفه ممکن نیست."
+    "subscriptionNotActive": "اشتراک فعال نیست (وضعیت: {{status}}). تغییر تعرفه ممکن نیست.",
+    "user091": "قالب پاسخ نامعتبر است",
+    "user092": "پاسخ پردازش نشد، لطفاً دوباره تلاش کنید"
   },
   "apiResults": {
     "emptyNode": "گره خالی",
@@ -10155,6 +10160,8 @@
     "testUnlimited": "دسترسی آزمایشی بدون تاریخ انقضا فعال شد",
     "testUntil": "دسترسی آزمایشی تا {{until}} فعال شد",
     "discount": "تخفیف {{percent}}% فعال شد!",
-    "discountUntil": "تخفیف {{percent}}% فعال شد! معتبر تا {{until}}"
+    "discountUntil": "تخفیف {{percent}}% فعال شد! معتبر تا {{until}}",
+    "prizeAutopayBlocked": "جایزه واریز نشد: پرداخت خودکار روی اشتراک شما فعال است. لطفاً با پشتیبانی تماس بگیرید.",
+    "prizeNotCredited": "جایزه واریز نشد. لطفاً با پشتیبانی تماس بگیرید."
   }
 }
