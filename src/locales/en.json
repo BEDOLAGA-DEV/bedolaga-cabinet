@@ -5468,9 +5468,17 @@
       },
       "confirm": {
         "deleteTitle": "Delete campaign?",
-        "deleteText": "This action cannot be undone. Campaigns with registrations cannot be deleted.",
+        "deleteText": "This action cannot be undone.",
+        "blockedTitle": "This campaign cannot be deleted",
+        "blockedText": "This campaign already has registrations: {{count}}. Campaigns with registrations are not deleted, so users keep their link to the campaign and its statistics are preserved.",
+        "blockedDeactivateHint": "To stop the campaign, deactivate it.",
+        "blockedAlreadyInactive": "The campaign is already deactivated.",
         "cancel": "Cancel",
-        "delete": "Delete"
+        "close": "Close",
+        "delete": "Delete",
+        "deactivate": "Deactivate",
+        "deleteError": "Failed to delete campaign",
+        "deactivateError": "Failed to deactivate campaign"
       },
       "loadError": "Failed to load campaign",
       "updateError": "Failed to save changes",

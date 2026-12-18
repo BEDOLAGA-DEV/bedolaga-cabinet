@@ -4503,9 +4503,17 @@
       },
       "confirm": {
         "deleteTitle": "删除活动？",
-        "deleteText": "此操作不可撤销。有注册记录的活动无法删除。",
+        "deleteText": "此操作不可撤销。",
+        "blockedTitle": "无法删除此活动",
+        "blockedText": "此活动已有注册：{{count}}。有注册的活动不会被删除，以保留用户与活动的关联及活动统计。",
+        "blockedDeactivateHint": "如需停止活动，请将其停用。",
+        "blockedAlreadyInactive": "该活动已停用。",
         "cancel": "取消",
-        "delete": "删除"
+        "close": "关闭",
+        "delete": "删除",
+        "deactivate": "停用",
+        "deleteError": "删除活动失败",
+        "deactivateError": "停用活动失败"
       },
       "loadError": "加载活动失败",
       "updateError": "保存更改失败",
