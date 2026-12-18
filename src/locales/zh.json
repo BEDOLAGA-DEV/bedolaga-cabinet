@@ -1389,7 +1389,14 @@
         "completed": "已完成",
         "rejected": "已拒绝",
         "cancelled": "已取消"
-      }
+      },
+      "holdNotice": "该金额将从余额中冻结，直至审核结果确定。若申请被拒绝或取消，金额将退回余额。",
+      "heldToast": "金额已冻结，等待申请审核结果",
+      "pendingHeld": "申请冻结金额：{{amount}}",
+      "maturing": "待解锁：{{amount}} — 入账 {{days}} 天后可提现",
+      "amountHeld": "金额已冻结",
+      "holdReleased": "金额已退回余额",
+      "cancelError": "无法取消申请"
     },
     "levelBadge": "第 {{count}} 级",
     "days": "{{count}} 天",
@@ -4616,7 +4623,14 @@
           },
           "recentTitle": "近 7 天",
           "times_other": "· {{count}} 次"
-        }
+        },
+        "riskConfirm": "风险 {{score}}/100 不低于阈值 {{threshold}}。仍要批准吗？"
+      },
+      "hold": {
+        "held": "金额已冻结",
+        "heldHint": "该金额已从用户余额中扣除。请仅在批准后付款。",
+        "legacy": "未冻结：批准时扣款",
+        "riskConfirmation": "需要确认风险"
       }
     },
     "partners": {
@@ -4672,7 +4686,11 @@
         "requisitesTextDesc": "自定义提示，告知用户提现时需填写的收款信息",
         "requisitesTextPlaceholder": "请输入您的收款信息...",
         "withdrawalEnabled": "允许提款",
-        "withdrawalEnabledDesc": "允许合作伙伴申请提现推荐余额"
+        "withdrawalEnabledDesc": "允许合作伙伴申请提现推荐余额",
+        "earningHoldDays": "佣金解锁期（天）",
+        "earningHoldDaysDesc": "未满此天数的佣金可消费但不可提现。0 表示立即可提现。",
+        "riskConfirmThreshold": "批准需确认的风险阈值",
+        "riskConfirmThresholdDesc": "风险评分不低于阈值的申请只能在明确确认后批准。0 表示关闭。"
       },
       "settingsLoadError": "加载推荐设置失败",
       "settingsSection": {
@@ -5538,6 +5556,17 @@
             "deposit": "充值",
             "withdrawal": "扣款",
             "subscription_payment": "购买"
+          },
+          "dispute": {
+            "action": "对付款提出争议",
+            "title": "对付款提出争议",
+            "warning": "由此付款产生的推荐佣金将被冲回。用户本人的余额不变。",
+            "reason": "原因（可选）",
+            "reasonPlaceholder": "例如：银行发起了争议",
+            "confirm": "提出争议",
+            "result": "已冲回佣金：{{n}} 笔，共 {{reversed}}，已扣除 {{debited}}",
+            "shortfall": "余额不足：{{amount}}",
+            "badge": "已争议 {{date}}"
           }
         },
         "messages_other": "{{count}} 条消息",

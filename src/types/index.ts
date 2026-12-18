@@ -490,6 +490,8 @@ export interface ReferralInfo {
   available_balance_kopeks: number;
   available_balance_rubles: number;
   withdrawn_kopeks: number;
+  /** Earnings in the wallet still maturing (not yet withdrawable). */
+  maturing_kopeks?: number;
 }
 
 export interface ReferralTerms {

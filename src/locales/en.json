@@ -1437,7 +1437,14 @@
         "completed": "Completed",
         "rejected": "Rejected",
         "cancelled": "Cancelled"
-      }
+      },
+      "holdNotice": "The amount will be held from your balance until a decision is made. If the request is rejected or cancelled, it returns to your balance.",
+      "heldToast": "The amount is held until the request is decided",
+      "pendingHeld": "Held for the request: {{amount}}",
+      "maturing": "Maturing: {{amount}} — becomes available {{days}} days after accrual",
+      "amountHeld": "amount held",
+      "holdReleased": "amount returned to balance",
+      "cancelError": "Could not cancel the request"
     },
     "levelBadge": "level {{count}}",
     "days": "{{count}} days",
@@ -5581,7 +5588,14 @@
           "recentTitle": "Last 7 days",
           "times_one": "· {{count}} time",
           "times_other": "· {{count}} times"
-        }
+        },
+        "riskConfirm": "Risk {{score}}/100 is at or above the threshold {{threshold}}. Approve despite the risk?"
+      },
+      "hold": {
+        "held": "Amount held",
+        "heldHint": "The amount has already been taken from the user's balance. Pay out only after approval.",
+        "legacy": "Not held: debited on approval",
+        "riskConfirmation": "Risk confirmation needed"
       }
     },
     "partners": {
@@ -5644,7 +5658,11 @@
         "cooldownDaysDesc": "How many days must pass between withdrawal requests",
         "requisitesText": "Requisites field prompt",
         "requisitesTextDesc": "Custom text shown to users to describe what payment details to provide",
-        "requisitesTextPlaceholder": "E.g.: Provide your bank card number or USDT TRC-20 address"
+        "requisitesTextPlaceholder": "E.g.: Provide your bank card number or USDT TRC-20 address",
+        "earningHoldDays": "Commission maturing, days",
+        "earningHoldDaysDesc": "Earnings younger than this can be spent but not withdrawn. 0 means available at once.",
+        "riskConfirmThreshold": "Risk threshold for approval confirmation",
+        "riskConfirmThresholdDesc": "A request with a risk score at or above the threshold can only be approved with explicit confirmation. 0 turns it off."
       }
     },
     "partnerDetail": {
@@ -6643,6 +6661,17 @@
             "deposit": "Top-ups",
             "withdrawal": "Withdrawals",
             "subscription_payment": "Purchases"
+          },
+          "dispute": {
+            "action": "Dispute payment",
+            "title": "Dispute payment",
+            "warning": "Referral commissions paid from this payment will be reversed. The user's own balance does not change.",
+            "reason": "Reason (optional)",
+            "reasonPlaceholder": "For example: the bank opened a dispute",
+            "confirm": "Dispute",
+            "result": "Earnings reversed: {{n}} for {{reversed}}, debited {{debited}}",
+            "shortfall": "Not enough on the balance: {{amount}}",
+            "badge": "Disputed {{date}}"
           }
         },
         "messages_one": "{{count}} message",

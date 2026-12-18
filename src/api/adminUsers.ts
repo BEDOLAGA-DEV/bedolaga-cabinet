@@ -108,6 +108,32 @@ export interface UserTransactionItem {
   payment_method: string | null;
   is_completed: boolean;
   created_at: string;
+  /** Set when an admin disputed this payment; referral commissions from it are reversed. */
+  disputed_at?: string | null;
+  dispute_reason?: string | null;
+}
+
+export interface DisputeTransactionResponse {
+  success: boolean;
+  transaction_id: number;
+  disputed_at: string;
+  already_disputed: boolean;
+  earnings_reversed: number;
+  reversed_kopeks: number;
+  debited_kopeks: number;
+  shortfall_kopeks: number;
+}
+
+/** Only an external payment can be disputed: a top-up or a direct provider subscription payment. */
+export function isDisputableTransaction(tx: UserTransactionItem): boolean {
+  if (tx.disputed_at) return false;
+  if (tx.type === 'deposit') return true;
+  return (
+    tx.type === 'subscription_payment' &&
+    !!tx.payment_method &&
+    tx.payment_method !== 'balance' &&
+    tx.payment_method !== 'manual'
+  );
 }
 
 export interface UserReferralInfo {
@@ -713,6 +739,20 @@ export const adminUsersApi = {
     limit: number;
   }> => {
     const response = await apiClient.get(`/cabinet/admin/users/${userId}/transactions`, { params });
+    return response.data;
+  },
+
+  // Mark an external payment as disputed: reverses referral commissions paid from it.
+  disputeTransaction: async (
+    userId: number,
+    transactionId: number,
+    reason?: string,
+  ): Promise<DisputeTransactionResponse> => {
+    const trimmed = reason?.trim();
+    const response = await apiClient.post<DisputeTransactionResponse>(
+      `/cabinet/admin/users/${userId}/transactions/${transactionId}/dispute`,
+      trimmed ? { reason: trimmed } : {},
+    );
     return response.data;
   },
 
