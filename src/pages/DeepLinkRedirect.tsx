@@ -33,6 +33,7 @@ const appSchemes = [
   { scheme: 'loon://', icon: 'L', name: 'Loon' },
   { scheme: 'nekobox://', icon: 'N', name: 'NekoBox' },
   { scheme: 'v2box://', icon: 'V', name: 'V2Box' },
+  { scheme: 'nimb://', icon: 'N', name: 'Nimb' },
 ];
 
 const COUNTDOWN_SECONDS = 5;
