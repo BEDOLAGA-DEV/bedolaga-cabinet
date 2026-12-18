@@ -49,6 +49,7 @@ const literalKeys = new Map<string, string>([
   ['Cashera recurrent disabled', 'recurringDisabled'],
   // Recurrent checkouts answer the copy limit as a bare code (ValueError → 400).
   ['max_subscriptions_reached', 'maxSubscriptionsReached'],
+  ['Maximum number of subscriptions reached', 'maxSubscriptionsReached'],
 ]);
 
 // Excludes maintenance/blacklisted (operator reasons), generic provider codes,

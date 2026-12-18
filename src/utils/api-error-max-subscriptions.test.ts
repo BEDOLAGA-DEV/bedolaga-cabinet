@@ -44,6 +44,14 @@ describe.each(Object.keys(locales) as (keyof typeof locales)[])(
       expect(
         getLocalizedApiErrorMessage(error('max_subscriptions_reached', 400), 'fallback', i18n.t),
       ).toBe(expected);
+      // Активация подарка отдельной подпиской: текст GuestPurchaseError.
+      expect(
+        getLocalizedApiErrorMessage(
+          error('Maximum number of subscriptions reached'),
+          'fallback',
+          i18n.t,
+        ),
+      ).toBe(expected);
     });
   },
 );
