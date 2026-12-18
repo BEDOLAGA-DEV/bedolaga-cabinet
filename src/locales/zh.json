@@ -4310,6 +4310,8 @@
       "isActiveHint": "未激活的套餐不会显示给用户",
       "showInGiftLabel": "在礼物中显示",
       "showInGiftHint": "套餐将在礼物区域中可供购买",
+      "allowTrafficTopupLabel": "允许从通用流量包购买",
+      "allowTrafficTopupHint": "适用于经典销售模式：允许从机器人的通用流量包购买额外流量。套餐自身的流量包在「额外流量」区块中设置。",
       "giftBadge": "礼物",
       "isTrialLabel": "试用套餐",
       "isTrialHint": "可用于免费试用期",

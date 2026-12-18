@@ -5275,6 +5275,8 @@
       "isActiveHint": "Inactive tariffs are not shown to users",
       "showInGiftLabel": "Show in gifts",
       "showInGiftHint": "Tariff will be available for purchase in the gifts section",
+      "allowTrafficTopupLabel": "Top-up from shared packages",
+      "allowTrafficTopupHint": "For the classic sales mode: allows buying extra traffic from the bot's shared packages. Tariff packages are configured in the \"Additional traffic\" block.",
       "giftBadge": "Gift",
       "isTrialLabel": "Trial tariff",
       "isTrialHint": "Available for free trial period",
