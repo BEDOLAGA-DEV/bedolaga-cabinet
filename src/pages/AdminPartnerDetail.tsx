@@ -1,3 +1,4 @@
+import { usePermissionStore } from '@/store/permissions';
 import { useLocation, useParams, useNavigate } from 'react-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -49,6 +50,9 @@ const unknownStatus = {
 };
 
 export default function AdminPartnerDetail() {
+  const canRevoke = usePermissionStore((state) => state.hasPermission('partners:revoke'));
+  const canCreateCampaign = usePermissionStore((state) => state.hasPermission('campaigns:create'));
+  const canEdit = usePermissionStore((state) => state.hasPermission('partners:edit'));
   const { t } = useTranslation();
   const { userId } = useParams<{ userId: string }>();
   const navigate = useNavigate();
@@ -201,16 +205,18 @@ export default function AdminPartnerDetail() {
                 {partner.commission_percent ?? 0}%
               </div>
             </div>
-            <button
-              onClick={() =>
-                navigate(`/admin/partners/${userId}/commission`, {
-                  state: { currentCommission: partner.commission_percent ?? 0 },
-                })
-              }
-              className="rounded-lg bg-dark-700 px-4 py-2 text-sm text-dark-300 transition-colors hover:bg-dark-600 hover:text-dark-100"
-            >
-              {t('admin.partnerDetail.commission.update')}
-            </button>
+            {canEdit && (
+              <button
+                onClick={() =>
+                  navigate(`/admin/partners/${userId}/commission`, {
+                    state: { currentCommission: partner.commission_percent ?? 0 },
+                  })
+                }
+                className="rounded-lg bg-dark-700 px-4 py-2 text-sm text-dark-300 transition-colors hover:bg-dark-600 hover:text-dark-100"
+              >
+                {t('admin.partnerDetail.commission.update')}
+              </button>
+            )}
           </div>
         </div>
 
@@ -221,20 +227,24 @@ export default function AdminPartnerDetail() {
               {t('admin.partnerDetail.campaigns.title')}
             </h3>
             <div className="flex gap-2">
-              <button
-                onClick={() => navigate(`/admin/partners/${userId}/campaigns/assign`)}
-                className="rounded-lg bg-dark-700 px-3 py-1.5 text-xs text-dark-300 transition-colors hover:bg-dark-600 hover:text-dark-100"
-              >
-                {t('admin.partnerDetail.campaigns.assign')}
-              </button>
-              <button
-                onClick={() =>
-                  navigate(`/admin/campaigns/create?partnerId=${userId}`, backTo(location))
-                }
-                className="rounded-lg bg-accent-500/20 px-3 py-1.5 text-xs font-medium text-accent-400 transition-colors hover:bg-accent-500/30"
-              >
-                {t('admin.partnerDetail.campaigns.createNew')}
-              </button>
+              {canEdit && (
+                <button
+                  onClick={() => navigate(`/admin/partners/${userId}/campaigns/assign`)}
+                  className="rounded-lg bg-dark-700 px-3 py-1.5 text-xs text-dark-300 transition-colors hover:bg-dark-600 hover:text-dark-100"
+                >
+                  {t('admin.partnerDetail.campaigns.assign')}
+                </button>
+              )}
+              {canCreateCampaign && (
+                <button
+                  onClick={() =>
+                    navigate(`/admin/campaigns/create?partnerId=${userId}`, backTo(location))
+                  }
+                  className="rounded-lg bg-accent-500/20 px-3 py-1.5 text-xs font-medium text-accent-400 transition-colors hover:bg-accent-500/30"
+                >
+                  {t('admin.partnerDetail.campaigns.createNew')}
+                </button>
+              )}
             </div>
           </div>
           {partner.campaigns.length === 0 ? (
@@ -269,14 +279,16 @@ export default function AdminPartnerDetail() {
                           {t('admin.partnerDetail.campaigns.inactive')}
                         </span>
                       )}
-                      <button
-                        onClick={() => unassignMutation.mutate(campaign.id)}
-                        disabled={unassignMutation.isPending}
-                        className="rounded p-1 text-dark-500 transition-colors hover:bg-error-500/10 hover:text-error-400"
-                        title={t('admin.partnerDetail.campaigns.unassign')}
-                      >
-                        <XIcon className="h-4 w-4" />
-                      </button>
+                      {canEdit && (
+                        <button
+                          onClick={() => unassignMutation.mutate(campaign.id)}
+                          disabled={unassignMutation.isPending}
+                          className="rounded p-1 text-dark-500 transition-colors hover:bg-error-500/10 hover:text-error-400"
+                          title={t('admin.partnerDetail.campaigns.unassign')}
+                        >
+                          <XIcon className="h-4 w-4" />
+                        </button>
+                      )}
                     </div>
                   </div>
                   <div className="mt-2 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 border-t border-dark-600/50 pt-2">
@@ -314,17 +326,19 @@ export default function AdminPartnerDetail() {
         </div>
 
         {/* Actions */}
-        <div className="rounded-xl border border-dark-700 bg-dark-800 p-4">
-          <h3 className="mb-4 font-medium text-dark-200">
-            {t('admin.partnerDetail.dangerZone.title')}
-          </h3>
-          <button
-            onClick={() => navigate(`/admin/partners/${userId}/revoke`)}
-            className="w-full rounded-lg bg-error-500/20 px-4 py-3 text-sm font-medium text-error-400 transition-colors hover:bg-error-500/30"
-          >
-            {t('admin.partnerDetail.dangerZone.revokeButton')}
-          </button>
-        </div>
+        {canRevoke && (
+          <div className="rounded-xl border border-dark-700 bg-dark-800 p-4">
+            <h3 className="mb-4 font-medium text-dark-200">
+              {t('admin.partnerDetail.dangerZone.title')}
+            </h3>
+            <button
+              onClick={() => navigate(`/admin/partners/${userId}/revoke`)}
+              className="w-full rounded-lg bg-error-500/20 px-4 py-3 text-sm font-medium text-error-400 transition-colors hover:bg-error-500/30"
+            >
+              {t('admin.partnerDetail.dangerZone.revokeButton')}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

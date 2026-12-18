@@ -174,6 +174,23 @@
       "activatedTitle": "Автоплатёж по СБП подключён",
       "activatedMessage": "Автоплатёж по СБП успешно подключён"
     },
+    "providerRecurring": {
+      "activatedTitle": "Автоплатёж {{provider}} подключён",
+      "activatedMessage": "Автоплатёж {{provider}} успешно подключён",
+      "confirmedTitle": "Платёж {{provider}} подтверждён",
+      "confirmedMessage": "Списано {{amount}} {{currency}}",
+      "failedTitle": "Ошибка автоплатежа {{provider}}",
+      "failedMessage": "Не удалось списать оплату по автоплатежу {{provider}}",
+      "pastDueTitle": "Просрочен автоплатёж {{provider}}",
+      "pastDueMessage": "Автоплатёж {{provider}} просрочен. Проверьте способ оплаты.",
+      "cancelledTitle": "Автоплатёж {{provider}} отключён",
+      "cancelledMessage": "Автоплатёж {{provider}} был отключён"
+    },
+    "payhotRecurring": {
+      "chargedTitle": "Автоплатёж PayHot прошёл",
+      "chargedMessage": "Оплата по автоплатежу PayHot получена",
+      "chargedAmountMessage": "Списано {{amount}} {{currency}}"
+    },
     "account": {
       "bannedTitle": "Аккаунт заблокирован",
       "bannedMessage": "Ваш аккаунт был заблокирован",
@@ -5216,6 +5233,8 @@
       "isActiveHint": "Неактивные тарифы не отображаются пользователям",
       "showInGiftLabel": "Видимость в подарках",
       "showInGiftHint": "Тариф будет доступен для покупки в разделе подарков",
+      "allowTrafficTopupLabel": "Докупка из общих пакетов",
+      "allowTrafficTopupHint": "Для классического режима продаж: разрешает докупать трафик из общих пакетов бота. Пакеты тарифа настраиваются в блоке «Докупка трафика».",
       "giftBadge": "Подарок",
       "isTrialLabel": "Триальный тариф",
       "isTrialHint": "Доступен для бесплатного пробного периода",
@@ -5393,9 +5412,17 @@
       },
       "confirm": {
         "deleteTitle": "Удалить кампанию?",
-        "deleteText": "Это действие нельзя отменить. Кампании с регистрациями удалить нельзя.",
+        "deleteText": "Это действие нельзя отменить.",
+        "blockedTitle": "Кампанию нельзя удалить",
+        "blockedText": "По этой кампании уже есть регистрации: {{count}}. Кампании с регистрациями не удаляются, чтобы сохранить привязку пользователей и статистику.",
+        "blockedDeactivateHint": "Чтобы остановить кампанию, деактивируйте её.",
+        "blockedAlreadyInactive": "Кампания уже деактивирована.",
         "cancel": "Отмена",
-        "delete": "Удалить"
+        "close": "Закрыть",
+        "delete": "Удалить",
+        "deactivate": "Деактивировать",
+        "deleteError": "Не удалось удалить кампанию",
+        "deactivateError": "Не удалось деактивировать кампанию"
       },
       "loadError": "Не удалось загрузить кампанию",
       "updateError": "Не удалось сохранить изменения",
