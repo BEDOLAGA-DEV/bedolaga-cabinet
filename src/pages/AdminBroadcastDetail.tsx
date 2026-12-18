@@ -188,7 +188,7 @@ export default function AdminBroadcastDetail() {
                     active: t('admin.broadcasts.atomic.active', 'Активна'),
                     expired: t('admin.broadcasts.atomic.expired', 'Истекла'),
                     trial: t('admin.broadcasts.atomic.trial', 'Триальная'),
-                    paid: t('admin.broadcasts.atomic.paid', 'Оплаченная'),
+                    paid: t('admin.broadcasts.atomic.paid', 'Полная'),
                     zero: `0 ${t('common.units.gb')}`,
                     yes: t('common.yes', 'Да'),
                     no: t('common.no', 'Нет'),
