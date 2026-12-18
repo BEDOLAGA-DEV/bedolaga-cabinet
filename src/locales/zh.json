@@ -401,6 +401,7 @@
       "choose": "续订或再购买",
       "owned": "已拥有",
       "activationQuestion": "您已拥有此套餐。将天数添加到现有订阅，还是作为拥有自己设备、流量和链接的单独订阅激活？",
+      "addToExisting": "添加到现有订阅",
       "addToUntil": "添加到订阅：至 {{date}}",
       "separate": "作为单独的订阅"
     },
@@ -9173,6 +9174,7 @@
     "tariffMismatch": "所选订阅需要更换套餐。请刷新页面并选择“更换套餐”。",
     "subscriptionSelection": "请选择订阅",
     "tariffRequired": "订阅没有套餐，请先选择套餐。",
+    "maxSubscriptionsReached": "订阅数量已达上限。请续订现有的订阅之一。",
     "validation": {
       "missing": "此字段为必填项",
       "integer": "请输入整数",

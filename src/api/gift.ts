@@ -1,5 +1,5 @@
 import apiClient from './client';
-import type { TariffChoiceAnswer } from '@/utils/tariffChoice';
+import type { AccountTariffChoiceAnswer } from '@/utils/tariffChoice';
 
 // Types
 
@@ -171,7 +171,7 @@ export const giftApi = {
    */
   activateGiftCode: async (
     code: string,
-    answer?: TariffChoiceAnswer,
+    answer?: AccountTariffChoiceAnswer,
   ): Promise<ActivateGiftResponse> => {
     const { data } = await apiClient.post<ActivateGiftResponse>('/cabinet/gift/activate', {
       code,

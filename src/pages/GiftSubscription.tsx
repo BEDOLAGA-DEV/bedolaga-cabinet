@@ -43,7 +43,7 @@ import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 import { TariffChoicePrompt } from '@/components/subscription/TariffChoicePrompt';
 import {
   tariffChoiceFromError,
-  type TariffChoiceAnswer,
+  type AccountTariffChoiceAnswer,
   type TariffChoiceSubscription,
 } from '@/utils/tariffChoice';
 import {
@@ -880,7 +880,7 @@ function ActivateTabContent({ initialCode }: { initialCode?: string | null }) {
   }, [applyScannedCode, stopScan, t]);
 
   const activateMutation = useMutation({
-    mutationFn: ({ giftCode, answer }: { giftCode: string; answer?: TariffChoiceAnswer }) =>
+    mutationFn: ({ giftCode, answer }: { giftCode: string; answer?: AccountTariffChoiceAnswer }) =>
       giftApi.activateGiftCode(giftCode, answer),
     onSuccess: () => {
       setTariffChoice(null);

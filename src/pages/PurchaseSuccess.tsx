@@ -14,11 +14,7 @@ import { AnimatedCheckmark } from '@/components/ui/AnimatedCheckmark';
 import { AnimatedCrossmark } from '@/components/ui/AnimatedCrossmark';
 import { cn } from '../lib/utils';
 import { TariffChoicePrompt } from '@/components/subscription/TariffChoicePrompt';
-import {
-  tariffChoiceFromError,
-  type TariffChoiceAnswer,
-  type TariffChoiceSubscription,
-} from '@/utils/tariffChoice';
+import { tariffChoiceFromError, type PublicTariffChoiceAnswer } from '@/utils/tariffChoice';
 
 const MAX_POLL_MS = 10 * 60 * 1000; // 10 minutes
 
@@ -676,7 +672,8 @@ export default function PurchaseSuccess() {
   const [isActivating, setIsActivating] = useState(false);
   const [activationError, setActivationError] = useState(false);
   // Мультитариф: купленный тариф у аккаунта уже есть — куда активировать.
-  const [tariffChoice, setTariffChoice] = useState<TariffChoiceSubscription[] | null>(null);
+  // Страница публичная: подписки аккаунта не показываются, только сам вопрос.
+  const [tariffChoice, setTariffChoice] = useState(false);
   const activatingRef = useRef(false);
 
   // Referrer-Policy: prevent leaking payment token via referer header
@@ -726,18 +723,17 @@ export default function PurchaseSuccess() {
   }, [refetch]);
 
   const handleActivate = useCallback(
-    async (answer?: TariffChoiceAnswer) => {
+    async (answer?: PublicTariffChoiceAnswer) => {
       if (!token || activatingRef.current) return;
       activatingRef.current = true;
       setIsActivating(true);
       setActivationError(false);
       try {
         const result = await landingApi.activatePurchase(token, answer);
-        setTariffChoice(null);
+        setTariffChoice(false);
         queryClient.setQueryData(['purchase-status', token], result);
       } catch (error) {
-        const choice = tariffChoiceFromError(error);
-        if (choice) setTariffChoice(choice);
+        if (tariffChoiceFromError(error) !== null) setTariffChoice(true);
         else setActivationError(true);
       } finally {
         activatingRef.current = false;
@@ -860,7 +856,6 @@ export default function PurchaseSuccess() {
             {tariffChoice && (
               <div className="flex justify-center">
                 <TariffChoicePrompt
-                  subscriptions={tariffChoice}
                   busy={isActivating}
                   onAnswer={(answer) => handleActivate(answer)}
                 />

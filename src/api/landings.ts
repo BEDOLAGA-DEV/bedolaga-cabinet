@@ -1,5 +1,5 @@
 import apiClient from './client';
-import type { TariffChoiceAnswer } from '@/utils/tariffChoice';
+import type { PublicTariffChoiceAnswer } from '@/utils/tariffChoice';
 import type { AnimationConfig } from '@/components/ui/backgrounds/types';
 
 export interface LandingFeature {
@@ -303,8 +303,14 @@ export const landingApi = {
     return response.data;
   },
 
-  /** См. `tariffChoiceFromError`: в мультитарифе может спросить, куда активировать. */
-  activatePurchase: async (token: string, answer?: TariffChoiceAnswer): Promise<PurchaseStatus> => {
+  /**
+   * См. `tariffChoiceFromError`: в мультитарифе может спросить, куда активировать.
+   * Публичный путь: ответ без конкретной подписки (`extend_existing` / `as_copy`).
+   */
+  activatePurchase: async (
+    token: string,
+    answer?: PublicTariffChoiceAnswer,
+  ): Promise<PurchaseStatus> => {
     const response = await apiClient.post(`/cabinet/landing/activate/${token}`, {
       ask_tariff_choice: true,
       ...answer,
@@ -322,7 +328,7 @@ export const landingApi = {
   claimGift: async (
     token: string,
     email: string,
-    answer?: TariffChoiceAnswer,
+    answer?: PublicTariffChoiceAnswer,
   ): Promise<GiftClaimResult> => {
     const response = await apiClient.post(`/cabinet/landing/gift/${token}/claim`, {
       email,

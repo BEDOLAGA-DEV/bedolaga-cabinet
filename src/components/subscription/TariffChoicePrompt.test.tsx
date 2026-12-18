@@ -33,6 +33,18 @@ describe('TariffChoicePrompt', () => {
     expect(onAnswer).toHaveBeenNthCalledWith(2, { as_copy: true });
   });
 
+  it('без списка подписок (публичные страницы) — «добавить к имеющейся» или отдельная копия', () => {
+    const onAnswer = vi.fn();
+    render(<TariffChoicePrompt onAnswer={onAnswer} />);
+
+    const buttons = screen.getAllByRole('button');
+    expect(buttons).toHaveLength(2);
+    fireEvent.click(buttons[0]);
+    fireEvent.click(buttons[1]);
+    expect(onAnswer).toHaveBeenNthCalledWith(1, { extend_existing: true });
+    expect(onAnswer).toHaveBeenNthCalledWith(2, { as_copy: true });
+  });
+
   it('пока идёт запрос, ответить нельзя', () => {
     render(
       <TariffChoicePrompt

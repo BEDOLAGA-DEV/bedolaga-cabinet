@@ -1,17 +1,28 @@
 /**
  * Мультитариф: тариф подарка или покупки у человека уже есть. Бэкенд отвечает
- * 409 `tariff_choice_required` со списком живых подписок тарифа, и активацию
- * повторяют с ответом: добавить дни к одной из них или активировать отдельной
- * подпиской (копией тарифа).
+ * 409 `tariff_choice_required`, и активацию повторяют с ответом: добавить дни к
+ * имеющейся подписке или активировать отдельной подпиской (копией тарифа).
+ *
+ * Авторизованный путь (`/cabinet/gift/activate`) присылает список живых подписок
+ * тарифа, и человек выбирает конкретную. Публичные пути лендинга список не
+ * присылают (владение аккаунтом там не подтверждено): «добавить к имеющейся»
+ * сервер направляет в подписку с самой поздней датой.
  */
 export interface TariffChoiceSubscription {
   id: number;
   end_date: string;
 }
 
-/** Ответ на вопрос; без него бэкенд спрашивает, если клиент передал `ask_tariff_choice`. */
-export type TariffChoiceAnswer = { target_subscription_id: number } | { as_copy: true };
+/** Ответ на публичных страницах: без конкретной подписки. */
+export type PublicTariffChoiceAnswer = { extend_existing: true } | { as_copy: true };
 
+/** Ответ авторизованного пользователя: конкретная подписка или отдельная копия. */
+export type AccountTariffChoiceAnswer = { target_subscription_id: number } | { as_copy: true };
+
+/** Ответ на вопрос; без него бэкенд спрашивает, если клиент передал `ask_tariff_choice`. */
+export type TariffChoiceAnswer = AccountTariffChoiceAnswer | PublicTariffChoiceAnswer;
+
+/** Список подписок из 409 `tariff_choice_required` (пустой на публичных путях) или `null`. */
 export function tariffChoiceFromError(error: unknown): TariffChoiceSubscription[] | null {
   const detail = (
     error as {
@@ -22,7 +33,7 @@ export function tariffChoiceFromError(error: unknown): TariffChoiceSubscription[
   const body = detail.data?.detail as
     | { code?: string; subscriptions?: TariffChoiceSubscription[] }
     | undefined;
-  if (!body || body.code !== 'tariff_choice_required' || !Array.isArray(body.subscriptions)) {
+  if (body?.code !== 'tariff_choice_required' || !Array.isArray(body.subscriptions)) {
     return null;
   }
   return body.subscriptions.filter(
