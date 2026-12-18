@@ -1,3 +1,4 @@
+import { usePermissionStore } from '@/store/permissions';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -65,6 +66,9 @@ const formatRubles = (kopeks: number) => {
 
 // Main Component
 export default function AdminCampaigns() {
+  const canEdit = usePermissionStore((state) => state.hasPermission('campaigns:edit'));
+  const canViewStats = usePermissionStore((state) => state.hasPermission('campaigns:stats'));
+  const canCreate = usePermissionStore((state) => state.hasPermission('campaigns:create'));
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -135,13 +139,15 @@ export default function AdminCampaigns() {
             <p className="text-sm text-dark-400">{t('admin.campaigns.subtitle')}</p>
           </div>
         </div>
-        <button
-          onClick={() => navigate('/admin/campaigns/create')}
-          className="flex items-center justify-center gap-2 rounded-lg bg-accent-500 px-4 py-2 text-on-accent transition-colors hover:bg-accent-600"
-        >
-          <PlusIcon />
-          {t('admin.campaigns.createButton')}
-        </button>
+        {canCreate && (
+          <button
+            onClick={() => navigate('/admin/campaigns/create')}
+            className="flex items-center justify-center gap-2 rounded-lg bg-accent-500 px-4 py-2 text-on-accent transition-colors hover:bg-accent-600"
+          >
+            <PlusIcon />
+            {t('admin.campaigns.createButton')}
+          </button>
+        )}
       </div>
 
       {/* Overview */}
@@ -239,13 +245,15 @@ export default function AdminCampaigns() {
 
                 <div className="flex items-center gap-2 border-t border-dark-700 pt-3 sm:border-0 sm:pt-0">
                   {/* Stats */}
-                  <button
-                    onClick={() => navigate(`/admin/campaigns/${campaign.id}/stats`)}
-                    className="flex flex-1 justify-center rounded-lg bg-dark-700 p-2 text-dark-300 transition-colors hover:bg-dark-600 hover:text-dark-100 sm:flex-none"
-                    title={t('admin.campaigns.table.statistics')}
-                  >
-                    <ChartIcon />
-                  </button>
+                  {canViewStats && (
+                    <button
+                      onClick={() => navigate(`/admin/campaigns/${campaign.id}/stats`)}
+                      className="flex flex-1 justify-center rounded-lg bg-dark-700 p-2 text-dark-300 transition-colors hover:bg-dark-600 hover:text-dark-100 sm:flex-none"
+                      title={t('admin.campaigns.table.statistics')}
+                    >
+                      <ChartIcon />
+                    </button>
+                  )}
 
                   {/* Toggle Active */}
                   <button
@@ -265,13 +273,15 @@ export default function AdminCampaigns() {
                   </button>
 
                   {/* Edit */}
-                  <button
-                    onClick={() => navigate(`/admin/campaigns/${campaign.id}/edit`)}
-                    className="flex flex-1 justify-center rounded-lg bg-dark-700 p-2 text-dark-300 transition-colors hover:bg-dark-600 hover:text-dark-100 sm:flex-none"
-                    title={t('admin.campaigns.table.edit')}
-                  >
-                    <EditIcon />
-                  </button>
+                  {canEdit && (
+                    <button
+                      onClick={() => navigate(`/admin/campaigns/${campaign.id}/edit`)}
+                      className="flex flex-1 justify-center rounded-lg bg-dark-700 p-2 text-dark-300 transition-colors hover:bg-dark-600 hover:text-dark-100 sm:flex-none"
+                      title={t('admin.campaigns.table.edit')}
+                    >
+                      <EditIcon />
+                    </button>
+                  )}
 
                   {/* Delete */}
                   <button
