@@ -759,7 +759,7 @@ function App() {
         <Route
           path="/admin/tariffs/create"
           element={
-            <PermissionRoute permission="tariffs:read">
+            <PermissionRoute permission="tariffs:create">
               <LazyPage>
                 <AdminTariffCreate />
               </LazyPage>
@@ -769,7 +769,7 @@ function App() {
         <Route
           path="/admin/tariffs/:id/edit"
           element={
-            <PermissionRoute permission="tariffs:read">
+            <PermissionRoute permission="tariffs:edit">
               <LazyPage>
                 <AdminTariffCreate />
               </LazyPage>
@@ -829,7 +829,7 @@ function App() {
         <Route
           path="/admin/servers/:id/edit"
           element={
-            <PermissionRoute permission="servers:read">
+            <PermissionRoute permission="servers:edit">
               <LazyPage>
                 <AdminServerEdit />
               </LazyPage>
@@ -909,7 +909,7 @@ function App() {
         <Route
           path="/admin/broadcasts/create"
           element={
-            <PermissionRoute permission="broadcasts:read">
+            <PermissionRoute permission="broadcasts:send">
               <LazyPage>
                 <AdminBroadcastCreate />
               </LazyPage>
@@ -929,7 +929,7 @@ function App() {
         <Route
           path="/admin/promocodes/create"
           element={
-            <PermissionRoute permission="promocodes:read">
+            <PermissionRoute permission="promocodes:create">
               <LazyPage>
                 <AdminPromocodeCreate />
               </LazyPage>
@@ -939,7 +939,7 @@ function App() {
         <Route
           path="/admin/promocodes/:id/edit"
           element={
-            <PermissionRoute permission="promocodes:read">
+            <PermissionRoute permission="promocodes:edit">
               <LazyPage>
                 <AdminPromocodeCreate />
               </LazyPage>
@@ -999,7 +999,7 @@ function App() {
         <Route
           path="/admin/promo-groups/create"
           element={
-            <PermissionRoute permission="promo_groups:read">
+            <PermissionRoute permission="promo_groups:create">
               <LazyPage>
                 <AdminPromoGroupCreate />
               </LazyPage>
@@ -1009,7 +1009,7 @@ function App() {
         <Route
           path="/admin/promo-groups/:id/edit"
           element={
-            <PermissionRoute permission="promo_groups:read">
+            <PermissionRoute permission="promo_groups:edit">
               <LazyPage>
                 <AdminPromoGroupCreate />
               </LazyPage>
@@ -1029,7 +1029,7 @@ function App() {
         <Route
           path="/admin/campaigns/create"
           element={
-            <PermissionRoute permission="campaigns:read">
+            <PermissionRoute permission="campaigns:create">
               <LazyPage>
                 <AdminCampaignCreate />
               </LazyPage>
@@ -1039,7 +1039,7 @@ function App() {
         <Route
           path="/admin/campaigns/:id/stats"
           element={
-            <PermissionRoute permission="campaigns:read">
+            <PermissionRoute permission="campaigns:stats">
               <LazyPage>
                 <AdminCampaignStats />
               </LazyPage>
@@ -1049,7 +1049,7 @@ function App() {
         <Route
           path="/admin/campaigns/:id/edit"
           element={
-            <PermissionRoute permission="campaigns:read">
+            <PermissionRoute permission="campaigns:edit">
               <LazyPage>
                 <AdminCampaignEdit />
               </LazyPage>
@@ -1069,7 +1069,7 @@ function App() {
         <Route
           path="/admin/partners/settings"
           element={
-            <PermissionRoute permission="partners:read">
+            <PermissionRoute permission="partners:settings">
               <LazyPage>
                 <AdminPartnerSettings />
               </LazyPage>
@@ -1092,7 +1092,7 @@ function App() {
         <Route
           path="/admin/partners/applications/:id/review"
           element={
-            <PermissionRoute permission="partners:read">
+            <PermissionRoute permission="partners:approve">
               <LazyPage>
                 <AdminApplicationReview />
               </LazyPage>
@@ -1102,7 +1102,7 @@ function App() {
         <Route
           path="/admin/partners/:userId/commission"
           element={
-            <PermissionRoute permission="partners:read">
+            <PermissionRoute permission="partners:edit">
               <LazyPage>
                 <AdminPartnerCommission />
               </LazyPage>
@@ -1112,7 +1112,7 @@ function App() {
         <Route
           path="/admin/partners/:userId/revoke"
           element={
-            <PermissionRoute permission="partners:read">
+            <PermissionRoute permission="partners:revoke">
               <LazyPage>
                 <AdminPartnerRevoke />
               </LazyPage>
@@ -1122,7 +1122,7 @@ function App() {
         <Route
           path="/admin/partners/:userId/campaigns/assign"
           element={
-            <PermissionRoute permission="partners:read">
+            <PermissionRoute permission="partners:edit">
               <LazyPage>
                 <AdminPartnerCampaignAssign />
               </LazyPage>
@@ -1154,7 +1154,7 @@ function App() {
         <Route
           path="/admin/withdrawals/:id/reject"
           element={
-            <PermissionRoute permission="withdrawals:read">
+            <PermissionRoute permission="withdrawals:reject">
               <LazyPage>
                 <AdminWithdrawalReject />
               </LazyPage>
@@ -1244,7 +1244,7 @@ function App() {
         <Route
           path="/admin/payment-methods/:methodId/edit"
           element={
-            <PermissionRoute permission="payment_methods:read">
+            <PermissionRoute permission="payment_methods:edit">
               <LazyPage>
                 <AdminPaymentMethodEdit />
               </LazyPage>
@@ -1264,7 +1264,7 @@ function App() {
         <Route
           path="/admin/promo-offers/templates/:id/edit"
           element={
-            <PermissionRoute permission="promo_offers:read">
+            <PermissionRoute permission="promo_offers:edit">
               <LazyPage>
                 <AdminPromoOfferTemplateEdit />
               </LazyPage>
@@ -1274,7 +1274,7 @@ function App() {
         <Route
           path="/admin/promo-offers/send"
           element={
-            <PermissionRoute permission="promo_offers:read">
+            <PermissionRoute permission="promo_offers:send">
               <LazyPage>
                 <AdminPromoOfferSend />
               </LazyPage>
@@ -1356,7 +1356,7 @@ function App() {
         <Route
           path="/admin/pinned-messages/create"
           element={
-            <PermissionRoute permission="pinned_messages:read">
+            <PermissionRoute permission="pinned_messages:create">
               <LazyPage>
                 <AdminPinnedMessageCreate />
               </LazyPage>
@@ -1366,7 +1366,7 @@ function App() {
         <Route
           path="/admin/pinned-messages/:id/edit"
           element={
-            <PermissionRoute permission="pinned_messages:read">
+            <PermissionRoute permission="pinned_messages:edit">
               <LazyPage>
                 <AdminPinnedMessageCreate />
               </LazyPage>

@@ -287,7 +287,7 @@ export function BroadcastAudienceEditor({
       kind: 'select',
       values: [
         { value: 'trial', label: t('admin.broadcasts.atomic.trial', 'Триальная') },
-        { value: 'paid', label: t('admin.broadcasts.atomic.paid', 'Оплаченная') },
+        { value: 'paid', label: t('admin.broadcasts.atomic.paid', 'Полная') },
       ],
     },
     {

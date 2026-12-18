@@ -1,3 +1,4 @@
+import { usePermissionStore } from '@/store/permissions';
 import { useParams, useNavigate } from 'react-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +16,8 @@ import {
 } from '../utils/withdrawalUtils';
 
 export default function AdminWithdrawalDetail() {
+  const canApprove = usePermissionStore((state) => state.hasPermission('withdrawals:approve'));
+  const canReject = usePermissionStore((state) => state.hasPermission('withdrawals:reject'));
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -304,35 +307,39 @@ export default function AdminWithdrawalDetail() {
         )}
 
         {/* Action Buttons */}
-        {detail.status === 'pending' && (
+        {detail.status === 'pending' && (canApprove || canReject) && (
           <div className="flex gap-3">
-            <button
-              onClick={() => approveMutation.mutate()}
-              disabled={approveMutation.isPending}
-              className="flex-1 rounded-lg bg-success-500 px-4 py-3 font-medium text-white transition-colors hover:bg-success-600 disabled:opacity-50"
-            >
-              {approveMutation.isPending
-                ? t('admin.withdrawals.detail.approving')
-                : t('admin.withdrawals.detail.approve')}
-            </button>
-            <button
-              onClick={() =>
-                navigate(`/admin/withdrawals/${id}/reject`, {
-                  state: {
-                    amountKopeks: detail.amount_kopeks,
-                    username: detail.username,
-                    firstName: detail.first_name,
-                  },
-                })
-              }
-              className="flex-1 rounded-lg bg-error-500 px-4 py-3 font-medium text-white transition-colors hover:bg-error-600"
-            >
-              {t('admin.withdrawals.detail.reject')}
-            </button>
+            {canApprove && (
+              <button
+                onClick={() => approveMutation.mutate()}
+                disabled={approveMutation.isPending}
+                className="flex-1 rounded-lg bg-success-500 px-4 py-3 font-medium text-white transition-colors hover:bg-success-600 disabled:opacity-50"
+              >
+                {approveMutation.isPending
+                  ? t('admin.withdrawals.detail.approving')
+                  : t('admin.withdrawals.detail.approve')}
+              </button>
+            )}
+            {canReject && (
+              <button
+                onClick={() =>
+                  navigate(`/admin/withdrawals/${id}/reject`, {
+                    state: {
+                      amountKopeks: detail.amount_kopeks,
+                      username: detail.username,
+                      firstName: detail.first_name,
+                    },
+                  })
+                }
+                className="flex-1 rounded-lg bg-error-500 px-4 py-3 font-medium text-white transition-colors hover:bg-error-600"
+              >
+                {t('admin.withdrawals.detail.reject')}
+              </button>
+            )}
           </div>
         )}
 
-        {detail.status === 'approved' && (
+        {detail.status === 'approved' && canApprove && (
           <div>
             <button
               onClick={() => completeMutation.mutate()}

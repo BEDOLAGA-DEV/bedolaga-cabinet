@@ -86,6 +86,8 @@ export interface TariffDetail {
   traffic_price_per_gb_kopeks: number;
   min_traffic_gb: number;
   max_traffic_gb: number;
+  // Докупка из общих пакетов (классический режим продаж); не путать с traffic_topup_enabled
+  allow_traffic_topup: boolean;
   // Докупка трафика
   traffic_topup_enabled: boolean;
   traffic_topup_packages: Record<string, number>;
@@ -135,6 +137,8 @@ export interface TariffCreateRequest {
   traffic_price_per_gb_kopeks?: number;
   min_traffic_gb?: number;
   max_traffic_gb?: number;
+  // Докупка из общих пакетов (классический режим продаж); не путать с traffic_topup_enabled
+  allow_traffic_topup?: boolean;
   // Докупка трафика
   traffic_topup_enabled?: boolean;
   traffic_topup_packages?: Record<string, number>;
@@ -189,6 +193,8 @@ export interface TariffUpdateRequest {
   traffic_price_per_gb_kopeks?: number;
   min_traffic_gb?: number;
   max_traffic_gb?: number;
+  // Докупка из общих пакетов (классический режим продаж); не путать с traffic_topup_enabled
+  allow_traffic_topup?: boolean;
   // Докупка трафика
   traffic_topup_enabled?: boolean;
   traffic_topup_packages?: Record<string, number>;

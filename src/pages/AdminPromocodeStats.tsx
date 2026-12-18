@@ -1,3 +1,4 @@
+import { usePermissionStore } from '@/store/permissions';
 import { useParams, useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -66,6 +67,7 @@ const formatDateTime = (date: string | null): string => {
 };
 
 export default function AdminPromocodeStats() {
+  const canEdit = usePermissionStore((state) => state.hasPermission('promocodes:edit'));
   const { t } = useTranslation();
   const { formatPositive } = useCurrency();
   const navigate = useNavigate();
@@ -132,13 +134,15 @@ export default function AdminPromocodeStats() {
             )}
           </div>
         </div>
-        <button
-          onClick={() => navigate(`/admin/promocodes/${id}/edit`)}
-          className="flex items-center justify-center gap-2 rounded-lg bg-accent-500 px-4 py-2 text-on-accent transition-colors hover:bg-accent-600"
-        >
-          <EditIcon />
-          {t('admin.promocodes.modal.edit')}
-        </button>
+        {canEdit && (
+          <button
+            onClick={() => navigate(`/admin/promocodes/${id}/edit`)}
+            className="flex items-center justify-center gap-2 rounded-lg bg-accent-500 px-4 py-2 text-on-accent transition-colors hover:bg-accent-600"
+          >
+            <EditIcon />
+            {t('admin.promocodes.modal.edit')}
+          </button>
+        )}
       </div>
 
       <div className="space-y-6">
