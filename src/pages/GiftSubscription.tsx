@@ -1,3 +1,4 @@
+import PaymentMethodIcon from '@/components/PaymentMethodIcon';
 import PaymentPhoneInput, {
   requiresPaymentPhone,
   isValidPaymentPhone,
@@ -345,7 +346,11 @@ function PaymentMethodCard({
   onSelect: () => void;
   onSelectSubOption: (subOptionId: string) => void;
 }) {
+  const { t } = useTranslation();
   const hasSubOptions = method.sub_options && method.sub_options.length > 1;
+  const description =
+    method.description ||
+    (method.method_id === 'payred' ? t('balance.paymentMethods.payred.description') : null);
 
   return (
     <div
@@ -363,16 +368,16 @@ function PaymentMethodCard({
         onClick={onSelect}
         className="flex w-full items-center gap-4 p-4 text-start"
       >
-        {method.icon_url && (
+        {method.icon_url ? (
           <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-dark-800/50">
             <img src={method.icon_url} alt="" className="h-6 w-6 object-contain" />
           </div>
-        )}
+        ) : method.method_id === 'payred' ? (
+          <PaymentMethodIcon method={method.method_id} className="h-10 w-10 shrink-0" />
+        ) : null}
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium text-dark-100">{method.display_name}</p>
-          {method.description && (
-            <p className="mt-0.5 truncate text-xs text-dark-400">{method.description}</p>
-          )}
+          {description && <p className="mt-0.5 truncate text-xs text-dark-400">{description}</p>}
         </div>
         <div
           className={cn(

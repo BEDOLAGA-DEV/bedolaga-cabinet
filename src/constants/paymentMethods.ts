@@ -5,6 +5,7 @@ export const METHOD_LABELS: Record<string, string> = {
   tribute: 'Tribute',
   cryptobot: 'CryptoBot',
   heleket: 'Heleket',
+  payred: 'Payred',
   yookassa: 'YooKassa',
   mulenpay: 'MulenPay',
   pal24: 'PayPalych',
