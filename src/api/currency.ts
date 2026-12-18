@@ -1,5 +1,5 @@
 // Currency exchange rate API
-// Uses free exchangerate.host API
+// Source: open.er-api.com (free, no key, CORS-enabled); FALLBACK_RATES if it fails.
 
 import axios from 'axios';
 import { FALLBACK_RATES } from '../utils/currencyUnits';
@@ -20,7 +20,7 @@ const CACHE_DURATION = 60 * 60 * 1000; // 1 hour in milliseconds
 
 let cachedRates: CachedRates | null = null;
 
-// Both providers return currency units per RUB; the UI consumes the inverse.
+// open.er-api.com returns currency units per RUB; the UI consumes the inverse.
 function readRates(value: unknown): ExchangeRates | null {
   if (!value || typeof value !== 'object') return null;
   const raw = value as Record<string, unknown>;
@@ -47,21 +47,6 @@ export const currencyApi = {
       return cachedRates.rates;
     }
 
-    // Each source has its own failure boundary: a rejected primary request
-    // must still reach the backup, just like an unsuccessful API response.
-    try {
-      const response = await axios.get('https://api.exchangerate.host/latest', {
-        params: { base: 'RUB', symbols: 'USD,CNY,IRR' },
-      });
-      const rates = response.data?.success ? readRates(response.data.rates) : null;
-      if (rates) {
-        cachedRates = { rates, timestamp: Date.now() };
-        return rates;
-      }
-    } catch {
-      // Continue with the independent backup source.
-    }
-
     try {
       const response = await axios.get('https://open.er-api.com/v6/latest/RUB');
       const rates = readRates(response.data?.rates);
@@ -70,7 +55,7 @@ export const currencyApi = {
         return rates;
       }
     } catch {
-      // Neither source is available; don't cache the transport failure.
+      // Continue with the fallback constants; don't cache transport failure.
     }
     return FALLBACK_RATES;
   },
