@@ -412,6 +412,19 @@
     "subscriptions": "Subscriptions"
   },
   "subscription": {
+    "copies": {
+      "title": "You already have {{name}}",
+      "description": "Renew your current subscription or buy one more — each subscription has its own devices, traffic and connection link.",
+      "renewUntil": "Renew: until {{date}}",
+      "renew": "Renew",
+      "buyAnother": "Buy one more",
+      "choose": "Renew or buy more",
+      "owned": "You have it",
+      "activationQuestion": "You already have this plan. Add the days to your current subscription or activate it as a separate subscription with its own devices, traffic and link?",
+      "addToExisting": "Add to the existing subscription",
+      "addToUntil": "Add to subscription: until {{date}}",
+      "separate": "As a separate subscription"
+    },
     "accounting": {
       "label": "Available traffic",
       "available": "Total remaining",
@@ -9029,7 +9042,7 @@
     "period": "Period",
     "giftMessageLabel": "Message",
     "recipientLabel": "Recipient",
-    "featureDisabled": "Gift feature is temporarily unavailable",
+    "featureDisabled": "Gift feature is unavailable",
     "redirecting": "Redirecting...",
     "pending": {
       "title": "You received a gift!",
@@ -9295,6 +9308,7 @@
     "tariffMismatch": "This subscription requires a plan change. Refresh the page and choose Change plan.",
     "subscriptionSelection": "Select a subscription",
     "tariffRequired": "The subscription has no plan. Choose a plan first.",
+    "maxSubscriptionsReached": "You have reached the maximum number of subscriptions. Renew one of your existing ones.",
     "validation": {
       "missing": "This field is required",
       "integer": "Enter a whole number",

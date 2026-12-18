@@ -47,6 +47,9 @@ const literalKeys = new Map<string, string>([
   ['Platega recurrent disabled', 'recurringDisabled'],
   ['Lava recurrent disabled', 'recurringDisabled'],
   ['Cashera recurrent disabled', 'recurringDisabled'],
+  // Recurrent checkouts answer the copy limit as a bare code (ValueError → 400).
+  ['max_subscriptions_reached', 'maxSubscriptionsReached'],
+  ['Maximum number of subscriptions reached', 'maxSubscriptionsReached'],
 ]);
 
 // Excludes maintenance/blacklisted (operator reasons), generic provider codes,
@@ -70,6 +73,7 @@ const codeKeys = new Map<string, string>([
   ['subscription_tariff_mismatch', 'tariffMismatch'],
   ['subscription_selection_required', 'subscriptionSelection'],
   ['tariff_required', 'tariffRequired'],
+  ['max_subscriptions_reached', 'maxSubscriptionsReached'],
 ]);
 
 // Closed field-label map: backend paths never become arbitrary translation keys.
