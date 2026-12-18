@@ -57,7 +57,7 @@ type OpenPanel = 'traffic' | 'devices' | 'reduce' | 'servers' | 'devicesList' | 
  * перенос платёжных мутаций. Строка «Все настройки подписки» ведёт туда, так
  * что ничего не становится недоступным.
  */
-export default function SubscriptionLite() {
+export default function SubscriptionLite({ devicesOnly = false }: { devicesOnly?: boolean }) {
   const userId = useAuthStore((state) => state.user?.id);
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -103,7 +103,7 @@ export default function SubscriptionLite() {
   const { data: connectionLink, isLoading: isConnectionLinkLoading } = useQuery({
     queryKey: ['connection-link', subscriptionId, userId],
     queryFn: () => subscriptionApi.getConnectionLink(subscriptionId),
-    enabled: Boolean(subscription),
+    enabled: Boolean(subscription) && !devicesOnly,
     retry: false,
   });
   const canonicalConnectionUrl = useMemo(
@@ -134,7 +134,7 @@ export default function SubscriptionLite() {
     return () => window.clearTimeout(timer);
   }, [copied]);
 
-  if (isError) {
+  if (isError || (devicesOnly && !isLoading && !subscription)) {
     return (
       <div className="mx-auto w-full max-w-lg pt-8">
         <div role="alert">
@@ -182,6 +182,71 @@ export default function SubscriptionLite() {
     purchaseOptions,
     isDark,
   };
+
+  const deviceLimitRows = (
+    <>
+      {panel === 'devices' ? (
+        <div className="py-4">
+          <DeviceTopupSheet
+            {...sheetProps}
+            devicesToAdd={devicesToAdd}
+            onDevicesToAddChange={setDevicesToAdd}
+          />
+        </div>
+      ) : (
+        showsAddons && (
+          <LiteRow
+            label={t('lite.rows.buyDevices', 'Докупить устройства')}
+            value={
+              subscription.device_limit > 0
+                ? t('lite.rows.devicesValue', '{{used}} из {{total}}', {
+                    used: devices?.total ?? 0,
+                    total: subscription.device_limit,
+                  })
+                : undefined
+            }
+            onClick={() => setPanel('devices')}
+          />
+        )
+      )}
+
+      {panel === 'reduce' ? (
+        <div className="py-4">
+          <DeviceReductionSheet
+            open
+            onOpen={() => {}}
+            onClose={() => setPanel(null)}
+            subscriptionPresent={Boolean(subscription)}
+            subscriptionId={subscriptionId}
+            targetDeviceLimit={targetDeviceLimit}
+            onTargetDeviceLimitChange={setTargetDeviceLimit}
+            isDark={isDark}
+          />
+        </div>
+      ) : (
+        showsAddons && (
+          <LiteRow
+            label={t('lite.rows.reduceDevices', 'Уменьшить число устройств')}
+            onClick={() => setPanel('reduce')}
+          />
+        )
+      )}
+    </>
+  );
+
+  if (devicesOnly) {
+    return (
+      <div className="mx-auto w-full max-w-lg space-y-5 pt-4">
+        <DevicesPanel subscription={subscription} subscriptionId={subscriptionId} standalone />
+        {showsAddons && <LiteRowGroup>{deviceLimitRows}</LiteRowGroup>}
+        {canReissueLink(subscription) && (
+          <div className="border-t border-dark-700/40 pt-5">
+            <ReissueLinkButton subscription={subscription} subscriptionId={subscriptionId} />
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto w-full max-w-lg">
@@ -267,52 +332,7 @@ export default function SubscriptionLite() {
             )
           )}
 
-          {panel === 'devices' ? (
-            <div className="py-4">
-              <DeviceTopupSheet
-                {...sheetProps}
-                devicesToAdd={devicesToAdd}
-                onDevicesToAddChange={setDevicesToAdd}
-              />
-            </div>
-          ) : (
-            showsAddons && (
-              <LiteRow
-                label={t('lite.rows.buyDevices', 'Докупить устройства')}
-                value={
-                  subscription.device_limit > 0
-                    ? t('lite.rows.devicesValue', '{{used}} из {{total}}', {
-                        used: devices?.total ?? 0,
-                        total: subscription.device_limit,
-                      })
-                    : undefined
-                }
-                onClick={() => setPanel('devices')}
-              />
-            )
-          )}
-
-          {panel === 'reduce' ? (
-            <div className="py-4">
-              <DeviceReductionSheet
-                open
-                onOpen={() => {}}
-                onClose={() => setPanel(null)}
-                subscriptionPresent={Boolean(subscription)}
-                subscriptionId={subscriptionId}
-                targetDeviceLimit={targetDeviceLimit}
-                onTargetDeviceLimitChange={setTargetDeviceLimit}
-                isDark={isDark}
-              />
-            </div>
-          ) : (
-            showsAddons && (
-              <LiteRow
-                label={t('lite.rows.reduceDevices', 'Уменьшить число устройств')}
-                onClick={() => setPanel('reduce')}
-              />
-            )
-          )}
+          {deviceLimitRows}
 
           {panel === 'servers' ? (
             <div className="py-4">

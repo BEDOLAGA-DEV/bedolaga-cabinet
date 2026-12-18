@@ -820,6 +820,7 @@ export interface SavedCard {
 }
 
 export interface SavedCardsResponse {
+  topup_enabled?: boolean;
   cards: SavedCard[];
   recurrent_enabled: boolean;
 }
