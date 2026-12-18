@@ -1149,6 +1149,7 @@
         "trial_subscription_exists": "您已有订阅，因此无法使用此试用优惠码",
         "trial_provisioning_failed": "暂时无法开通试用，请稍后再试",
         "user_not_found": "用户不存在",
+        "too_many_attempts": "优惠码尝试次数过多，请稍后再试",
         "server_error": "服务器错误"
       },
       "daysLeft": "剩余天数：{{count}}",

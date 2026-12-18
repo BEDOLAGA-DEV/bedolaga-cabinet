@@ -1197,6 +1197,7 @@
         "trial_subscription_exists": "You already have a subscription, so this trial code can't be applied",
         "trial_provisioning_failed": "Couldn't provision the trial right now, please try again later",
         "user_not_found": "User not found",
+        "too_many_attempts": "Too many promo code attempts. Please try again later",
         "server_error": "Server error"
       },
       "daysLeft": "Days left: {{count}}",
