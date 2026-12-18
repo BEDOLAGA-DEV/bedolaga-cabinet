@@ -353,7 +353,12 @@ export default function TelegramLoginButton({ referralCode }: TelegramLoginButto
             expireTimeoutRef.current = null;
           }
           setDeepLinkPolling(false);
-          setDeepLinkError(t('common.error'));
+          // 403: the account may not sign in via a bot link (administrators).
+          setDeepLinkError(
+            isAxiosError(err) && err.response?.status === 403
+              ? getLocalizedApiErrorMessage(err, t('common.error'), t)
+              : t('common.error'),
+          );
         } finally {
           pollInFlightRef.current = false;
         }

@@ -41,4 +41,5 @@ export const AUTH_ERROR_LITERAL_KEYS: ReadonlyArray<readonly [string, string]> =
   ['Failed to exchange authorization code', 'auth039'],
   ['Failed to fetch user information from provider', 'auth040'],
   ['OAuth state was initiated for account linking, not login', 'auth041'],
+  ['Administrator accounts cannot sign in via a bot link. Please sign in via Telegram.', 'auth042'],
 ];

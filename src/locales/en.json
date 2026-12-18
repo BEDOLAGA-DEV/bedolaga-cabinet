@@ -8577,7 +8577,13 @@
     "emailMergeCodeDescription": "This email already belongs to another account. We sent a code to it — enter it to confirm ownership and merge the accounts.",
     "emailMergeCodeLabel": "Code from the email",
     "emailMergeConfirm": "Confirm and merge",
-    "emailMergeCodeInvalid": "Invalid or expired code"
+    "emailMergeCodeInvalid": "Invalid or expired code",
+    "sessions": {
+      "title": "Sessions",
+      "logoutAll": "Sign out of all sessions",
+      "logoutAllDescription": "Ends the cabinet sign-in on every device, this one included. You can sign in again afterwards.",
+      "logoutAllConfirm": "Sign out of the cabinet on every device, this one included?"
+    }
   },
   "theme": {
     "colors": "Theme Colors",
@@ -10113,7 +10119,8 @@
     "tariffServersUnavailable": "Servers for this tariff are currently unavailable. Choose another tariff or contact support.",
     "subscriptionNotActive": "Subscription is not active (status: {{status}}). Cannot switch tariff.",
     "user091": "Invalid answer format",
-    "user092": "Could not process the answer, please try again"
+    "user092": "Could not process the answer, please try again",
+    "auth042": "Administrator accounts cannot sign in via a bot link. Please sign in via Telegram."
   },
   "apiResults": {
     "emptyNode": "Empty node",

@@ -5,8 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { QRCodeSVG } from 'qrcode.react';
 import { landingApi } from '../api/landings';
-import { authApi } from '../api/auth';
-import { useAuthStore } from '../store/auth';
+import { useAutoLogin, useRetainedAutoLoginToken } from '../hooks/useAutoLogin';
 import { copyToClipboard } from '../utils/clipboard';
 import { CheckIcon, ClipboardIcon, ClockIcon, ExclamationIcon } from '@/components/icons';
 import { Spinner } from '@/components/ui/Spinner';
@@ -95,7 +94,7 @@ function CabinetCredentialsState({
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { setTokens, setUser, checkAdminStatus } = useAuthStore();
+  const autoLogin = useAutoLogin();
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [loginError, setLoginError] = useState(false);
 
@@ -106,17 +105,17 @@ function CabinetCredentialsState({
     }
     setIsLoggingIn(true);
     setLoginError(false);
-    try {
-      const response = await authApi.autoLogin(autoLoginToken);
-      setTokens(response.access_token, response.refresh_token);
-      setUser(response.user);
-      await checkAdminStatus();
+    const outcome = await autoLogin(autoLoginToken);
+    if (outcome === 'signed-in') {
       navigate('/');
-    } catch {
+    } else if (outcome === 'expired') {
+      // Single use, 15 minutes: past that, sign in with the email and password.
+      navigate('/login');
+    } else {
       setLoginError(true);
       setIsLoggingIn(false);
     }
-  }, [autoLoginToken, navigate, setTokens, setUser, checkAdminStatus]);
+  }, [autoLoginToken, autoLogin, navigate]);
 
   return (
     <motion.div
@@ -335,7 +334,7 @@ function PendingActivationState({
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { setTokens, setUser, checkAdminStatus } = useAuthStore();
+  const autoLogin = useAutoLogin();
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   const handleGoToCabinet = useCallback(async () => {
@@ -344,17 +343,10 @@ function PendingActivationState({
       return;
     }
     setIsLoggingIn(true);
-    try {
-      const response = await authApi.autoLogin(autoLoginToken);
-      setTokens(response.access_token, response.refresh_token);
-      setUser(response.user);
-      await checkAdminStatus();
-      navigate('/');
-    } catch {
-      setIsLoggingIn(false);
-      navigate('/login');
-    }
-  }, [autoLoginToken, navigate, setTokens, setUser, checkAdminStatus]);
+    const outcome = await autoLogin(autoLoginToken);
+    if (outcome !== 'signed-in') setIsLoggingIn(false);
+    navigate(outcome === 'signed-in' ? '/' : '/login');
+  }, [autoLoginToken, autoLogin, navigate]);
 
   return (
     <motion.div
@@ -733,6 +725,9 @@ export default function PurchaseSuccess() {
     }
   }, [token, queryClient]);
 
+  // Handed out once and cleared on the server: later polls carry null.
+  const autoLoginToken = useRetainedAutoLoginToken(purchaseStatus?.auto_login_token);
+
   const isSuccess = purchaseStatus?.status === 'delivered';
 
   // Fire analytics goal on successful delivery (once per purchase).
@@ -804,7 +799,7 @@ export default function PurchaseSuccess() {
           <CabinetCredentialsState
             cabinetEmail={purchaseStatus.cabinet_email!}
             cabinetPassword={purchaseStatus.cabinet_password}
-            autoLoginToken={purchaseStatus.auto_login_token}
+            autoLoginToken={autoLoginToken}
             tariffName={purchaseStatus.tariff_name}
             periodDays={purchaseStatus.period_days}
           />
@@ -841,7 +836,7 @@ export default function PurchaseSuccess() {
               isGift={purchaseStatus.is_gift}
               isActivating={isActivating}
               onActivate={handleActivate}
-              autoLoginToken={purchaseStatus.auto_login_token}
+              autoLoginToken={autoLoginToken}
             />
             {activationError && (
               <p className="text-center text-sm text-error-400">{t('landing.activationFailed')}</p>

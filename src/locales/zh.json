@@ -8170,7 +8170,13 @@
     "emailMergeCodeDescription": "该邮箱已属于另一个账户。我们已向其发送验证码——请输入以确认所有权并合并账户。",
     "emailMergeCodeLabel": "邮件中的验证码",
     "emailMergeConfirm": "确认并合并",
-    "emailMergeCodeInvalid": "验证码无效或已过期"
+    "emailMergeCodeInvalid": "验证码无效或已过期",
+    "sessions": {
+      "title": "会话",
+      "logoutAll": "退出所有会话",
+      "logoutAllDescription": "将在所有设备（包括本设备）上退出个人中心。之后可以重新登录。",
+      "logoutAllConfirm": "要在所有设备（包括本设备）上退出个人中心吗？"
+    }
   },
   "theme": {
     "colors": "主题颜色",
@@ -9985,7 +9991,8 @@
     "tariffServersUnavailable": "此套餐的服务器暂不可用，请选择其他套餐或联系支持。",
     "subscriptionNotActive": "订阅未处于有效状态（状态：{{status}}），无法更换套餐。",
     "user091": "答案格式无效",
-    "user092": "无法处理答案，请重试"
+    "user092": "无法处理答案，请重试",
+    "auth042": "管理员账户不能通过机器人链接登录。请通过 Telegram 登录。"
   },
   "apiResults": {
     "emptyNode": "空节点",

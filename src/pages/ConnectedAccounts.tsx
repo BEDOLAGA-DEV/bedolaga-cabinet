@@ -15,7 +15,7 @@ import { getErrorDetail, saveLinkOAuthState } from '../utils/oauth';
 import { getApiErrorMessage } from '../utils/api-error';
 import { getTelegramInitData } from '../hooks/useTelegramSDK';
 import { usePlatform, useIsTelegram } from '@/platform/hooks/usePlatform';
-import { useAuthStore } from '../store/auth';
+import { applyReissuedSession, useAuthStore } from '../store/auth';
 import { isValidEmail } from '../utils/validation';
 import type { LinkedProvider } from '../types';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
@@ -390,7 +390,12 @@ export default function ConnectedAccounts() {
   }, [data, waitingExternalLink, showToast, t]);
 
   const unlinkMutation = useMutation({
-    mutationFn: (provider: string) => authApi.unlinkProvider(provider),
+    mutationFn: async (provider: string) => {
+      const response = await authApi.unlinkProvider(provider);
+      // Unlinking ends every session; continue with the one issued for this client.
+      applyReissuedSession(response.session);
+      return response;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['linked-providers'] });
       showToast({

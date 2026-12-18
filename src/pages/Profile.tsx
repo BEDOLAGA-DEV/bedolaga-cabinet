@@ -3,11 +3,11 @@ import { uiLocale } from '@/utils/uiLocale';
 import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { usePlatform } from '@/platform';
+import { useDestructiveConfirm, usePlatform } from '@/platform';
 import { copyToClipboard } from '@/utils/clipboard';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useAuthStore } from '../store/auth';
+import { applyReissuedSession, useAuthStore } from '../store/auth';
 import { displayName } from '../utils/displayName';
 import { authApi } from '../api/auth';
 import { isValidEmail } from '../utils/validation';
@@ -34,7 +34,10 @@ export default function Profile() {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
   const setUser = useAuthStore((state) => state.setUser);
+  const logout = useAuthStore((state) => state.logout);
   const queryClient = useQueryClient();
+  const confirmDestructive = useDestructiveConfirm();
+  const [logoutAllError, setLogoutAllError] = useState<string | null>(null);
 
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -154,7 +157,12 @@ export default function Profile() {
   });
 
   const verifyEmailChangeMutation = useMutation({
-    mutationFn: (verificationCode: string) => authApi.verifyEmailChange(verificationCode),
+    mutationFn: async (verificationCode: string) => {
+      const response = await authApi.verifyEmailChange(verificationCode);
+      // The change ends every session; continue with the one issued for this client.
+      applyReissuedSession(response.session);
+      return response;
+    },
     onSuccess: async () => {
       setChangeError(null);
       setChangeEmailStep('success');
@@ -174,6 +182,28 @@ export default function Profile() {
       }
     },
   });
+
+  const logoutAllMutation = useMutation({
+    mutationFn: authApi.logoutAll,
+    onSuccess: () => {
+      // The server has already ended this session too: only clear local state.
+      logout({ skipServer: true });
+      queryClient.clear();
+      navigate('/login', { replace: true });
+    },
+    onError: (err: unknown) => {
+      setLogoutAllError(getLocalizedApiErrorMessage(err, t('common.error'), t));
+    },
+  });
+
+  const handleLogoutAll = async () => {
+    setLogoutAllError(null);
+    const confirmed = await confirmDestructive(
+      t('profile.sessions.logoutAllConfirm'),
+      t('profile.sessions.logoutAll'),
+    );
+    if (confirmed) logoutAllMutation.mutate();
+  };
 
   // Auto-focus inputs on step change (skip on Telegram — keyboard hides bottom nav)
   const { platform: profilePlatform, openTelegramLink } = usePlatform();
@@ -736,6 +766,33 @@ export default function Profile() {
             </div>
           ) : (
             <p className="text-dark-400">{t('profile.notifications.unavailable')}</p>
+          )}
+        </Card>
+      </motion.div>
+
+      {/* Sessions */}
+      <motion.div variants={staggerItem}>
+        <Card>
+          <h2 className="mb-2 text-lg font-semibold text-dark-100">
+            {t('profile.sessions.title')}
+          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="min-w-0 flex-1 basis-48 text-sm text-dark-400">
+              {t('profile.sessions.logoutAllDescription')}
+            </p>
+            <Button
+              variant="secondary"
+              className="shrink-0 whitespace-nowrap"
+              onClick={handleLogoutAll}
+              loading={logoutAllMutation.isPending}
+            >
+              {t('profile.sessions.logoutAll')}
+            </Button>
+          </div>
+          {logoutAllError && (
+            <p role="alert" className="mt-3 text-sm text-error-400">
+              {logoutAllError}
+            </p>
           )}
         </Card>
       </motion.div>

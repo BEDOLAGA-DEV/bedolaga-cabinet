@@ -5,6 +5,7 @@ import { useQuery, useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { landingApi, type GiftClaimResult } from '../api/landings';
+import { useAutoLogin, useRetainedAutoLoginToken } from '../hooks/useAutoLogin';
 
 import { copyToClipboard } from '@/utils/clipboard';
 import { Spinner } from '@/components/ui/Spinner';
@@ -40,6 +41,28 @@ export default function GiftClaim() {
   const [claimError, setClaimError] = useState<string | null>(null);
   const [result, setResult] = useState<GiftClaimResult | null>(null);
   const [copied, setCopied] = useState(false);
+  // The claim response carries the auto-login token once (single use, 15 minutes).
+  const autoLoginToken = useRetainedAutoLoginToken(result?.auto_login_token);
+  const autoLogin = useAutoLogin();
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [loginFailed, setLoginFailed] = useState(false);
+
+  const signInWithToken = async (value: string) => {
+    setIsLoggingIn(true);
+    setLoginFailed(false);
+    const outcome = await autoLogin(value);
+    if (outcome === 'signed-in') {
+      navigate('/', { replace: true });
+      return;
+    }
+    setIsLoggingIn(false);
+    if (outcome === 'expired') {
+      // The token was used or has expired: sign in the usual way.
+      navigate('/login');
+      return;
+    }
+    setLoginFailed(true);
+  };
 
   const {
     data: gift,
@@ -63,12 +86,9 @@ export default function GiftClaim() {
   const claimMutation = useMutation({
     mutationFn: () => landingApi.claimGift(token!, email.trim()),
     onSuccess: (res) => {
-      // One-click cabinet login for a fresh email account; otherwise show the link.
-      if (res.auto_login_token) {
-        navigate(`/auto-login?token=${encodeURIComponent(res.auto_login_token)}`);
-        return;
-      }
       setResult(res);
+      // One-click cabinet login for a fresh email account; otherwise show the link.
+      if (res.auto_login_token) void signInWithToken(res.auto_login_token);
     },
     onError: (err) => {
       setClaimError(
@@ -184,6 +204,30 @@ export default function GiftClaim() {
           <h1 className="text-xl font-bold text-dark-50">
             {t('landing.giftClaim.successTitle', 'Gift activated!')}
           </h1>
+          {autoLoginToken && (
+            <>
+              <button
+                type="button"
+                onClick={() => void signInWithToken(autoLoginToken)}
+                disabled={isLoggingIn}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent-500 px-4 py-3 text-sm font-bold text-on-accent transition-all hover:bg-accent-400 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isLoggingIn ? (
+                  <>
+                    <Spinner className="h-4 w-4" />
+                    {t('landing.autoLoginProcessing')}
+                  </>
+                ) : (
+                  t('landing.goToCabinet')
+                )}
+              </button>
+              {loginFailed && (
+                <p role="alert" className="text-xs text-error-400">
+                  {t('landing.autoLoginFailed')}
+                </p>
+              )}
+            </>
+          )}
           {result.subscription_url && (
             <>
               <p className="text-sm text-dark-300">
