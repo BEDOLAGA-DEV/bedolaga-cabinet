@@ -107,6 +107,9 @@ const AdminRaffleStats = lazyWithRetry(() => import('./pages/AdminRaffleStats'))
 const AdminRaffleParticipants = lazyWithRetry(() => import('./pages/AdminRaffleParticipants'));
 const AdminRaffleAccruals = lazyWithRetry(() => import('./pages/AdminRaffleAccruals'));
 const AdminRaffleDraw = lazyWithRetry(() => import('./pages/AdminRaffleDraw'));
+const AdminRaffleLive = lazyWithRetry(() => import('./pages/AdminRaffleLive'));
+const AdminRaffleLiveContacts = lazyWithRetry(() => import('./pages/AdminRaffleLiveContacts'));
+const AdminRaffleLiveProfile = lazyWithRetry(() => import('./pages/AdminRaffleLiveProfile'));
 const AdminTariffs = lazyWithRetry(() => import('./pages/AdminTariffs'));
 const AdminTariffCreate = lazyWithRetry(() => import('./pages/AdminTariffCreate'));
 const AdminServers = lazyWithRetry(() => import('./pages/AdminServers'));
@@ -873,6 +876,44 @@ function App() {
             <PermissionRoute permission="raffle:read">
               <LazyPage>
                 <AdminRaffleDraw />
+              </LazyPage>
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="/admin/raffles/:id/live"
+          element={
+            <PermissionRoute permission="raffle:draw" withLayout={false}>
+              <LazyPage>
+                <AdminRaffleLive />
+              </LazyPage>
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="/admin/raffles/:id/live/contacts/:lookupId"
+          element={
+            <PermissionRoute
+              permissions={['raffle:draw', 'raffle:pii']}
+              requireAll
+              withLayout={false}
+            >
+              <LazyPage>
+                <AdminRaffleLiveContacts />
+              </LazyPage>
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="/admin/raffles/:id/live/profile/:lookupId"
+          element={
+            <PermissionRoute
+              permissions={['raffle:pii', 'users:read']}
+              requireAll
+              withLayout={false}
+            >
+              <LazyPage>
+                <AdminRaffleLiveProfile />
               </LazyPage>
             </PermissionRoute>
           }
