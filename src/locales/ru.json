@@ -6166,6 +6166,7 @@
           "deviceLimitHint": "Максимум по тарифу: {{max}}",
           "removePackage": "Убрать пакет",
           "purchasedExtra": "докуплено {{gb}} ГБ",
+          "panelCounter": "Счётчик панели: {{gb}} ГБ",
           "periodDays": "{{count}} д",
           "noNodeUsage": "За этот период трафика по нодам не было",
           "deviceSince": "с {{date}}",

@@ -5114,6 +5114,7 @@
           "deviceLimitHint": "套餐上限：{{max}}",
           "removePackage": "移除流量包",
           "purchasedExtra": "已加购 {{gb}} GB",
+          "panelCounter": "面板计数器：{{gb}} GB",
           "periodDays": "{{count}}天",
           "noNodeUsage": "该时段没有节点流量",
           "deviceSince": "自 {{date}}",

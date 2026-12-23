@@ -5170,6 +5170,7 @@
           "deviceLimitHint": "حداکثر تعرفه: {{max}}",
           "removePackage": "حذف بسته",
           "purchasedExtra": "{{gb}} گیگ خریداری‌شده",
+          "panelCounter": "شمارنده پنل: {{gb}} گیگ",
           "periodDays": "{{count}} روز",
           "noNodeUsage": "در این بازه ترافیکی روی نودها نبود",
           "deviceSince": "از {{date}}",

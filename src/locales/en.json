@@ -6216,6 +6216,7 @@
           "deviceLimitHint": "Plan maximum: {{max}}",
           "removePackage": "Remove package",
           "purchasedExtra": "{{gb}} GB purchased",
+          "panelCounter": "Panel counter: {{gb}} GB",
           "periodDays": "{{count}}d",
           "noNodeUsage": "No node traffic in this period",
           "deviceSince": "since {{date}}",
