@@ -13,6 +13,12 @@ interface PermissionRouteProps {
   permissions?: string[];
   /** When true, ALL listed permissions are required instead of ANY */
   requireAll?: boolean;
+  /**
+   * false — страница без админского layout (меню, шапка). Нужна эфирной панели
+   * розыгрыша: её вкладку показывают зрителям, и в ней не должно быть ничего,
+   * кроме номеров.
+   */
+  withLayout?: boolean;
 }
 
 export function PermissionRoute({
@@ -20,6 +26,7 @@ export function PermissionRoute({
   permission,
   permissions,
   requireAll = false,
+  withLayout = true,
 }: PermissionRouteProps) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isLoading = useAuthStore((state) => state.isLoading);
@@ -66,5 +73,6 @@ export function PermissionRoute({
     }
   }
 
+  if (!withLayout) return children;
   return <Layout>{children}</Layout>;
 }
