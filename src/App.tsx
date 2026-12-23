@@ -100,6 +100,13 @@ const AdminSettings = lazyWithRetry(() => import('./pages/AdminSettings'));
 const AdminGraceAccess = lazyWithRetry(() => import('./pages/AdminGraceAccess'));
 const AdminApps = lazyWithRetry(() => import('./pages/AdminApps'));
 const AdminWheel = lazyWithRetry(() => import('./pages/AdminWheel'));
+const AdminRaffles = lazyWithRetry(() => import('./pages/AdminRaffles'));
+const AdminRaffleHistory = lazyWithRetry(() => import('./pages/AdminRaffleHistory'));
+const AdminRaffleEdit = lazyWithRetry(() => import('./pages/AdminRaffleEdit'));
+const AdminRaffleStats = lazyWithRetry(() => import('./pages/AdminRaffleStats'));
+const AdminRaffleParticipants = lazyWithRetry(() => import('./pages/AdminRaffleParticipants'));
+const AdminRaffleAccruals = lazyWithRetry(() => import('./pages/AdminRaffleAccruals'));
+const AdminRaffleDraw = lazyWithRetry(() => import('./pages/AdminRaffleDraw'));
 const AdminTariffs = lazyWithRetry(() => import('./pages/AdminTariffs'));
 const AdminTariffCreate = lazyWithRetry(() => import('./pages/AdminTariffCreate'));
 const AdminServers = lazyWithRetry(() => import('./pages/AdminServers'));
@@ -786,6 +793,86 @@ function App() {
             <PermissionRoute permission="wheel:read">
               <LazyPage>
                 <AdminWheel />
+              </LazyPage>
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="/admin/raffles"
+          element={
+            <PermissionRoute permission="raffle:read">
+              <LazyPage>
+                <AdminRaffles />
+              </LazyPage>
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="/admin/raffles/history"
+          element={
+            <PermissionRoute permission="raffle:read">
+              <LazyPage>
+                <AdminRaffleHistory />
+              </LazyPage>
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="/admin/raffles/create"
+          element={
+            <PermissionRoute permission="raffle:edit">
+              <LazyPage>
+                <AdminRaffleEdit />
+              </LazyPage>
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="/admin/raffles/:id"
+          element={
+            <PermissionRoute permission="raffle:read">
+              <LazyPage>
+                <AdminRaffleEdit />
+              </LazyPage>
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="/admin/raffles/:id/stats"
+          element={
+            <PermissionRoute permission="raffle:read">
+              <LazyPage>
+                <AdminRaffleStats />
+              </LazyPage>
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="/admin/raffles/:id/participants"
+          element={
+            <PermissionRoute permission="raffle:read">
+              <LazyPage>
+                <AdminRaffleParticipants />
+              </LazyPage>
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="/admin/raffles/:id/accruals"
+          element={
+            <PermissionRoute permission="raffle:read">
+              <LazyPage>
+                <AdminRaffleAccruals />
+              </LazyPage>
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="/admin/raffles/:id/draw"
+          element={
+            <PermissionRoute permission="raffle:read">
+              <LazyPage>
+                <AdminRaffleDraw />
               </LazyPage>
             </PermissionRoute>
           }
