@@ -72,6 +72,10 @@ const Contests = lazyWithRetry(() => import('./pages/Contests'));
 const Polls = lazyWithRetry(() => import('./pages/Polls'));
 const Info = lazyWithRetry(() => import('./pages/Info'));
 const Wheel = lazyWithRetry(() => import('./pages/Wheel'));
+const Raffles = lazyWithRetry(() => import('./pages/Raffles'));
+const RaffleDetail = lazyWithRetry(() => import('./pages/RaffleDetail'));
+const RaffleTickets = lazyWithRetry(() => import('./pages/RaffleTickets'));
+const RaffleProfile = lazyWithRetry(() => import('./pages/RaffleProfile'));
 const GiftSubscription = lazyWithRetry(() => import('./pages/GiftSubscription'));
 const GiftResult = lazyWithRetry(() => import('./pages/GiftResult'));
 const Connection = lazyWithRetry(() => import('./pages/Connection'));
@@ -597,6 +601,46 @@ function App() {
             <ProtectedRoute>
               <LazyPage>
                 <Wheel />
+              </LazyPage>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/raffles"
+          element={
+            <ProtectedRoute>
+              <LazyPage>
+                <Raffles />
+              </LazyPage>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/raffles/profile"
+          element={
+            <ProtectedRoute>
+              <LazyPage>
+                <RaffleProfile />
+              </LazyPage>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/raffles/:id"
+          element={
+            <ProtectedRoute>
+              <LazyPage>
+                <RaffleDetail />
+              </LazyPage>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/raffles/:id/tickets"
+          element={
+            <ProtectedRoute>
+              <LazyPage>
+                <RaffleTickets />
               </LazyPage>
             </ProtectedRoute>
           }
