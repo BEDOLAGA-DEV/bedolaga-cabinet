@@ -9,6 +9,7 @@ import type {
   OAuthProvider,
   RegisterResponse,
   ServerCompleteResponse,
+  ServerConfirmResponse,
   TokenResponse,
   User,
   UserAvatarResponse,
@@ -349,6 +350,15 @@ export const authApi = {
         state,
         device_id: deviceId,
       },
+    );
+    return response.data;
+  },
+
+  /** Finish a link opened in the external browser with the code that browser showed. */
+  linkServerConfirm: async (state: string, code: string): Promise<ServerConfirmResponse> => {
+    const response = await apiClient.post<ServerConfirmResponse>(
+      '/cabinet/auth/account/link/server-confirm',
+      { state, code },
     );
     return response.data;
   },

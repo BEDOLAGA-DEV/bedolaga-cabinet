@@ -43,7 +43,7 @@ export interface SubscriptionTabActions extends SubscriptionCardActions {
   renameDevice: (hwid: string, name: string) => Promise<boolean>;
   deleteDevice: (hwid: string) => Promise<boolean>;
   resetDevices: () => Promise<boolean>;
-  syncFromPanel: () => Promise<boolean>;
+  syncFromPanel: (allowUnconfirmedEmail?: boolean) => Promise<boolean>;
   syncToPanel: () => Promise<boolean>;
 }
 

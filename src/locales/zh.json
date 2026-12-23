@@ -299,7 +299,9 @@
     "continueWithDiscord": "通过 Discord 继续",
     "continueWithVk": "通过 VK 继续",
     "oauthError": "授权被拒绝或失败",
-    "oauthExpired": "OAuth 会话已过期。请重试。"
+    "oauthExpired": "OAuth 会话已过期。请重试。",
+    "emailConfirmedSetPassword": "邮箱已验证。之前设置的密码已失效，请通过“忘记密码”设置新密码。",
+    "passwordResetSessionsClosed": "密码已更改。账户的所有登录均已关闭，请在所有设备上重新登录。"
   },
   "emailVerification": {
     "title": "邮箱验证",
@@ -309,7 +311,8 @@
     "successMessage": "您的邮箱已成功验证。现在您可以使用邮箱和密码登录。",
     "redirecting": "正在跳转到个人中心...",
     "failed": "验证失败",
-    "goToLogin": "前往登录"
+    "goToLogin": "前往登录",
+    "signInAgain": "通过 Telegram 或社交账号登录"
   },
   "dashboard": {
     "title": "个人中心",
@@ -994,6 +997,11 @@
       "title": "连接地址",
       "search": "搜索地址",
       "empty": "未找到地址"
+    },
+    "copies": {
+      "activationQuestion": "您已拥有此套餐。将天数添加到现有订阅，还是作为拥有自己设备、流量和链接的单独订阅激活？",
+      "addToUntil": "添加到订阅：至 {{date}}",
+      "separate": "作为单独的订阅"
     }
   },
   "balance": {
@@ -5766,7 +5774,8 @@
         "roleLevel": "该用户的角色与您同级或更高，无法更改",
         "trafficPanelUnavailable": "未添加流量：面板不可用。请稍后再试",
         "trafficAccountingConflict": "未添加流量：订阅的流量记录与面板不一致。请将订阅与面板同步后重试",
-        "subscriptionChanged": "订阅在续期过程中发生了变化。请刷新后重试"
+        "subscriptionChanged": "订阅在续期过程中发生了变化。请刷新后重试",
+        "panelMatchedByUnconfirmedEmail": "面板账户仅通过用户未验证的邮箱找到，可能属于他人。"
       },
       "moreTariffs": "另有 {{count}} 个"
     },
@@ -7985,7 +7994,9 @@
     "dashboard": {
       "nodeUptime": "运行时间：{{uptime}}"
     },
-    "tariffSummary": "{{name}}（{{traffic}} GB，设备数：{{devices}}）"
+    "tariffSummary": "{{name}}（{{traffic}} GB，设备数：{{devices}}）",
+    "syncUnconfirmedEmailWarning": "面板账户仅通过用户未验证的邮箱找到，可能属于他人。",
+    "syncBindAnyway": "仍然绑定"
   },
   "adminUpdates": {
     "title": "更新",
@@ -8191,7 +8202,7 @@
       "returnToTelegram": "返回 Telegram 继续操作",
       "openTelegram": "打开 Telegram",
       "continueInBrowser": "请在打开的浏览器中继续授权",
-      "pollingTimeout": "授权检查超时。如果您已完成关联，请刷新页面。",
+      "pollingTimeout": "确认绑定的时间已过。请重新开始绑定。",
       "providers": {
         "telegram": "Telegram",
         "email": "邮箱",
@@ -8200,7 +8211,13 @@
         "discord": "Discord",
         "vk": "VK"
       },
-      "backToAccounts": "返回账户列表"
+      "backToAccounts": "返回账户列表",
+      "linkConfirmCodeTitle": "绑定确认码",
+      "linkConfirmCodeText": "请返回开始绑定的应用并输入此代码。如果您没有发起绑定 {{email}}，请关闭此页面，不要把代码告诉任何人。",
+      "linkConfirmCodeTextNoEmail": "请返回开始绑定的应用并输入此代码。如果您没有发起绑定，请关闭此页面，不要把代码告诉任何人。",
+      "linkConfirmEnterCode": "输入浏览器中显示的代码",
+      "linkConfirm": "确认",
+      "linkConfirmInvalid": "代码错误或已过期。请重新开始绑定。"
     },
     "emailMergePasswordRequired": "该邮箱已属于另一个账户。要合并账户，请输入该账户的密码。",
     "emailMergeCodeSent": "确认码已发送至该邮箱。",
@@ -8213,7 +8230,11 @@
       "logoutAll": "退出所有会话",
       "logoutAllDescription": "将在所有设备（包括本设备）上退出个人中心。之后可以重新登录。",
       "logoutAllConfirm": "要在所有设备（包括本设备）上退出个人中心吗？"
-    }
+    },
+    "confirmEmail": "验证邮箱",
+    "emailNotProven": "未验证",
+    "emailNotProvenHint": "您可以使用此地址登录，但它尚未验证。请通过邮件中的链接进行验证。",
+    "resendTooOften": "邮件已多次发送，请稍后再试。"
   },
   "theme": {
     "colors": "主题颜色",
@@ -8863,7 +8884,17 @@
       "hours": "小时",
       "minutes": "分钟",
       "seconds": "秒"
-    }
+    },
+    "accountLoginRequiredTitle": "请登录个人中心",
+    "accountLoginRequiredText": "该购买已计入一个已存在的账户。请登录个人中心查看订阅。",
+    "accountLoginRequiredPendingText": "该购买已计入一个已存在的账户，正在等待激活。请登录个人中心进行激活。",
+    "separateAccountText": "该购买记在一个单独的账户上。请用下方按钮登录，并在个人资料中绑定 Telegram 或社交账号，以便今后继续登录。",
+    "signIn": "登录",
+    "signInToActivate": "激活购买",
+    "pendingPurchasesTitle": "等待激活的购买",
+    "pendingPurchasePeriod": "期限：{{days}} 天",
+    "activate": "激活",
+    "purchaseActivated": "购买已激活"
   },
   "gift": {
     "title": "赠送订阅",
@@ -8975,7 +9006,9 @@
     "statusPendingActivation": "等待激活",
     "copyCode": "复制",
     "codeCopied": "兑换码已复制！",
-    "sharePreview": "待发送消息"
+    "sharePreview": "待发送消息",
+    "accountLoginRequired": "该邮箱已注册。请登录个人中心或机器人，在那里激活礼物。",
+    "activateSignedIn": "激活礼物"
   },
   "news": {
     "title": "新闻与更新",
@@ -9209,7 +9242,7 @@
     "registrationUnavailable": "暂时无法检查注册资格，请稍后再试。",
     "legalConsent": "需要同意法律文件",
     "channelSubscription": "请订阅必需的频道以继续",
-    "emailUnverifiedLocal": "此邮箱已有账户但尚未验证。绑定社交登录前，请完成邮箱验证或使用 Telegram 机器人。",
+    "emailUnverifiedLocal": "已有使用此邮箱的账户，并通过其他方式登录（Telegram 或其他社交账号）。如果是您的账户，请用该方式登录并在个人资料中绑定此社交账号；如果不是，请联系客服。",
     "checkoutProcessed": "此购买已受理。再次购买前，请检查您的订阅列表。",
     "tariffMismatch": "所选订阅需要更换套餐。请刷新页面并选择“更换套餐”。",
     "subscriptionSelection": "请选择订阅",
@@ -9811,6 +9844,7 @@
     "service055": "完整同步正在进行中",
     "service056": "尚未配置 Remnawave API",
     "service057": "尚未配置 RemnaWave API",
+    "service058": "所选订阅已不可用，请重新选择。",
     "accountDeleted": "账号因长期未使用而停用。请打开机器人并发送 /start 以恢复访问。",
     "noTelegramId": "用户仅通过邮箱注册，无法接收 Telegram 消息",
     "botNotConfigured": "尚未配置机器人令牌",
@@ -10035,7 +10069,15 @@
     "admin207": "无法管理与您同级或更高级别角色的策略",
     "user093": "订阅已被管理员停用，无法恢复",
     "user094": "未找到附件，请重新上传",
-    "user095": "附件暂时不可用，请稍后再试"
+    "user095": "附件暂时不可用，请稍后再试",
+    "accountLoginRequired": "该购买已计入一个已存在的账户。请登录个人中心进行激活。",
+    "emailInUseLinkInProfile": "已有使用此邮箱的账户。请用其他方式登录，并在个人资料中绑定此社交账号。",
+    "loginRequiredToVerify": "该账户也可通过 Telegram 或社交账号登录。请用该方式登录后，再次打开邮件中的链接。",
+    "loginRequiredToChangeEmail": "要更改此账户的邮箱，请通过 Telegram 或已绑定的社交账号登录。",
+    "auth043": "此邮箱地址不能用于购买",
+    "auth044": "此邮箱地址不能用于接收礼物",
+    "auth045": "绑定暂时不可用，请稍后再试。",
+    "auth046": "代码错误或已过期。请重新开始绑定。"
   },
   "apiResults": {
     "emptyNode": "空节点",

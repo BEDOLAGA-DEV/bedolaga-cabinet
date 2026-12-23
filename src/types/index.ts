@@ -7,6 +7,8 @@ export interface User {
   last_name: string | null;
   email: string | null;
   email_verified: boolean;
+  /** Ownership of the address is confirmed (email link, Google/Discord). `email_verified` only means the address can sign in. */
+  email_proven?: boolean;
   balance_kopeks: number;
   balance_rubles: number;
   referral_code: string | null;
@@ -43,6 +45,8 @@ export interface AuthResponse {
   expires_in: number;
   user: User;
   campaign_bonus?: CampaignBonusInfo | null;
+  /** Email confirmation handed the account to the mailbox owner: the earlier password was removed. */
+  password_cleared?: boolean;
 }
 
 export interface TokenResponse {
@@ -962,6 +966,15 @@ export interface LinkCallbackResponse {
 
 export interface ServerCompleteResponse extends LinkCallbackResponse {
   provider: string;
+  /** Nothing is linked yet: the app that started linking confirms it with this code. */
+  confirmation_required?: boolean;
+  confirmation_code?: string | null;
+  provider_email?: string | null;
+}
+
+export interface ServerConfirmResponse extends LinkCallbackResponse {
+  provider: string;
+  provider_email: string | null;
 }
 
 // Account Merge

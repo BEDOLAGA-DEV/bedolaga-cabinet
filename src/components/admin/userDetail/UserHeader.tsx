@@ -78,11 +78,11 @@ export function UserHeader({ user, panelInfo, actions, menu }: UserHeaderProps) 
               <span
                 className={cn(
                   'hidden text-xs sm:inline',
-                  user.email_verified ? 'text-dark-500' : 'text-warning-400',
+                  (user.email_proven ?? user.email_verified) ? 'text-dark-500' : 'text-warning-400',
                 )}
               >
                 ·{' '}
-                {user.email_verified
+                {(user.email_proven ?? user.email_verified)
                   ? t('admin.users.detail.header.emailVerified')
                   : t('admin.users.detail.header.emailUnverified')}
               </span>

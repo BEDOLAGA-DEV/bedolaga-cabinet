@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useSearchParams, Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { authApi } from '../api/auth';
+import { useAuthStore } from '../store/auth';
 
 import LanguageSwitcher from '../components/LanguageSwitcher';
 import { CheckIcon } from '@/components/icons';
@@ -50,8 +51,12 @@ export default function ResetPassword() {
 
     try {
       await authApi.resetPassword(token, password);
+      // The reset closed every session, this one included: drop it locally.
+      if (useAuthStore.getState().isAuthenticated) {
+        useAuthStore.getState().logout({ skipServer: true });
+      }
       setStatus('success');
-      redirectTimerRef.current = setTimeout(() => navigate('/login', { replace: true }), 2000);
+      redirectTimerRef.current = setTimeout(() => navigate('/login', { replace: true }), 5000);
     } catch (err: unknown) {
       setStatus('error');
       setError(getLocalizedApiErrorMessage(err, t('common.error'), t));
@@ -104,9 +109,7 @@ export default function ResetPassword() {
               <h2 className="mb-2 text-xl font-bold text-dark-50">
                 {t('resetPassword.success', 'Password changed!')}
               </h2>
-              <p className="mb-4 text-dark-400">
-                {t('resetPassword.redirectingToLogin', 'Redirecting to login...')}
-              </p>
+              <p className="mb-4 text-dark-400">{t('auth.passwordResetSessionsClosed')}</p>
               <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-accent-500 border-t-transparent" />
             </div>
           ) : (

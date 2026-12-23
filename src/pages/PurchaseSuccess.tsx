@@ -4,7 +4,12 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { QRCodeSVG } from 'qrcode.react';
-import { landingApi } from '../api/landings';
+import { landingApi, type PurchaseStatus } from '../api/landings';
+import { useAuthStore } from '../store/auth';
+import { useOwnerPurchaseActivation } from '../hooks/useOwnerPurchaseActivation';
+import { TariffChoicePrompt } from '@/components/subscription/TariffChoicePrompt';
+import { getLocalizedApiErrorMessage } from '../utils/api-error-display';
+import { getApiErrorCode } from '../utils/api-error';
 import { useAutoLogin, useRetainedAutoLoginToken } from '../hooks/useAutoLogin';
 import { copyToClipboard } from '../utils/clipboard';
 import { CheckIcon, ClipboardIcon, ClockIcon, ExclamationIcon } from '@/components/icons';
@@ -652,6 +657,154 @@ function GiftLinkShareState({
   );
 }
 
+/**
+ * The purchase is credited to an account that existed before it: this page has no
+ * link, password or sign-in for it. The owner signs in; a purchase waiting for
+ * activation is activated from that session.
+ */
+function AccountLoginRequiredState({
+  token,
+  status,
+  tariffName,
+  periodDays,
+  botLink,
+  onActivated,
+}: {
+  token: string;
+  status: PurchaseStatus['status'];
+  tariffName: string | null;
+  periodDays: number | null;
+  botLink: string | null;
+  onActivated: (result: PurchaseStatus) => void;
+}) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const { activate, busy, error, choice } = useOwnerPurchaseActivation(onActivated);
+  const isPending = status === 'pending_activation';
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+      className="flex flex-col items-center gap-6 text-center"
+    >
+      <div className="flex h-20 w-20 items-center justify-center rounded-full bg-accent-500/10">
+        <ClockIcon className="h-10 w-10 text-accent-400" />
+      </div>
+
+      <div>
+        <h1 className="text-xl font-bold text-dark-50">{t('landing.accountLoginRequiredTitle')}</h1>
+        {tariffName && periodDays !== null && (
+          <p className="mt-1 text-sm text-dark-300">
+            {tariffName} — {periodDays} {t('landing.daysAccess')}
+          </p>
+        )}
+        <p className="mt-2 text-sm text-dark-400">
+          {isPending
+            ? t('landing.accountLoginRequiredPendingText')
+            : t('landing.accountLoginRequiredText')}
+        </p>
+      </div>
+
+      {choice ? (
+        <TariffChoicePrompt
+          subscriptions={choice}
+          busy={busy}
+          onAnswer={(answer) => activate(token, answer)}
+        />
+      ) : (
+        <div className="flex w-full flex-col gap-3">
+          {!isAuthenticated ? (
+            <button
+              type="button"
+              className="btn-primary w-full"
+              onClick={() => navigate('/login', { state: { from: `/buy/success/${token}` } })}
+            >
+              {t('landing.signIn')}
+            </button>
+          ) : isPending ? (
+            <button
+              type="button"
+              className="btn-primary flex w-full items-center justify-center gap-2"
+              disabled={busy}
+              onClick={() => activate(token)}
+            >
+              {busy && <Spinner className="h-4 w-4" />}
+              {t('landing.signInToActivate')}
+            </button>
+          ) : (
+            <button type="button" className="btn-primary w-full" onClick={() => navigate('/')}>
+              {t('landing.goToCabinet')}
+            </button>
+          )}
+          {/* The bot shows the subscription but cannot activate a waiting purchase. */}
+          {!isAuthenticated && !isPending && botLink && (
+            <a
+              href={botLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-secondary w-full text-center"
+            >
+              {t('landing.openBot')}
+            </a>
+          )}
+        </div>
+      )}
+      {error && <p className="text-sm text-error-400">{error}</p>}
+    </motion.div>
+  );
+}
+
+/** Purchase on a separate account without email or password: only the auto-login opens it. */
+function SeparateAccountSignIn({ autoLoginToken }: { autoLoginToken: string | null }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const autoLogin = useAutoLogin();
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [loginError, setLoginError] = useState(false);
+
+  const handleGoToCabinet = useCallback(async () => {
+    if (!autoLoginToken) {
+      navigate('/login');
+      return;
+    }
+    setIsLoggingIn(true);
+    setLoginError(false);
+    const outcome = await autoLogin(autoLoginToken);
+    if (outcome === 'signed-in') {
+      navigate('/');
+    } else if (outcome === 'expired') {
+      navigate('/login');
+    } else {
+      setLoginError(true);
+      setIsLoggingIn(false);
+    }
+  }, [autoLoginToken, autoLogin, navigate]);
+
+  return (
+    <div className="flex flex-col items-center gap-3 text-center">
+      <p className="text-sm text-dark-400">{t('landing.separateAccountText')}</p>
+      <button
+        type="button"
+        onClick={handleGoToCabinet}
+        disabled={isLoggingIn}
+        className="btn-primary flex w-full items-center justify-center gap-2"
+      >
+        {isLoggingIn ? (
+          <>
+            <Spinner className="h-4 w-4" />
+            {t('landing.autoLoginProcessing')}
+          </>
+        ) : (
+          t('landing.goToCabinet')
+        )}
+      </button>
+      {loginError && <p className="text-xs text-error-400">{t('landing.autoLoginFailed')}</p>}
+    </div>
+  );
+}
+
 export default function PurchaseSuccess() {
   const { t } = useTranslation();
   const { token } = useParams<{ token: string }>();
@@ -660,7 +813,9 @@ export default function PurchaseSuccess() {
   const pollStart = useRef(Date.now());
   const [pollTimedOut, setPollTimedOut] = useState(false);
   const [isActivating, setIsActivating] = useState(false);
-  const [activationError, setActivationError] = useState(false);
+  const [activationError, setActivationError] = useState<string | null>(null);
+  // Owner activation answers with the link; public status polls never carry it.
+  const [ownerResult, setOwnerResult] = useState<PurchaseStatus | null>(null);
   const activatingRef = useRef(false);
 
   // Referrer-Policy: prevent leaking payment token via referer header
@@ -677,7 +832,7 @@ export default function PurchaseSuccess() {
   const queryClient = useQueryClient();
 
   const {
-    data: purchaseStatus,
+    data: polledStatus,
     isError,
     refetch,
   } = useQuery({
@@ -703,6 +858,8 @@ export default function PurchaseSuccess() {
     retry: 2,
   });
 
+  const purchaseStatus = ownerResult ?? polledStatus;
+
   const handleRetryPoll = useCallback(() => {
     pollStart.current = Date.now();
     setPollTimedOut(false);
@@ -713,17 +870,19 @@ export default function PurchaseSuccess() {
     if (!token || activatingRef.current) return;
     activatingRef.current = true;
     setIsActivating(true);
-    setActivationError(false);
+    setActivationError(null);
     try {
       const result = await landingApi.activatePurchase(token);
       queryClient.setQueryData(['purchase-status', token], result);
-    } catch {
-      setActivationError(true);
+    } catch (err) {
+      setActivationError(getLocalizedApiErrorMessage(err, t('landing.activationFailed'), t));
+      // Credited to an existing account: reload the status to show the sign-in screen.
+      if (getApiErrorCode(err) === 'account_login_required') void refetch();
     } finally {
       activatingRef.current = false;
       setIsActivating(false);
     }
-  }, [token, queryClient]);
+  }, [token, queryClient, refetch, t]);
 
   // Handed out once and cleared on the server: later polls carry null.
   const autoLoginToken = useRetainedAutoLoginToken(purchaseStatus?.auto_login_token);
@@ -767,6 +926,13 @@ export default function PurchaseSuccess() {
   // Recipient arrives via email link with ?activate=1 and sees the activate button instead.
   const isGiftPendingActivation = isPendingActivation && purchaseStatus?.is_gift && !isActivateHint;
 
+  // Credited to an account that existed before the purchase: only its owner opens it.
+  const isAccountLoginRequired =
+    !!purchaseStatus?.account_login_required &&
+    !purchaseStatus.is_gift &&
+    (isSuccess || isPendingActivation);
+  const isSeparateAccount = isSuccess && !!purchaseStatus?.separate_account;
+
   // Email self-purchase delivered → show cabinet credentials
   const isEmailSelfPurchase =
     isSuccess &&
@@ -784,8 +950,17 @@ export default function PurchaseSuccess() {
         aria-live="polite"
         aria-atomic="true"
       >
-        {isError ? (
+        {isError && !ownerResult ? (
           <FailedState />
+        ) : isAccountLoginRequired && token ? (
+          <AccountLoginRequiredState
+            token={token}
+            status={purchaseStatus.status}
+            tariffName={purchaseStatus.tariff_name}
+            periodDays={purchaseStatus.period_days}
+            botLink={purchaseStatus.bot_link}
+            onActivated={setOwnerResult}
+          />
         ) : isBuyerGiftLink ? (
           <GiftLinkShareState
             claimUrl={purchaseStatus.claim_url}
@@ -804,19 +979,22 @@ export default function PurchaseSuccess() {
             periodDays={purchaseStatus.period_days}
           />
         ) : isSuccess ? (
-          <SuccessState
-            subscriptionUrl={purchaseStatus.subscription_url}
-            cryptoLink={purchaseStatus.subscription_crypto_link}
-            contactValue={purchaseStatus.contact_value}
-            recipientContactValue={purchaseStatus.recipient_contact_value}
-            tariffName={purchaseStatus.tariff_name}
-            periodDays={purchaseStatus.period_days}
-            isGift={purchaseStatus.is_gift}
-            giftMessage={purchaseStatus.gift_message}
-            recipientInBot={purchaseStatus.recipient_in_bot}
-            botLink={purchaseStatus.bot_link}
-            contactType={purchaseStatus.contact_type}
-          />
+          <div className="space-y-6">
+            <SuccessState
+              subscriptionUrl={purchaseStatus.subscription_url}
+              cryptoLink={purchaseStatus.subscription_crypto_link}
+              contactValue={purchaseStatus.contact_value}
+              recipientContactValue={purchaseStatus.recipient_contact_value}
+              tariffName={purchaseStatus.tariff_name}
+              periodDays={purchaseStatus.period_days}
+              isGift={purchaseStatus.is_gift}
+              giftMessage={purchaseStatus.gift_message}
+              recipientInBot={purchaseStatus.recipient_in_bot}
+              botLink={purchaseStatus.bot_link}
+              contactType={purchaseStatus.contact_type}
+            />
+            {isSeparateAccount && <SeparateAccountSignIn autoLoginToken={autoLoginToken} />}
+          </div>
         ) : isGiftPendingActivation ? (
           <GiftPendingActivationState
             tariffName={purchaseStatus.tariff_name}
@@ -839,7 +1017,7 @@ export default function PurchaseSuccess() {
               autoLoginToken={autoLoginToken}
             />
             {activationError && (
-              <p className="text-center text-sm text-error-400">{t('landing.activationFailed')}</p>
+              <p className="text-center text-sm text-error-400">{activationError}</p>
             )}
           </div>
         ) : isFailed ? (

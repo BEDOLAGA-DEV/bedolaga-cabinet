@@ -60,4 +60,5 @@ export const SERVICE_ERROR_LITERAL_KEYS: readonly (readonly [string, string])[] 
   ['Полная синхронизация уже выполняется', 'service055'],
   ['Remnawave API not configured', 'service056'],
   ['RemnaWave API is not configured', 'service057'],
+  ['Selected subscription is unavailable', 'service058'],
 ];

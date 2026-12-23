@@ -12,7 +12,7 @@ import { displayName } from '../utils/displayName';
 import { authApi } from '../api/auth';
 import { isValidEmail } from '../utils/validation';
 import { useCountdown } from '../hooks/useCountdown';
-import { getApiErrorMessage } from '../utils/api-error';
+import { getApiErrorMessage, isRateLimitedError } from '../utils/api-error';
 import {
   notificationsApi,
   type NotificationSettings,
@@ -21,6 +21,7 @@ import {
 import { referralApi } from '../api/referral';
 import { brandingApi, type EmailAuthEnabled } from '../api/branding';
 import { UI } from '../config/constants';
+import { emailProofState, isLoginRequiredToVerify } from '../utils/emailProof';
 import { Card } from '@/components/data-display/Card';
 import { InfoRow } from '@/components/data-display/InfoRow';
 import { Button } from '@/components/primitives/Button';
@@ -78,6 +79,7 @@ export default function Profile() {
   });
   const isEmailAuthEnabled = emailAuthConfig?.enabled ?? true;
   const isEmailVerificationEnabled = emailAuthConfig?.verification_enabled ?? true;
+  const emailState = user ? emailProofState(user) : 'none';
 
   // Build referral link for cabinet
   const referralLink = referralInfo?.referral_code
@@ -122,10 +124,29 @@ export default function Profile() {
       startVerificationResendCooldown(UI.RESEND_COOLDOWN_SEC);
     },
     onError: (err: unknown) => {
-      setError(getLocalizedApiErrorMessage(err, t('common.error'), t));
       setSuccess(null);
+      if (isRateLimitedError(err)) {
+        setError(t('profile.resendTooOften'));
+        startVerificationResendCooldown(UI.RESEND_COOLDOWN_SEC);
+        return;
+      }
+      setError(getLocalizedApiErrorMessage(err, t('common.error'), t));
+      // Already confirmed elsewhere: show the current status.
+      if (getApiErrorMessage(err, '') === 'Email is already verified') {
+        authApi
+          .getMe()
+          .then(setUser)
+          .catch(() => {});
+      }
     },
   });
+
+  // Email of an account with Telegram or a social login changes only from that sign-in.
+  const [changeNeedsSignIn, setChangeNeedsSignIn] = useState(false);
+  const signInAgain = () => {
+    logout();
+    navigate('/login', { replace: true, state: { from: '/profile' } });
+  };
 
   // Email change mutations
   const requestEmailChangeMutation = useMutation({
@@ -144,7 +165,10 @@ export default function Profile() {
     },
     onError: (err: unknown) => {
       const detail = getApiErrorMessage(err, '');
-      if (detail.includes('already registered') || detail.includes('already in use')) {
+      setChangeNeedsSignIn(isLoginRequiredToVerify(err));
+      if (isLoginRequiredToVerify(err)) {
+        setChangeError(getLocalizedApiErrorMessage(err, t('common.error'), t));
+      } else if (detail.includes('already registered') || detail.includes('already in use')) {
         setChangeError(t('profile.changeEmail.emailAlreadyUsed'));
       } else if (detail.includes('same as current')) {
         setChangeError(t('profile.changeEmail.sameEmail'));
@@ -173,7 +197,10 @@ export default function Profile() {
     },
     onError: (err: unknown) => {
       const detail = getApiErrorMessage(err, '');
-      if (detail.includes('invalid') || detail.includes('wrong')) {
+      setChangeNeedsSignIn(isLoginRequiredToVerify(err));
+      if (isLoginRequiredToVerify(err)) {
+        setChangeError(getLocalizedApiErrorMessage(err, t('common.error'), t));
+      } else if (detail.includes('invalid') || detail.includes('wrong')) {
         setChangeError(t('profile.changeEmail.invalidCode'));
       } else if (detail.includes('expired')) {
         setChangeError(t('profile.changeEmail.codeExpired'));
@@ -392,8 +419,10 @@ export default function Profile() {
                   value={
                     <>
                       <span>{user.email}</span>
-                      {user.email_verified ? (
+                      {emailState === 'proven' ? (
                         <span className="badge-success">{t('profile.verified')}</span>
+                      ) : emailState === 'notProven' ? (
+                        <span className="badge-warning">{t('profile.emailNotProven')}</span>
                       ) : isEmailVerificationEnabled ? (
                         <span className="badge-warning">{t('profile.notVerified')}</span>
                       ) : null}
@@ -421,6 +450,23 @@ export default function Profile() {
                         {t('profile.changeEmail.button')}
                       </Button>
                     </div>
+                  </div>
+                )}
+
+                {emailState === 'notProven' && isEmailVerificationEnabled && (
+                  <div className="rounded-linear border border-warning-500/30 bg-warning-500/10 p-4">
+                    <p className="mb-4 text-sm text-warning-400">
+                      {t('profile.emailNotProvenHint')}
+                    </p>
+                    <Button
+                      onClick={() => resendVerificationMutation.mutate()}
+                      loading={resendVerificationMutation.isPending}
+                      disabled={verificationResendCooldown > 0}
+                    >
+                      {verificationResendCooldown > 0
+                        ? t('profile.resendIn', { seconds: verificationResendCooldown })
+                        : t('profile.confirmEmail')}
+                    </Button>
                   </div>
                 )}
 
@@ -471,6 +517,11 @@ export default function Profile() {
                           autoComplete="email"
                         />
                         {changeError && <p className="text-sm text-error-400">{changeError}</p>}
+                        {changeError && changeNeedsSignIn && (
+                          <Button variant="secondary" onClick={signInAgain}>
+                            {t('emailVerification.signInAgain')}
+                          </Button>
+                        )}
                         <div className="flex flex-wrap items-center gap-3">
                           <Button
                             onClick={handleSendChangeCode}
@@ -522,6 +573,11 @@ export default function Profile() {
                           autoComplete="one-time-code"
                         />
                         {changeError && <p className="text-sm text-error-400">{changeError}</p>}
+                        {changeError && changeNeedsSignIn && (
+                          <Button variant="secondary" onClick={signInAgain}>
+                            {t('emailVerification.signInAgain')}
+                          </Button>
+                        )}
                         {/* Три действия на телефон в строку не влезают — переносятся. */}
                         <div className="flex flex-wrap items-center gap-3">
                           <Button

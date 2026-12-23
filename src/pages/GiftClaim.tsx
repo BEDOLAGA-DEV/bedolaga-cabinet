@@ -5,6 +5,8 @@ import { useQuery, useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { landingApi, type GiftClaimResult } from '../api/landings';
+import { giftApi } from '../api/gift';
+import { useAuthStore } from '../store/auth';
 import { useAutoLogin, useRetainedAutoLoginToken } from '../hooks/useAutoLogin';
 
 import { copyToClipboard } from '@/utils/clipboard';
@@ -101,6 +103,33 @@ export default function GiftClaim() {
     },
   });
 
+  // Signed-in owner of the existing account: the gift link token is the gift code.
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const [signedInActivated, setSignedInActivated] = useState(false);
+  const [signedInError, setSignedInError] = useState<string | null>(null);
+  const activateSignedInMutation = useMutation({
+    mutationFn: () => giftApi.activateGiftCode(token ?? ''),
+    onSuccess: () => {
+      setSignedInError(null);
+      setSignedInActivated(true);
+    },
+    onError: (err) => {
+      setSignedInError(getLocalizedApiErrorMessage(err, t('gift.activateError'), t));
+    },
+  });
+
+  const signedInActivateButton = (
+    <button
+      type="button"
+      className="btn-primary flex w-full items-center justify-center gap-2"
+      disabled={activateSignedInMutation.isPending}
+      onClick={() => activateSignedInMutation.mutate()}
+    >
+      {activateSignedInMutation.isPending && <Spinner className="h-4 w-4" />}
+      {t('gift.activateSignedIn')}
+    </button>
+  );
+
   const willReplace = gift?.status === 'pending_activation';
 
   const handleCopyLink = async () => {
@@ -155,6 +184,26 @@ export default function GiftClaim() {
     );
   }
 
+  // Accepted from the signed-in session (the gift may already read as delivered).
+  if (signedInActivated) {
+    return (
+      <Shell>
+        <div className="flex flex-col items-center gap-4 py-4 text-center [overflow-wrap:anywhere]">
+          <CheckCircleIcon className="h-14 w-14 text-success-400" />
+          <h1 className="text-xl font-bold text-dark-50">{t('gift.activateSuccess')}</h1>
+          <p className="text-sm text-dark-400">{t('gift.activateSuccessDesc')}</p>
+          <button
+            type="button"
+            className="btn-primary w-full"
+            onClick={() => navigate('/', { replace: true })}
+          >
+            {t('landing.goToCabinet')}
+          </button>
+        </div>
+      </Shell>
+    );
+  }
+
   // Already activated
   if (gift.status === 'delivered' && !result) {
     return (
@@ -186,6 +235,44 @@ export default function GiftClaim() {
               'The payment for this gift did not go through, so it cannot be activated.',
             )}
           </p>
+        </div>
+      </Shell>
+    );
+  }
+
+  // The email belongs to an existing account: its owner accepts the gift after signing in.
+  if (result?.account_login_required) {
+    return (
+      <Shell>
+        <div className="flex flex-col items-center gap-4 py-4 text-center [overflow-wrap:anywhere]">
+          <h1 className="text-xl font-bold text-dark-50">
+            {t('landing.accountLoginRequiredTitle')}
+          </h1>
+          <p className="text-sm text-dark-400">{t('gift.accountLoginRequired')}</p>
+          {isAuthenticated ? (
+            signedInActivateButton
+          ) : (
+            <div className="flex w-full flex-col gap-3">
+              <button
+                type="button"
+                className="btn-primary w-full"
+                onClick={() => navigate('/login', { state: { from: `/buy/gift/${token}` } })}
+              >
+                {t('landing.signIn')}
+              </button>
+              {gift.bot_claim_link && (
+                <a
+                  href={gift.bot_claim_link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-secondary w-full text-center"
+                >
+                  {t('landing.openBot')}
+                </a>
+              )}
+            </div>
+          )}
+          {signedInError && <p className="text-sm text-error-400">{signedInError}</p>}
         </div>
       </Shell>
     );
@@ -322,6 +409,22 @@ export default function GiftClaim() {
           >
             {t('landing.giftClaim.activateTelegram', 'Activate in Telegram')}
           </a>
+        )}
+
+        {/* Signed-in arm: the gift link token is the gift code of this account. */}
+        {isAuthenticated && (
+          <div className="flex w-full flex-col gap-2">
+            <button
+              type="button"
+              className="btn-secondary flex w-full items-center justify-center gap-2"
+              disabled={activateSignedInMutation.isPending}
+              onClick={() => activateSignedInMutation.mutate()}
+            >
+              {activateSignedInMutation.isPending && <Spinner className="h-4 w-4" />}
+              {t('gift.activateSignedIn')}
+            </button>
+            {signedInError && <p className="text-sm text-error-400">{signedInError}</p>}
+          </div>
         )}
 
         {/* Web/email arm */}

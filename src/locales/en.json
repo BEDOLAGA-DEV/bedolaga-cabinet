@@ -310,7 +310,9 @@
     "continueWithDiscord": "Continue with Discord",
     "continueWithVk": "Continue with VK",
     "oauthError": "Authorization was denied or failed",
-    "oauthExpired": "OAuth session expired. Please try again."
+    "oauthExpired": "OAuth session expired. Please try again.",
+    "emailConfirmedSetPassword": "Email confirmed. The password set earlier no longer works: set a new one via \"Forgot password\".",
+    "passwordResetSessionsClosed": "Password changed. All sessions of the account were closed: sign in again on every device."
   },
   "emailVerification": {
     "title": "Email Verification",
@@ -320,7 +322,8 @@
     "successMessage": "Your email has been successfully verified. You can now log in with your email and password.",
     "redirecting": "Redirecting to dashboard...",
     "failed": "Verification Failed",
-    "goToLogin": "Go to Login"
+    "goToLogin": "Go to Login",
+    "signInAgain": "Sign in with Telegram or a social login"
   },
   "resetPassword": {
     "title": "Set new password",
@@ -1042,6 +1045,11 @@
       "title": "Connection address",
       "search": "Find address",
       "empty": "No address found"
+    },
+    "copies": {
+      "activationQuestion": "You already have this plan. Add the days to your current subscription or activate it as a separate subscription with its own devices, traffic and link?",
+      "addToUntil": "Add to subscription: until {{date}}",
+      "separate": "As a separate subscription"
     }
   },
   "balance": {
@@ -6842,7 +6850,8 @@
         "roleLevel": "This user's role is at or above your level and cannot be changed",
         "trafficPanelUnavailable": "Traffic was not added: the panel is unavailable. Try again later",
         "trafficAccountingConflict": "Traffic was not added: the subscription's traffic accounting does not match the panel. Sync the subscription with the panel and try again",
-        "subscriptionChanged": "The subscription changed while it was being extended. Reload the card and try again"
+        "subscriptionChanged": "The subscription changed while it was being extended. Reload the card and try again",
+        "panelMatchedByUnconfirmedEmail": "The panel account was found only by an email the user has not confirmed: it may belong to someone else."
       },
       "moreTariffs": "{{count}} more"
     },
@@ -8113,7 +8122,9 @@
     "dashboard": {
       "nodeUptime": "Uptime: {{uptime}}"
     },
-    "tariffSummary": "{{name}} ({{traffic}} GB, devices: {{devices}})"
+    "tariffSummary": "{{name}} ({{traffic}} GB, devices: {{devices}})",
+    "syncUnconfirmedEmailWarning": "The panel account was found only by an email the user has not confirmed: it may belong to someone else.",
+    "syncBindAnyway": "Bind anyway"
   },
   "adminUpdates": {
     "title": "Updates",
@@ -8598,7 +8609,7 @@
       "returnToTelegram": "Return to Telegram to continue",
       "openTelegram": "Open Telegram",
       "continueInBrowser": "Continue authorization in the opened browser",
-      "pollingTimeout": "Authorization check timed out. Refresh the page if you completed linking.",
+      "pollingTimeout": "The time to confirm the link has run out. Start linking again.",
       "providers": {
         "telegram": "Telegram",
         "email": "Email",
@@ -8607,7 +8618,13 @@
         "discord": "Discord",
         "vk": "VK"
       },
-      "backToAccounts": "Back to accounts"
+      "backToAccounts": "Back to accounts",
+      "linkConfirmCodeTitle": "Link confirmation code",
+      "linkConfirmCodeText": "Go back to the app where you started linking and enter this code. If you did not start linking {{email}}, close this page and do not share the code with anyone.",
+      "linkConfirmCodeTextNoEmail": "Go back to the app where you started linking and enter this code. If you did not start linking, close this page and do not share the code with anyone.",
+      "linkConfirmEnterCode": "Enter the code from the browser",
+      "linkConfirm": "Confirm",
+      "linkConfirmInvalid": "The code is wrong or expired. Start linking again."
     },
     "emailMergePasswordRequired": "This email already belongs to another account. To merge the accounts, enter that account's password.",
     "emailMergeCodeSent": "A confirmation code was sent to that email.",
@@ -8620,7 +8637,11 @@
       "logoutAll": "Sign out of all sessions",
       "logoutAllDescription": "Ends the cabinet sign-in on every device, this one included. You can sign in again afterwards.",
       "logoutAllConfirm": "Sign out of the cabinet on every device, this one included?"
-    }
+    },
+    "confirmEmail": "Confirm email",
+    "emailNotProven": "Not confirmed",
+    "emailNotProvenHint": "You can sign in with this address, but it is not confirmed yet. Confirm it with the link from the email.",
+    "resendTooOften": "The email has already been sent several times. Try again later."
   },
   "theme": {
     "colors": "Theme Colors",
@@ -8999,7 +9020,17 @@
       "nMonths_other": "{{count}} months",
       "nDays": "{{count}} days",
       "nMonths": "{{count}} months"
-    }
+    },
+    "accountLoginRequiredTitle": "Sign in to the cabinet",
+    "accountLoginRequiredText": "The purchase has been credited to an existing account. Sign in to the cabinet to see the subscription.",
+    "accountLoginRequiredPendingText": "The purchase has been credited to an existing account and is waiting for activation. Sign in to the cabinet to activate it.",
+    "separateAccountText": "The purchase is on a separate account. Sign in with the button below and link Telegram or a social login in your profile to keep access to it.",
+    "signIn": "Sign in",
+    "signInToActivate": "Activate the purchase",
+    "pendingPurchasesTitle": "Purchases waiting for activation",
+    "pendingPurchasePeriod": "Period: {{days}} days",
+    "activate": "Activate",
+    "purchaseActivated": "The purchase is activated"
   },
   "coupon": {
     "title": "Subscription coupon",
@@ -9140,7 +9171,9 @@
     "scanDescription": "Point the camera at the gift QR code",
     "scanNotRecognized": "No gift code in this QR",
     "scanError": "Could not scan",
-    "scanNoCamera": "Camera unavailable — enter the code manually"
+    "scanNoCamera": "Camera unavailable — enter the code manually",
+    "accountLoginRequired": "This email is already registered. Sign in to the cabinet or the bot and activate the gift there.",
+    "activateSignedIn": "Activate the gift"
   },
   "news": {
     "title": "News & Updates",
@@ -9337,7 +9370,7 @@
     "registrationUnavailable": "Registration availability could not be checked. Please try again later.",
     "legalConsent": "Consent to the legal documents is required",
     "channelSubscription": "Subscribe to the required channels to continue",
-    "emailUnverifiedLocal": "An account with this email exists, but the email is not verified. Finish verification or use the Telegram bot before linking a social login.",
+    "emailUnverifiedLocal": "An account with this email already exists and signs in another way (Telegram or another social login). If it is yours, sign in to it that way and link this social login in your profile. If it is not, contact support.",
     "checkoutProcessed": "This purchase has already been accepted. Check your subscriptions before making another purchase.",
     "tariffMismatch": "This subscription requires a plan change. Refresh the page and choose Change plan.",
     "subscriptionSelection": "Select a subscription",
@@ -9939,6 +9972,7 @@
     "service055": "Full synchronization is already running",
     "service056": "Remnawave API not configured",
     "service057": "RemnaWave API is not configured",
+    "service058": "The selected subscription is no longer available. Choose again.",
     "accountDeleted": "Account was deactivated for inactivity. Open the bot and press /start to restore access.",
     "noTelegramId": "User is registered by email only and cannot receive Telegram messages",
     "botNotConfigured": "Bot token is not configured",
@@ -10163,7 +10197,15 @@
     "admin207": "Cannot manage policies of a role at or above your own level",
     "user093": "Subscription was disabled by an administrator and cannot be resumed",
     "user094": "Attachment not found, upload it again",
-    "user095": "Attachments are temporarily unavailable, try again later"
+    "user095": "Attachments are temporarily unavailable, try again later",
+    "accountLoginRequired": "This purchase is credited to an existing account. Sign in to the cabinet to activate it.",
+    "emailInUseLinkInProfile": "An account with this email already exists. Sign in another way and link this social login in your profile.",
+    "loginRequiredToVerify": "This account also signs in with Telegram or a social login. Sign in to it that way, then open the confirmation link again.",
+    "loginRequiredToChangeEmail": "Sign in with Telegram or a linked social login to change the email of this account.",
+    "auth043": "This email address cannot be used for a purchase",
+    "auth044": "This email address cannot be used to receive a gift",
+    "auth045": "Linking is temporarily unavailable. Try again later.",
+    "auth046": "The code is wrong or expired. Start linking again."
   },
   "apiResults": {
     "emptyNode": "Empty node",

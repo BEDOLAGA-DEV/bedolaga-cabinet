@@ -1,4 +1,5 @@
 import apiClient from './client';
+import type { AccountTariffChoiceAnswer } from '../utils/tariffChoice';
 import type { AnimationConfig } from '@/components/ui/backgrounds/types';
 
 export interface LandingFeature {
@@ -151,6 +152,18 @@ export interface PurchaseStatus {
   is_claimable: boolean;
   claim_url: string | null;
   bot_claim_link: string | null;
+  /** Credited to an account that existed before the purchase: no link, password or sign-in here. */
+  account_login_required?: boolean;
+  /** Paid onto a separate account without email or password: only the auto-login opens it. */
+  separate_account?: boolean;
+}
+
+/** A landing purchase credited to the signed-in user's account and waiting for activation. */
+export interface PendingLandingPurchase {
+  token: string;
+  tariff_name: string | null;
+  period_days: number;
+  paid_at: string | null;
 }
 
 /** Result returned to the recipient after a successful web (email) gift claim. */
@@ -161,6 +174,8 @@ export interface GiftClaimResult {
   subscription_url: string | null;
   subscription_crypto_link: string | null;
   auto_login_token: string | null;
+  /** The email belongs to an existing account: its owner accepts the gift after signing in. */
+  account_login_required?: boolean;
 }
 
 /** Locale dict for multi-language text fields (admin API) */
@@ -304,6 +319,27 @@ export const landingApi = {
 
   activatePurchase: async (token: string): Promise<PurchaseStatus> => {
     const response = await apiClient.post(`/cabinet/landing/activate/${token}`);
+    return response.data;
+  },
+
+  // Signed-in owner: landing purchases credited to this account and waiting for activation.
+  getMyPendingPurchases: async (): Promise<PendingLandingPurchase[]> => {
+    const response = await apiClient.get<PendingLandingPurchase[]>(
+      '/cabinet/landing/purchases/pending',
+    );
+    return response.data;
+  },
+
+  // Multi-tariff: without an answer the server asks (409 tariff_choice_required with
+  // the owner's subscriptions of this tariff); the retry carries the answer.
+  activateMyPurchase: async (
+    token: string,
+    answer?: AccountTariffChoiceAnswer,
+  ): Promise<PurchaseStatus> => {
+    const response = await apiClient.post<PurchaseStatus>(
+      `/cabinet/landing/purchase/${encodeURIComponent(token)}/activate`,
+      { ask_tariff_choice: true, ...answer },
+    );
     return response.data;
   },
 

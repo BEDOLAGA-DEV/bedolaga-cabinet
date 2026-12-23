@@ -51,6 +51,10 @@ const RULES: Rule[] = [
   // 409: the subscription's traffic accounting does not match the panel (reason is technical).
   { pattern: /^Traffic was not added: /, key: 'trafficAccountingConflict' },
   {
+    pattern: /^Аккаунт в панели найден только по почте, которую пользователь не подтвердил/,
+    key: 'panelMatchedByUnconfirmedEmail',
+  },
+  {
     pattern: /^Subscription changed while it was being extended; reload it and try again/,
     key: 'subscriptionChanged',
   },
