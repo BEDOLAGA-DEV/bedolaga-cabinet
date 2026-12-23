@@ -96,7 +96,8 @@
     "wheel": "Колесо удачи",
     "menu": "Меню",
     "gift": "Подарить",
-    "navigation": "Навигация"
+    "navigation": "Навигация",
+    "raffles": "Розыгрыш"
   },
   "notifications": {
     "ticketNotifications": "Уведомления о тикетах",
@@ -1765,7 +1766,8 @@
       "infoPages": "Инфо-страницы",
       "legalPages": "Системные страницы",
       "systemErrors": "Ошибки системы",
-      "dpichecker": "DPI//CHECKER"
+      "dpichecker": "DPI//CHECKER",
+      "raffles": "Розыгрыши"
     },
     "panel": {
       "title": "Панель администратора",
@@ -7102,7 +7104,8 @@
           "reachability": "Доступность из РФ",
           "system_errors": "Ошибки системы",
           "user": "Пользователь",
-          "dpichecker": "DPI//CHECKER"
+          "dpichecker": "DPI//CHECKER",
+          "raffle": "Розыгрыши"
         },
         "permissionActions": {
           "read": "Чтение",
@@ -7131,7 +7134,9 @@
           "referral": "Реф. процент",
           "execute": "Выполнение",
           "run": "Запуск",
-          "send_message": "Отправка сообщения"
+          "send_message": "Отправка сообщения",
+          "draw": "Проведение эфира",
+          "pii": "Контакты и выгрузка"
         },
         "toggleSection": "Переключить все права {{section}}",
         "selectedPermissions_one": "{{count}} разрешение выбрано",
@@ -8196,7 +8201,344 @@
     "dashboard": {
       "nodeUptime": "Время работы: {{uptime}}"
     },
-    "tariffSummary": "{{name}} ({{traffic}} ГБ, устройств: {{devices}})"
+    "tariffSummary": "{{name}} ({{traffic}} ГБ, устройств: {{devices}})",
+    "raffles": {
+      "title": "Розыгрыши",
+      "history": "История",
+      "historyEmpty": "Завершённых розыгрышей пока нет",
+      "empty": "Розыгрышей пока нет",
+      "loadFailed": "Не удалось загрузить данные",
+      "create": "Создать розыгрыш",
+      "createSubmit": "Создать черновик",
+      "createHint": "Пороги, призы и уведомления настраиваются после создания черновика.",
+      "saved": "Сохранено",
+      "published": "Опубликован",
+      "unpublished": "Скрыт",
+      "openLive": "Открыть панель для прямого эфира",
+      "sections": "Разделы розыгрыша",
+      "period": "Начисление {{from}} — {{to}}",
+      "listCounters": "Участников: {{participants}} · билетов: {{tickets}}",
+      "needsRedraw_one": "{{count}} место ждёт переразыгрыша",
+      "needsRedraw_few": "{{count}} места ждут переразыгрыша",
+      "needsRedraw_many": "{{count}} мест ждут переразыгрыша",
+      "entries_one": "{{count}} номер",
+      "entries_few": "{{count}} номера",
+      "entries_many": "{{count}} номеров",
+      "completed": "Розыгрыш завершён. Перенесено билетов: {{moved}}, сгорело: {{burned}}",
+      "tabs": {
+        "settings": "Настройки",
+        "stats": "Статистика",
+        "participants": "Участники",
+        "accruals": "Начисления",
+        "draw": "Эфир и победители"
+      },
+      "editTabs": {
+        "settings": "Основное",
+        "thresholds": "Пороги",
+        "prizes": "Призы",
+        "notifications": "Уведомления"
+      },
+      "counters": {
+        "participants": "Участников",
+        "tickets": "Билетов",
+        "late": "Поздних платежей",
+        "redraw": "Ждут переразыгрыша"
+      },
+      "actions": {
+        "publish": "Опубликовать",
+        "unpublish": "Скрыть",
+        "activate": "Запустить",
+        "complete": "Завершить",
+        "cancel": "Отменить розыгрыш",
+        "freeze": "Заморозить и присвоить номера",
+        "unfreeze": "Разморозить"
+      },
+      "confirm": {
+        "activate": "Запустить розыгрыш? Начнётся начисление билетов.",
+        "complete": "Завершить розыгрыш? Билеты сгорят или перейдут в указанный розыгрыш.",
+        "cancel": "Отменить розыгрыш? Это нельзя отменить.",
+        "freeze": "Заморозить список и присвоить эфирные номера?",
+        "unfreeze": "Разморозить розыгрыш? Номера будут сброшены.",
+        "revoke": "Снять победу? Место приза нужно будет разыграть заново."
+      },
+      "form": {
+        "basics": "Основное",
+        "title": "Название",
+        "description": "Описание",
+        "rules": "Правила участия",
+        "htmlHint": "Можно использовать HTML: p, b, i, a, ul/ol, h2–h4 и т. п.",
+        "language": "Язык текста",
+        "banner": "Баннер",
+        "uploadBanner": "Загрузить баннер",
+        "removeBanner": "Убрать баннер",
+        "streamUrl": "Ссылка на трансляцию",
+        "dates": "Даты",
+        "timezone": "Часовой пояс розыгрыша",
+        "timezoneHint": "IANA, например Europe/Moscow",
+        "accrual_starts_at": "Начало начисления",
+        "accrual_ends_at": "Конец начисления",
+        "draw_at": "Эфир",
+        "datesInZone": "Даты указываются в поясе {{tz}}",
+        "profile": "Анкета",
+        "profileMode": "Когда нужна анкета",
+        "field": "Поле",
+        "enabled": "Включено",
+        "required": "Обязательно",
+        "consentText": "Текст согласия на обработку ПДн",
+        "consentTextHint": "Пусто — текст по умолчанию.",
+        "carry": "Перенос и победители",
+        "carry_over_mode": "Билеты после розыгрыша",
+        "winner_carry_over_mode": "Выигравшие билеты после розыгрыша",
+        "carryTarget": "Следующий розыгрыш для переноса",
+        "carryTargetNone": "Не выбран — билеты сгорят",
+        "carryTargetHint": "Черновик или активный розыгрыш.",
+        "onePrizePerUser": "Не больше одного приза на участника",
+        "other": "Прочее",
+        "excludeAdmins": "Не допускать администраторов",
+        "publishNumbers": "Опубликовать список номеров после эфира",
+        "autoFreeze": "Автозаморозка перед эфиром",
+        "autoFreezeMinutes": "За сколько минут до эфира",
+        "excludedMethods": "Способы оплаты без билетов",
+        "methodsAfterCreate": "Список способов появится после создания. Сейчас исключены: {{methods}}"
+      },
+      "formError": {
+        "title_required": "Укажите название хотя бы на одном языке",
+        "dates_required": "Заполните все даты",
+        "accrual_window_invalid": "Конец начисления должен быть позже начала",
+        "draw_before_accrual_end": "Эфир не может быть раньше конца начисления",
+        "stream_url_must_be_https": "Ссылка на трансляцию должна начинаться с https://",
+        "invalid_auto_freeze_minutes": "Автозаморозка — целое число минут от 0 до 10 080"
+      },
+      "profileMode": {
+        "none": "Не нужна",
+        "before_draw": "До розыгрыша",
+        "at_handover": "При вручении приза"
+      },
+      "profileModeHint": {
+        "none": "Билеты сразу активны, анкета не показывается.",
+        "before_draw": "Без полной анкеты билеты ждут анкеты и не попадают в розыгрыш.",
+        "at_handover": "Билеты сразу активны; анкета нужна победителю для вручения."
+      },
+      "carryMode": {
+        "burn": "Сгорают",
+        "carry": "Переходят в следующий розыгрыш"
+      },
+      "thresholds": {
+        "hint": "За каждое пополнение начисляются билеты по наибольшему достигнутому порогу. Суммы — в рублях.",
+        "empty": "Порогов нет",
+        "amount": "От суммы, ₽",
+        "tickets": "Билетов",
+        "amountRow": "Сумма порога {{n}}",
+        "ticketsRow": "Билетов порога {{n}}",
+        "remove": "Удалить порог {{n}}",
+        "add": "Добавить порог",
+        "error": {
+          "invalid": "Сумма и число билетов должны быть больше нуля",
+          "duplicate": "Такая сумма уже есть",
+          "too_many": "Не больше 10 000 билетов"
+        }
+      },
+      "prizes": {
+        "empty": "Призов нет",
+        "n": "Приз {{n}}",
+        "title": "Название",
+        "description": "Описание",
+        "quantity": "Количество",
+        "add": "Добавить приз",
+        "remove": "Удалить приз",
+        "up": "Выше",
+        "down": "Ниже"
+      },
+      "notifications": {
+        "placeholders": "Подстановки: {{list}}",
+        "reminderN": "Напоминание за {{days}} дн.",
+        "daysBefore": "за {{days}} дн.",
+        "event": {
+          "tickets_accrued": "Начислены билеты",
+          "reminder": "Напоминание",
+          "numbers_assigned": "Присвоены номера",
+          "winner": "Победителю",
+          "ticket_annulled": "Билеты аннулированы",
+          "profile_missing": "Нет анкеты"
+        },
+        "enabled": "Включено",
+        "offset": "Когда",
+        "time": "Время (пояс розыгрыша)",
+        "text": "Свой текст",
+        "textHint": "Пусто — стандартный текст на языке пользователя.",
+        "test": "Отправить себе",
+        "testSent": "Отправлено",
+        "remove": "Удалить напоминание",
+        "addReminder": "Добавить напоминание"
+      },
+      "stats": {
+        "realPayments": "Пополнения за период",
+        "paymentsCount_one": "{{count}} платёж",
+        "paymentsCount_few": "{{count}} платежа",
+        "paymentsCount_many": "{{count}} платежей",
+        "realPaymentsHint": "Все реальные поступления периода, включая суммы ниже порога, без исключённых способов оплаты.",
+        "awarded": "Сумма, давшая билеты",
+        "byStatus": "Билеты по статусам",
+        "byMethod": "По способам оплаты",
+        "method": "Способ",
+        "count": "Платежей",
+        "amount": "Сумма",
+        "daily": "Начисления по дням",
+        "date": "Дата",
+        "awards": "Начислений"
+      },
+      "awardStatus": {
+        "active": "Учтён",
+        "annulled": "Аннулирован",
+        "late": "Опоздал"
+      },
+      "participants": {
+        "search": "ID пользователя или код билета",
+        "searchPii": "ID, код билета, ник, фамилия или телефон",
+        "find": "Найти",
+        "status": "Статус билетов",
+        "profile": "Анкета",
+        "profileAny": "Анкета: любая",
+        "profileYes": "Есть",
+        "profileNo": "Нет",
+        "user": "Пользователь",
+        "amount": "Учтено платежей",
+        "contacts": "Контакты",
+        "noPii": "Контакты скрыты: нужно право «Розыгрыши: контакты и выгрузка».",
+        "empty": "Участников не найдено"
+      },
+      "export": {
+        "csv": "CSV: {{kind}}",
+        "kind": {
+          "participants": "участники",
+          "tickets": "билеты",
+          "accruals": "начисления",
+          "winners": "победители"
+        }
+      },
+      "accruals": {
+        "status": "Статус",
+        "reason": "Причина аннулирования",
+        "payment": "Платёж",
+        "annul": "Аннулировать",
+        "annulConfirm": "Аннулировать билеты этого платежа?",
+        "annulled": "Аннулировано билетов: {{tickets}}, снято побед: {{winners}}",
+        "empty": "Начислений нет",
+        "reasons": {
+          "admin": "Решение администратора",
+          "payment_refund": "Возврат платежа",
+          "payment_disputed": "Оспаривание платежа"
+        }
+      },
+      "draw": {
+        "snapshot": "Заморозка",
+        "notFrozen": "Номера ещё не присвоены",
+        "frozen": "Заморожено. Номеров: {{count}}, исключено участников: {{excluded}}",
+        "unfrozen": "Розыгрыш разморожен",
+        "liveHint": "Эфирная панель открывается в отдельной вкладке без меню — её можно показывать зрителям."
+      },
+      "winners": {
+        "title": "Победители",
+        "none": "Победителей пока нет",
+        "prize": "Приз",
+        "number": "Номер",
+        "handover": "Вручение",
+        "slot": "место {{n}}",
+        "needsRedraw": "Нужен переразыгрыш",
+        "profileMissing": "Нет анкеты",
+        "handedOverRefunded": "Приз уже вручён, платёж возвращён",
+        "revoke": "Снять победу",
+        "status": {
+          "confirmed": "Подтверждён",
+          "revoked": "Снят"
+        },
+        "revokedReason": {
+          "payment_refund": "возврат платежа",
+          "payment_disputed": "оспаривание платежа",
+          "admin_mistake": "ошибка ведущего",
+          "profile_deleted": "анкета удалена",
+          "account_deleted": "аккаунт удалён"
+        }
+      },
+      "handoverStatus": {
+        "pending": "Ожидает",
+        "contacted": "Связались",
+        "handed_over": "Вручён",
+        "refused": "Отказ"
+      },
+      "log": {
+        "title": "Журнал эфира",
+        "empty": "Записей нет",
+        "chainOk": "Цепочка цела",
+        "chainBroken": "Цепочка нарушена",
+        "action": {
+          "freeze": "Заморозка",
+          "unfreeze": "Разморозка",
+          "lookup": "Поиск",
+          "contacts_shown": "Показаны контакты",
+          "profile_opened": "Открыт профиль",
+          "winner_fixed": "Победитель зафиксирован",
+          "winner_revoked": "Победа снята",
+          "redraw_required": "Нужен переразыгрыш",
+          "handover_changed": "Статус вручения",
+          "export": "Выгрузка",
+          "participants_contacts": "Просмотр контактов участников",
+          "complete": "Завершение",
+          "cancel": "Отмена",
+          "refund_restored": "Возврат отменён"
+        }
+      },
+      "live": {
+        "loadFailed": "Не удалось загрузить эфирную панель",
+        "total_one": "{{count}} билет",
+        "total_few": "{{count}} билета",
+        "total_many": "{{count}} билетов",
+        "range": "Номера: {{min}}–{{max}}",
+        "noEntries": "Нет допущенных билетов",
+        "notFrozen": "Розыгрыш не заморожен: номера ещё не присвоены.",
+        "inputLabel": "Номер билета",
+        "inputPlaceholder": "Введите номер",
+        "find": "Найти билет",
+        "winnerCard": "Карточка победителя",
+        "showContacts": "Показать контакты",
+        "hideContacts": "Скрыть контакты",
+        "openProfile": "Открыть профиль",
+        "prize": "Приз",
+        "choosePrize": "Выберите приз",
+        "fix": "Зафиксировать победителя",
+        "fixed": "Победитель зафиксирован: № {{number}}",
+        "prizes": "Призы",
+        "freeSlot": "свободно",
+        "redraw": "переразыграть",
+        "numbers": "Номера",
+        "hash": "Контрольная сумма",
+        "desktopHint": "Панель рассчитана на браузер компьютера; в Telegram окна контактов открываются иначе.",
+        "contactsTitle": "Контакты победителя",
+        "contactsHidden": "Контакты скрыты. Окно можно закрыть.",
+        "noProfile": "Участник не заполнил анкету",
+        "contact": "Связаться",
+        "preferred": "удобнее",
+        "result": {
+          "found": "Билет найден",
+          "out_of_range": "Номера {{number}} нет в диапазоне. Выберите новое число",
+          "not_a_number": "Это не номер. Введите число",
+          "excluded": "Номер {{number}} выбыл. Выберите новое число",
+          "ticket_already_won": "Билет № {{number}} уже выиграл. Выберите новое число",
+          "owner_already_won": "Владелец билета уже выиграл приз — один приз на участника. Выберите новое число",
+          "owner_deleted": "Владелец билета удалил аккаунт. Выберите новое число",
+          "not_frozen": "Розыгрыш не заморожен"
+        },
+        "fixError": {
+          "excluded": "Номер выбыл. Выберите новое число",
+          "ticket_already_won": "Этот билет уже выиграл. Выберите новое число",
+          "owner_already_won": "Один приз на участника: владелец билета уже выиграл. Выберите новое число",
+          "owner_deleted": "Владелец удалил аккаунт. Выберите новое число",
+          "out_of_range": "Номер вне диапазона. Выберите новое число",
+          "lookup_without_owner": "У номера нет владельца. Выберите новое число",
+          "ticket_not_active": "Билет больше не активен. Выберите новое число"
+        }
+      }
+    }
   },
   "adminUpdates": {
     "title": "Обновления",
@@ -10285,5 +10627,174 @@
     "testUntil": "Пробный доступ активирован до {{until}}",
     "discount": "Скидка {{percent}}% активирована!",
     "discountUntil": "Скидка {{percent}}% активирована! Действует до {{until}}"
+  },
+  "raffle": {
+    "title": "Розыгрыш",
+    "empty": "Сейчас розыгрышей нет",
+    "loadFailed": "Не удалось загрузить розыгрыш",
+    "drawAt": "Эфир: {{date}}",
+    "timezoneNote": "Время в вашем поясе ({{browser}}); пояс розыгрыша — {{raffle}}",
+    "accrualPeriod": "Билеты начисляются с {{from}} по {{to}}",
+    "myTickets": "Мои билеты",
+    "myTicketsCount_one": "{{count}} билет",
+    "myTicketsCount_few": "{{count}} билета",
+    "myTicketsCount_many": "{{count}} билетов",
+    "pendingProfileCount_one": "{{count}} билет ждёт анкеты",
+    "pendingProfileCount_few": "{{count}} билета ждут анкеты",
+    "pendingProfileCount_many": "{{count}} билетов ждут анкеты",
+    "description": "О розыгрыше",
+    "prizes": "Призы",
+    "rules": "Правила участия",
+    "stream": "Смотреть трансляцию",
+    "howToGet": "Как получить билеты",
+    "howToGetText": "За каждое пополнение баланса в период начисления вы получаете билеты по наибольшему достигнутому порогу. Билеты за разные платежи суммируются.",
+    "topUp": "Пополнить баланс",
+    "snapshot": "Номера присвоены",
+    "snapshotEntries_one": "В розыгрыше {{count}} номер. Контрольная сумма списка:",
+    "snapshotEntries_few": "В розыгрыше {{count}} номера. Контрольная сумма списка:",
+    "snapshotEntries_many": "В розыгрыше {{count}} номеров. Контрольная сумма списка:",
+    "status": {
+      "draft": "Черновик",
+      "active": "Идёт",
+      "frozen": "Номера присвоены",
+      "completed": "Завершён",
+      "cancelled": "Отменён"
+    },
+    "ticketStatus": {
+      "active": "Активен",
+      "pending_profile": "Ожидает анкеты",
+      "won": "Выиграл",
+      "burned": "Сгорел",
+      "annulled": "Аннулирован",
+      "carried": "Перенесён",
+      "unknown": "Неизвестно"
+    },
+    "countdown": {
+      "days": "дн",
+      "hours": "ч",
+      "minutes": "мин",
+      "seconds": "сек",
+      "started": "Эфир уже начался"
+    },
+    "thresholds": {
+      "amount": "Сумма пополнения",
+      "tickets": "Билетов за платёж",
+      "from": "от {{amount}}"
+    },
+    "tickets": {
+      "number": "№ {{number}}",
+      "numberLater": "Номер будет присвоен перед эфиром",
+      "issued": "Получен {{date}}",
+      "expires": "действует до {{date}}",
+      "carryOver": "Переходит в следующий розыгрыш",
+      "empty": "Билетов пока нет"
+    },
+    "contact": {
+      "telegram": "Telegram",
+      "whatsapp": "WhatsApp",
+      "phone": "Телефон"
+    },
+    "profile": {
+      "title": "Анкета участника",
+      "modeBeforeDraw": "Билеты участвуют в розыгрыше только с заполненной анкетой.",
+      "modeAtHandover": "Анкета понадобится для вручения приза.",
+      "complete": "Анкета заполнена — вы участвуете",
+      "missing": "Не хватает: {{fields}}",
+      "fields": {
+        "last_name": "Фамилия",
+        "first_name": "Имя",
+        "middle_name": "Отчество",
+        "phone": "Телефон",
+        "telegram_username": "Ник в Telegram",
+        "whatsapp": "WhatsApp",
+        "preferred_contact": "Как с вами связаться"
+      },
+      "placeholders": {
+        "last_name": "Иванов",
+        "first_name": "Иван",
+        "middle_name": "Иванович",
+        "phone": "+7 999 123-45-67",
+        "telegram_username": "username",
+        "whatsapp": "+7 999 123-45-67"
+      },
+      "noPreference": "Не важно",
+      "consent": "Согласен на обработку персональных данных",
+      "consentDefault": "Данные анкеты нужны только для связи с победителем и вручения приза. Их видят только администраторы с отдельным доступом.",
+      "consentRequired": "Нужно согласие на обработку персональных данных",
+      "rules": "Принимаю правила розыгрыша",
+      "rulesRequired": "Нужно принять правила розыгрыша",
+      "save": "Сохранить анкету",
+      "saved": "Анкета сохранена",
+      "delete": "Удалить анкету",
+      "deleteConfirm": "Удалить анкету и отозвать согласие? Билеты в розыгрышах, где анкета обязательна, снова будут ждать анкеты.",
+      "fieldError": {
+        "required": "Обязательное поле",
+        "invalid": "Неверный формат",
+        "disabled": "Поле сейчас не используется",
+        "unknown_field": "Неизвестное поле",
+        "channel_disabled": "Этот способ связи недоступен"
+      }
+    },
+    "errors": {
+      "raffle_not_found": "Розыгрыш не найден",
+      "raffles_disabled": "Розыгрыши выключены",
+      "version_mismatch": "Розыгрыш уже изменили в другой вкладке. Карточка перечитана — повторите правку",
+      "field_locked_in_status": "Это поле нельзя менять в текущем статусе розыгрыша",
+      "accrual_start_locked": "Начало начисления нельзя менять: билеты уже начислялись",
+      "date_only_forward": "У активного розыгрыша даты можно сдвигать только вперёд",
+      "raffle_not_draft": "Действие доступно только для черновика",
+      "raffle_not_active": "Розыгрыш не активен",
+      "raffle_not_frozen": "Розыгрыш не заморожен",
+      "raffle_cancelled": "Розыгрыш отменён",
+      "raffle_not_cancellable": "Этот розыгрыш нельзя отменить",
+      "raffle_has_winners": "В розыгрыше уже есть победители",
+      "thresholds_required": "Сначала задайте хотя бы один порог",
+      "thresholds_locked": "Пороги закрыты после заморозки",
+      "prizes_locked": "Состав призов закрыт после заморозки",
+      "prize_has_winners": "У приза уже есть победители",
+      "prize_quantity_below_taken_slots": "Количество меньше числа уже разыгранных мест",
+      "freeze_too_early": "Заморозить можно только после окончания начисления",
+      "unfreeze_after_lookup": "Разморозить нельзя: после заморозки уже были поиски или победы",
+      "carry_over_target_invalid": "Розыгрыш для переноса должен быть черновиком или активным",
+      "carry_over_target_self": "Нельзя переносить билеты в этот же розыгрыш",
+      "lookup_expired": "Поиск устарел. Найдите билет ещё раз",
+      "lookup_superseded": "Уже выполнен новый поиск — контакты этого номера закрыты",
+      "lookup_without_owner": "У этого номера нет владельца",
+      "lookup_not_found": "Поиск не найден",
+      "slot_taken": "Это место приза уже занято",
+      "no_free_slot": "У приза не осталось свободных мест",
+      "slot_out_of_range": "Такого места у приза нет",
+      "ticket_not_active": "Билет не активен",
+      "winner_conflict": "Победителя одновременно зафиксировали в другой вкладке",
+      "winner_not_confirmed": "Победа уже снята",
+      "excluded": "Номер выбыл из розыгрыша",
+      "ticket_already_won": "Этот билет уже выиграл",
+      "owner_already_won": "Владелец билета уже выиграл приз",
+      "owner_deleted": "Владелец билета удалил аккаунт",
+      "out_of_range": "Номер вне диапазона",
+      "invalid_field": "Проверьте поля анкеты",
+      "title_required": "Укажите название",
+      "accrual_window_invalid": "Конец начисления должен быть позже начала",
+      "draw_before_accrual_end": "Эфир не может быть раньше конца начисления",
+      "invalid_timezone": "Неизвестный часовой пояс",
+      "stream_url_must_be_https": "Ссылка на трансляцию должна начинаться с https://",
+      "invalid_threshold": "Неверный порог",
+      "duplicate_threshold_amount": "Суммы порогов повторяются",
+      "too_many_thresholds": "Слишком много порогов (не больше 50)",
+      "too_many_tickets": "Слишком много билетов за порог (не больше 10 000)",
+      "prize_title_required": "Укажите название приза",
+      "invalid_prize_quantity": "Количество приза — от 1 до 1000",
+      "invalid_send_time": "Неверное время отправки",
+      "reminder_d0_after_draw": "Напоминание в день эфира должно уходить не позже чем за час до эфира",
+      "duplicate_rule": "Такое правило уже есть",
+      "unknown_payment_method": "Неизвестный способ оплаты",
+      "invalid_auto_freeze_minutes": "Автозаморозка — от 0 до 10 080 минут",
+      "xlsx_unavailable": "Выгрузка в XLSX недоступна, используйте CSV",
+      "file_too_large": "Файл слишком большой",
+      "unsupported_media_type": "Нужна картинка JPEG, PNG или WebP",
+      "media_processing_failed": "Не удалось обработать картинку",
+      "generic": "Ошибка: {{code}}",
+      "unknown": "Что-то пошло не так. Попробуйте ещё раз"
+    }
   }
 }
