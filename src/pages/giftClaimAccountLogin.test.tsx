@@ -104,7 +104,7 @@ it('sends the owner of an existing email to sign in or to the bot, without a lin
   expect(
     await screen.findByRole('heading', { name: 'landing.accountLoginRequiredTitle' }),
   ).toBeTruthy();
-  expect(landing.claimGift).toHaveBeenCalledWith(TOKEN, 'owner@example.com');
+  expect(landing.claimGift).toHaveBeenCalledWith(TOKEN, 'owner@example.com', undefined);
   expect(autoLogin).not.toHaveBeenCalled();
   expect(screen.getByRole('link', { name: 'landing.openBot' }).getAttribute('href')).toBe(
     'https://t.me/bot?start=GIFT_x',
@@ -123,7 +123,7 @@ it('lets the signed-in owner accept the gift with the link token as the code', a
   await claimWithEmail();
   fireEvent.click(await screen.findByRole('button', { name: 'gift.activateSignedIn' }));
   expect(await screen.findByRole('heading', { name: 'gift.activateSuccess' })).toBeTruthy();
-  expect(gift.activateGiftCode).toHaveBeenCalledWith(TOKEN);
+  expect(gift.activateGiftCode).toHaveBeenCalledWith(TOKEN, undefined);
 });
 
 it('offers the signed-in activation right away after returning from sign-in', async () => {
@@ -159,4 +159,36 @@ it('shows the activation error and keeps the button', async () => {
   fireEvent.click(await screen.findByRole('button', { name: 'gift.activateSignedIn' }));
   expect(await screen.findByText('Some unknown failure')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'gift.activateSignedIn' })).toBeTruthy();
+});
+
+it('asks the signed-in owner which subscription gets the days when the tariff is live', async () => {
+  auth.isAuthenticated = true;
+  const headers = new AxiosHeaders();
+  gift.activateGiftCode
+    .mockRejectedValueOnce(
+      new AxiosError(
+        'x',
+        'ERR',
+        { headers },
+        {},
+        {
+          status: 409,
+          statusText: '',
+          headers,
+          config: { headers },
+          data: {
+            detail: {
+              code: 'tariff_choice_required',
+              subscriptions: [{ id: 7, end_date: '2027-01-10T00:00:00+00:00' }],
+            },
+          },
+        },
+      ),
+    )
+    .mockResolvedValueOnce({ status: 'activated' });
+  mount();
+  fireEvent.click(await screen.findByRole('button', { name: 'gift.activateSignedIn' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'subscription.copies.addToUntil' }));
+  expect(await screen.findByRole('heading', { name: 'gift.activateSuccess' })).toBeTruthy();
+  expect(gift.activateGiftCode).toHaveBeenNthCalledWith(2, TOKEN, { target_subscription_id: 7 });
 });

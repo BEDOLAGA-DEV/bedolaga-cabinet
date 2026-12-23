@@ -15,6 +15,13 @@ import { AnimatedCheckmark } from '@/components/ui/AnimatedCheckmark';
 import { cn } from '@/lib/utils';
 import { CheckCircleIcon, CheckIcon, CopyIcon } from '@/components/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
+import { TariffChoicePrompt } from '@/components/subscription/TariffChoicePrompt';
+import {
+  tariffChoiceFromError,
+  type AccountTariffChoiceAnswer,
+  type PublicTariffChoiceAnswer,
+  type TariffChoiceSubscription,
+} from '@/utils/tariffChoice';
 
 const MAX_POLL_MS = 10 * 60 * 1000; // poll an unsettled payment for up to 10 min
 
@@ -42,6 +49,9 @@ export default function GiftClaim() {
   const [showEmail, setShowEmail] = useState(false);
   const [claimError, setClaimError] = useState<string | null>(null);
   const [result, setResult] = useState<GiftClaimResult | null>(null);
+  // Мультитариф: тариф подарка у этого аккаунта уже есть — куда активировать.
+  // Страница публичная: подписки аккаунта не показываются, только сам вопрос.
+  const [tariffChoice, setTariffChoice] = useState(false);
   const [copied, setCopied] = useState(false);
   // The claim response carries the auto-login token once (single use, 15 minutes).
   const autoLoginToken = useRetainedAutoLoginToken(result?.auto_login_token);
@@ -86,13 +96,19 @@ export default function GiftClaim() {
   });
 
   const claimMutation = useMutation({
-    mutationFn: () => landingApi.claimGift(token!, email.trim()),
+    mutationFn: (answer?: PublicTariffChoiceAnswer) =>
+      landingApi.claimGift(token!, email.trim(), answer),
     onSuccess: (res) => {
+      setTariffChoice(false);
       setResult(res);
       // One-click cabinet login for a fresh email account; otherwise show the link.
       if (res.auto_login_token) void signInWithToken(res.auto_login_token);
     },
     onError: (err) => {
+      if (tariffChoiceFromError(err) !== null) {
+        setTariffChoice(true);
+        return;
+      }
       setClaimError(
         getLocalizedApiErrorMessage(
           err,
@@ -107,23 +123,41 @@ export default function GiftClaim() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const [signedInActivated, setSignedInActivated] = useState(false);
   const [signedInError, setSignedInError] = useState<string | null>(null);
+  // Signed in, the tariff is already live: the backend lists the owner's subscriptions of it.
+  const [signedInChoice, setSignedInChoice] = useState<TariffChoiceSubscription[] | null>(null);
   const activateSignedInMutation = useMutation({
-    mutationFn: () => giftApi.activateGiftCode(token ?? ''),
+    mutationFn: (answer?: AccountTariffChoiceAnswer) =>
+      giftApi.activateGiftCode(token ?? '', answer),
     onSuccess: () => {
       setSignedInError(null);
+      setSignedInChoice(null);
       setSignedInActivated(true);
     },
     onError: (err) => {
+      const choice = tariffChoiceFromError(err);
+      if (choice !== null) {
+        setSignedInError(null);
+        setSignedInChoice(choice);
+        return;
+      }
       setSignedInError(getLocalizedApiErrorMessage(err, t('gift.activateError'), t));
     },
   });
+
+  const signedInChoicePrompt = signedInChoice !== null && (
+    <TariffChoicePrompt
+      subscriptions={signedInChoice}
+      busy={activateSignedInMutation.isPending}
+      onAnswer={(answer) => activateSignedInMutation.mutate(answer)}
+    />
+  );
 
   const signedInActivateButton = (
     <button
       type="button"
       className="btn-primary flex w-full items-center justify-center gap-2"
       disabled={activateSignedInMutation.isPending}
-      onClick={() => activateSignedInMutation.mutate()}
+      onClick={() => activateSignedInMutation.mutate(undefined)}
     >
       {activateSignedInMutation.isPending && <Spinner className="h-4 w-4" />}
       {t('gift.activateSignedIn')}
@@ -250,7 +284,7 @@ export default function GiftClaim() {
           </h1>
           <p className="text-sm text-dark-400">{t('gift.accountLoginRequired')}</p>
           {isAuthenticated ? (
-            signedInActivateButton
+            signedInChoicePrompt || signedInActivateButton
           ) : (
             <div className="flex w-full flex-col gap-3">
               <button
@@ -414,15 +448,17 @@ export default function GiftClaim() {
         {/* Signed-in arm: the gift link token is the gift code of this account. */}
         {isAuthenticated && (
           <div className="flex w-full flex-col gap-2">
-            <button
-              type="button"
-              className="btn-secondary flex w-full items-center justify-center gap-2"
-              disabled={activateSignedInMutation.isPending}
-              onClick={() => activateSignedInMutation.mutate()}
-            >
-              {activateSignedInMutation.isPending && <Spinner className="h-4 w-4" />}
-              {t('gift.activateSignedIn')}
-            </button>
+            {signedInChoicePrompt || (
+              <button
+                type="button"
+                className="btn-secondary flex w-full items-center justify-center gap-2"
+                disabled={activateSignedInMutation.isPending}
+                onClick={() => activateSignedInMutation.mutate(undefined)}
+              >
+                {activateSignedInMutation.isPending && <Spinner className="h-4 w-4" />}
+                {t('gift.activateSignedIn')}
+              </button>
+            )}
             {signedInError && <p className="text-sm text-error-400">{signedInError}</p>}
           </div>
         )}
@@ -448,15 +484,22 @@ export default function GiftClaim() {
               onChange={(e) => {
                 setEmail(e.target.value);
                 setClaimError(null);
+                setTariffChoice(false);
               }}
               placeholder="email@example.com"
               className="w-full rounded-xl border border-dark-700/50 bg-dark-800/50 px-4 py-3 text-sm text-dark-50 placeholder-dark-500 outline-none focus:border-accent-500/50 focus:ring-1 focus:ring-accent-500/25"
             />
             {claimError && <p className="text-sm text-error-400">{claimError}</p>}
+            {tariffChoice && (
+              <TariffChoicePrompt
+                busy={claimMutation.isPending}
+                onAnswer={(answer) => claimMutation.mutate(answer)}
+              />
+            )}
             <button
               type="button"
               disabled={!isValidEmail(email) || claimMutation.isPending}
-              onClick={() => claimMutation.mutate()}
+              onClick={() => claimMutation.mutate(undefined)}
               className={cn(
                 'flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold transition-all',
                 isValidEmail(email) && !claimMutation.isPending

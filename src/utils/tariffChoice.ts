@@ -1,29 +1,37 @@
 /**
- * Multi-tariff: the signed-in owner already has the purchased tariff live. With
- * `ask_tariff_choice` the backend answers 409 `tariff_choice_required` and lists
- * the owner's live subscriptions of that tariff; the activation is repeated with
- * the answer: add the days to one of them or activate a separate copy.
+ * Мультитариф: тариф подарка или покупки у человека уже есть. Бэкенд отвечает
+ * 409 `tariff_choice_required`, и активацию повторяют с ответом: добавить дни к
+ * имеющейся подписке или активировать отдельной подпиской (копией тарифа).
  *
- * Public landing paths are not wired here: without `ask_tariff_choice` the backend
- * keeps the old rule and adds the days to the latest live subscription.
+ * Авторизованные пути (`/cabinet/gift/activate` и активация покупки владельцем
+ * `/cabinet/landing/purchase/{token}/activate`) присылают список живых подписок
+ * тарифа, и человек выбирает конкретную. Публичные пути лендинга список не
+ * присылают (владение аккаунтом там не подтверждено): «добавить к имеющейся»
+ * сервер направляет в подписку с самой поздней датой.
  */
 export interface TariffChoiceSubscription {
   id: number;
   end_date: string;
 }
 
-/** The owner's answer: a specific live subscription or a separate copy. */
+/** Ответ на публичных страницах: без конкретной подписки. */
+export type PublicTariffChoiceAnswer = { extend_existing: true } | { as_copy: true };
+
+/** Ответ авторизованного пользователя: конкретная подписка или отдельная копия. */
 export type AccountTariffChoiceAnswer = { target_subscription_id: number } | { as_copy: true };
 
-/** Subscriptions from a 409 `tariff_choice_required`, or `null` for any other error. */
+/** Ответ на вопрос; без него бэкенд спрашивает, если клиент передал `ask_tariff_choice`. */
+export type TariffChoiceAnswer = AccountTariffChoiceAnswer | PublicTariffChoiceAnswer;
+
+/** Список подписок из 409 `tariff_choice_required` (пустой на публичных путях) или `null`. */
 export function tariffChoiceFromError(error: unknown): TariffChoiceSubscription[] | null {
-  const response = (
+  const detail = (
     error as {
       response?: { status?: number; data?: { detail?: unknown } };
     } | null
   )?.response;
-  if (response?.status !== 409) return null;
-  const body = response.data?.detail as
+  if (detail?.status !== 409) return null;
+  const body = detail.data?.detail as
     | { code?: string; subscriptions?: TariffChoiceSubscription[] }
     | undefined;
   if (body?.code !== 'tariff_choice_required' || !Array.isArray(body.subscriptions)) {

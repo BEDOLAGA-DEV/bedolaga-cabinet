@@ -26,6 +26,7 @@ describe('tariffChoiceFromError', () => {
       subscriptions: [
         { id: 3, end_date: '2027-01-10' },
         { id: 0, end_date: '2027-01-10' },
+        { end_date: '2027-01-10' },
         { id: 1.5, end_date: '2027-01-10' },
         { id: '4', end_date: '2027-01-10' },
         { id: 5 },

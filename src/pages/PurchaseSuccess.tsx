@@ -17,6 +17,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import { AnimatedCheckmark } from '@/components/ui/AnimatedCheckmark';
 import { AnimatedCrossmark } from '@/components/ui/AnimatedCrossmark';
 import { cn } from '../lib/utils';
+import { tariffChoiceFromError, type PublicTariffChoiceAnswer } from '@/utils/tariffChoice';
 
 const MAX_POLL_MS = 10 * 60 * 1000; // 10 minutes
 
@@ -816,6 +817,9 @@ export default function PurchaseSuccess() {
   const [activationError, setActivationError] = useState<string | null>(null);
   // Owner activation answers with the link; public status polls never carry it.
   const [ownerResult, setOwnerResult] = useState<PurchaseStatus | null>(null);
+  // Мультитариф: купленный тариф у аккаунта уже есть — куда активировать.
+  // Страница публичная: подписки аккаунта не показываются, только сам вопрос.
+  const [tariffChoice, setTariffChoice] = useState(false);
   const activatingRef = useRef(false);
 
   // Referrer-Policy: prevent leaking payment token via referer header
@@ -866,23 +870,32 @@ export default function PurchaseSuccess() {
     refetch();
   }, [refetch]);
 
-  const handleActivate = useCallback(async () => {
-    if (!token || activatingRef.current) return;
-    activatingRef.current = true;
-    setIsActivating(true);
-    setActivationError(null);
-    try {
-      const result = await landingApi.activatePurchase(token);
-      queryClient.setQueryData(['purchase-status', token], result);
-    } catch (err) {
-      setActivationError(getLocalizedApiErrorMessage(err, t('landing.activationFailed'), t));
-      // Credited to an existing account: reload the status to show the sign-in screen.
-      if (getApiErrorCode(err) === 'account_login_required') void refetch();
-    } finally {
-      activatingRef.current = false;
-      setIsActivating(false);
-    }
-  }, [token, queryClient, refetch, t]);
+  const handleActivate = useCallback(
+    async (answer?: PublicTariffChoiceAnswer) => {
+      if (!token || activatingRef.current) return;
+      activatingRef.current = true;
+      setIsActivating(true);
+      setActivationError(null);
+      try {
+        const result = await landingApi.activatePurchase(token, answer);
+        setTariffChoice(false);
+        queryClient.setQueryData(['purchase-status', token], result);
+      } catch (err) {
+        if (tariffChoiceFromError(err) !== null) {
+          setTariffChoice(true);
+          return;
+        }
+        setTariffChoice(false);
+        setActivationError(getLocalizedApiErrorMessage(err, t('landing.activationFailed'), t));
+        // Credited to an existing account: reload the status to show the sign-in screen.
+        if (getApiErrorCode(err) === 'account_login_required') void refetch();
+      } finally {
+        activatingRef.current = false;
+        setIsActivating(false);
+      }
+    },
+    [token, queryClient, refetch, t],
+  );
 
   // Handed out once and cleared on the server: later polls carry null.
   const autoLoginToken = useRetainedAutoLoginToken(purchaseStatus?.auto_login_token);
@@ -1013,9 +1026,17 @@ export default function PurchaseSuccess() {
               giftMessage={purchaseStatus.gift_message}
               isGift={purchaseStatus.is_gift}
               isActivating={isActivating}
-              onActivate={handleActivate}
+              onActivate={() => handleActivate()}
               autoLoginToken={autoLoginToken}
             />
+            {tariffChoice && (
+              <div className="flex justify-center">
+                <TariffChoicePrompt
+                  busy={isActivating}
+                  onAnswer={(answer) => handleActivate(answer)}
+                />
+              </div>
+            )}
             {activationError && (
               <p className="text-center text-sm text-error-400">{activationError}</p>
             )}
