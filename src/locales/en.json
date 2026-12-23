@@ -450,7 +450,8 @@
       "DAY": "Resets daily",
       "WEEK": "Resets weekly",
       "MONTH": "Resets monthly",
-      "MONTH_ROLLING": "Resets every 30 days"
+      "MONTH_ROLLING": "Resets every 30 days",
+      "MONTH_PAID_PERIOD": "Resets monthly from the paid period start"
     },
     "traffic": "Traffic",
     "unlimited": "Unlimited",

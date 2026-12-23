@@ -430,7 +430,8 @@
       "DAY": "每日重置",
       "WEEK": "每周重置",
       "MONTH": "每月重置",
-      "MONTH_ROLLING": "每30天重置"
+      "MONTH_ROLLING": "每30天重置",
+      "MONTH_PAID_PERIOD": "自付费周期开始每月重置"
     },
     "traffic": "流量",
     "unlimited": "无限",
