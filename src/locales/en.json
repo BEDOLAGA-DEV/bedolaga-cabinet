@@ -5281,6 +5281,8 @@
       "resetModeMonthlyDesc": "Reset every month",
       "resetModeMonthRolling": "Rolling month",
       "resetModeMonthRollingDesc": "Reset every 30 days from first connection",
+      "resetModeMonthPaidPeriod": "Paid period month",
+      "resetModeMonthPaidPeriodDesc": "Reset monthly from the start of the paid period",
       "resetModeNever": "Never",
       "resetModeNeverDesc": "Traffic is not reset",
       "cancelButton": "Cancel",

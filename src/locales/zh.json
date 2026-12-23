@@ -4316,6 +4316,8 @@
       "resetModeMonthlyDesc": "每月重置",
       "resetModeMonthRolling": "滚动月",
       "resetModeMonthRollingDesc": "从首次连接起每30天重置",
+      "resetModeMonthPaidPeriod": "付费周期月",
+      "resetModeMonthPaidPeriodDesc": "从付费周期开始起每月重置",
       "resetModeNever": "从不",
       "resetModeNeverDesc": "流量不重置",
       "cancelButton": "取消",

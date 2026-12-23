@@ -5222,6 +5222,8 @@
       "resetModeMonthlyDesc": "Сброс каждый месяц",
       "resetModeMonthRolling": "Скользящий месяц",
       "resetModeMonthRollingDesc": "Сброс через 30 дней от первого подключения",
+      "resetModeMonthPaidPeriod": "Месяц оплаченного периода",
+      "resetModeMonthPaidPeriodDesc": "Сброс раз в месяц от начала оплаченного периода",
       "resetModeNever": "Никогда",
       "resetModeNeverDesc": "Трафик не сбрасывается",
       "cancelButton": "Отмена",

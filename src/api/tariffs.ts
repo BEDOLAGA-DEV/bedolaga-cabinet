@@ -100,7 +100,7 @@ export interface TariffDetail {
   /** Свой тег панельного пользователя Remnawave; null — общий тег из настроек */
   panel_tag?: string | null;
   // Режим сброса трафика
-  traffic_reset_mode: string | null; // 'DAY', 'WEEK', 'MONTH', 'MONTH_ROLLING', 'NO_RESET', null = глобальная настройка
+  traffic_reset_mode: string | null; // 'DAY', 'WEEK', 'MONTH', 'MONTH_ROLLING', 'MONTH_PAID_PERIOD', 'NO_RESET', null = глобальная настройка
   // Внешний сквад Remnawave
   external_squad_uuid: string | null;
   /** Дни триала на этом тарифе; null — глобальная настройка */

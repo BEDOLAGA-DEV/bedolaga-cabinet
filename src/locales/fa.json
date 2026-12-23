@@ -4291,6 +4291,8 @@
       "resetModeMonthlyDesc": "بازنشانی هر ماه",
       "resetModeMonthRolling": "ماه متحرک",
       "resetModeMonthRollingDesc": "بازنشانی هر ۳۰ روز از اولین اتصال",
+      "resetModeMonthPaidPeriod": "ماه دوره پرداخت‌شده",
+      "resetModeMonthPaidPeriodDesc": "بازنشانی ماهانه از شروع دوره پرداخت‌شده",
       "resetModeNever": "هرگز",
       "resetModeNeverDesc": "ترافیک بازنشانی نمی‌شود",
       "cancelButton": "لغو",
