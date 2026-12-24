@@ -3,7 +3,6 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { adminRafflesApi, type RaffleStatus } from '@/api/raffles';
-import { Segmented } from '@/components/admin/Segmented';
 import { PermissionGate } from '@/components/auth/PermissionGate';
 import { ChevronRightIcon, HistoryIcon, PlusIcon } from '@/components/icons';
 import { RaffleStatusBadge } from '@/components/raffles/admin/RaffleAdminHeader';
@@ -12,14 +11,7 @@ import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { formatDateTime } from '@/utils/raffle';
 
-const FILTERS: (RaffleStatus | 'all')[] = [
-  'all',
-  'draft',
-  'active',
-  'frozen',
-  'completed',
-  'cancelled',
-];
+const STATUSES: RaffleStatus[] = ['draft', 'active', 'frozen', 'completed', 'cancelled'];
 const LIMIT = 50;
 
 export default function AdminRaffles() {
@@ -55,19 +47,22 @@ export default function AdminRaffles() {
 
       {/* Пока розыгрышей нет вовсе, фильтровать нечего. */}
       {(status !== '' || (data && data.total > 0)) && (
-        <Segmented
-          size="md"
-          label={t('admin.raffles.filter')}
-          value={status || 'all'}
-          options={FILTERS.map((value) => ({
-            value,
-            label: value === 'all' ? t('common.all') : t(`raffle.status.${value}`),
-          }))}
-          onChange={(value) => {
-            setStatus(value === 'all' ? '' : value);
+        <select
+          className="input sm:w-64"
+          aria-label={t('admin.raffles.filter')}
+          value={status}
+          onChange={(event) => {
+            setStatus(event.target.value as RaffleStatus | '');
             setPage(1);
           }}
-        />
+        >
+          <option value="">{t('admin.tickets.allStatuses')}</option>
+          {STATUSES.map((value) => (
+            <option key={value} value={value}>
+              {t(`raffle.status.${value}`)}
+            </option>
+          ))}
+        </select>
       )}
 
       {isLoading && (

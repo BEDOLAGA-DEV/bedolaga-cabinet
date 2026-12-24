@@ -9,9 +9,16 @@ import {
   type NotificationRule,
   type RaffleCreate,
 } from '@/api/raffles';
-import { Segmented } from '@/components/admin/Segmented';
+import { IconTabs } from '@/components/admin/IconTabs';
 import { PermissionGate } from '@/components/auth/PermissionGate';
-import { ClockIcon, TicketIcon, TrophyIcon, UsersIcon } from '@/components/icons';
+import {
+  BellIcon,
+  ClockIcon,
+  SettingsIcon,
+  TicketIcon,
+  TrophyIcon,
+  UsersIcon,
+} from '@/components/icons';
 import { NotificationsEditor } from '@/components/raffles/admin/NotificationsEditor';
 import { PrizesEditor } from '@/components/raffles/admin/PrizesEditor';
 import { RaffleAdminNotices } from '@/components/raffles/admin/RaffleAdminNotices';
@@ -43,7 +50,12 @@ import {
 } from '@/utils/raffle';
 
 type Tab = 'settings' | 'thresholds' | 'prizes' | 'notifications';
-const TABS: Tab[] = ['settings', 'thresholds', 'prizes', 'notifications'];
+const TABS: { value: Tab; icon: typeof TicketIcon }[] = [
+  { value: 'settings', icon: SettingsIcon },
+  { value: 'thresholds', icon: TicketIcon },
+  { value: 'prizes', icon: TrophyIcon },
+  { value: 'notifications', icon: BellIcon },
+];
 
 function Feedback({ error, ok }: { error: string | null; ok: string | null }) {
   if (error) return <Message ok={false}>{error}</Message>;
@@ -118,7 +130,7 @@ function EditRaffle({ id }: { id: number }) {
   const canEdit = usePermissionStore((s) => s.hasPermission('raffle:edit'));
   const [tab, setTab] = useState<Tab>(() => {
     const wanted = (location.state as { tab?: Tab } | null)?.tab;
-    return wanted && TABS.includes(wanted) ? wanted : 'settings';
+    return wanted && TABS.some((tab) => tab.value === wanted) ? wanted : 'settings';
   });
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
@@ -326,13 +338,14 @@ function EditRaffle({ id }: { id: number }) {
         />
       </div>
 
-      <Segmented
-        size="md"
+      <IconTabs
         label={t('admin.raffles.tabs.settings')}
-        // Четыре вкладки целиком помещаются в ширину телефона.
-        className="[&>button]:px-2.5 sm:[&>button]:px-3.5"
         value={tab}
-        options={TABS.map((key) => ({ value: key, label: t(`admin.raffles.editTabs.${key}`) }))}
+        tabs={TABS.map(({ value, icon }) => ({
+          value,
+          icon,
+          label: t(`admin.raffles.editTabs.${value}`),
+        }))}
         onChange={(key) => {
           setTab(key);
           setError(null);
