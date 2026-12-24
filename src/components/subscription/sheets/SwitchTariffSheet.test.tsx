@@ -5,8 +5,12 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, expect, it, vi } from 'vitest';
 import { SwitchTariffSheet } from './SwitchTariffSheet';
 
+let limits: Record<string, number> = {};
+
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string, params?: object) => (params ? `${key} ${JSON.stringify(params)}` : key),
+  }),
   initReactI18next: { type: '3rdParty', init: () => {} },
 }));
 vi.mock('../../../hooks/useCurrency', () => ({
@@ -33,12 +37,16 @@ vi.mock('../../../api/subscription', () => ({
         missing_amount_kopeks: 0,
         missing_amount_label: '',
         is_upgrade: true,
+        ...limits,
       }),
   },
 }));
 
 HTMLElement.prototype.scrollIntoView = () => {};
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  limits = {};
+});
 
 it('recalculates the same target tariff when the selected source subscription changes', async () => {
   const client = new QueryClient({
@@ -68,4 +76,44 @@ it('recalculates the same target tariff when the selected source subscription ch
   expect(await screen.findByText('Source 11')).toBeTruthy();
   expect(screen.queryByText('Source 22')).toBeNull();
   client.clear();
+});
+
+function renderSheet() {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter>
+        <SwitchTariffSheet
+          open
+          tariffId={9}
+          subscriptionId={5}
+          tariffs={[]}
+          onClose={() => {}}
+          onExpiredFallback={() => {}}
+        />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+it('shows what stays after the switch and when kept devices are billed', async () => {
+  limits = {
+    new_traffic_limit_gb: 110,
+    kept_traffic_gb: 10,
+    current_device_limit: 6,
+    new_device_limit: 2,
+    extra_devices: 1,
+    extra_devices_cost_kopeks: 0,
+  };
+  renderSheet();
+  expect(await screen.findByText(/^110 /)).toBeTruthy();
+  expect(screen.getByText('subscription.switchTariff.keptTraffic {"gb":10}')).toBeTruthy();
+  expect(screen.getByText('subscription.switchTariff.keptDevices {"devices":1}')).toBeTruthy();
+  expect(screen.getByText('subscription.switchTariff.fewerDevices {"from":6,"to":2}')).toBeTruthy();
+  expect(screen.getByText(/addonsKept subscription\.switchTariff\.extraDevicesLater/)).toBeTruthy();
+});
+
+it('keeps the old notice when the bot does not report the resulting limits', async () => {
+  renderSheet();
+  expect(await screen.findByText('subscription.switchTariff.addonsNotice')).toBeTruthy();
+  expect(screen.queryByText(/addonsKept/)).toBeNull();
 });
