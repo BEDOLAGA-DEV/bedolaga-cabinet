@@ -1138,6 +1138,11 @@ export default function AdminTariffCreate() {
                   labelKey: 'admin.tariffs.resetModeMonthRolling',
                   emoji: '🔄',
                 },
+                {
+                  value: 'MONTH_PAID_PERIOD',
+                  labelKey: 'admin.tariffs.resetModeMonthPaidPeriod',
+                  emoji: '💳',
+                },
                 { value: 'NO_RESET', labelKey: 'admin.tariffs.resetModeNever', emoji: '🚫' },
               ].map((option) => (
                 <button

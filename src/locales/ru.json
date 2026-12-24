@@ -479,7 +479,8 @@
       "DAY": "Сброс ежедневно",
       "WEEK": "Сброс еженедельно",
       "MONTH": "Сброс ежемесячно",
-      "MONTH_ROLLING": "Сброс раз в 30 дней"
+      "MONTH_ROLLING": "Сброс раз в 30 дней",
+      "MONTH_PAID_PERIOD": "Сброс ежемесячно от начала оплаты"
     },
     "traffic": "Трафик",
     "unlimited": "Безлимит",
@@ -5252,6 +5253,8 @@
       "resetModeMonthlyDesc": "Сброс каждый месяц",
       "resetModeMonthRolling": "Скользящий месяц",
       "resetModeMonthRollingDesc": "Сброс через 30 дней от первого подключения",
+      "resetModeMonthPaidPeriod": "Месяц оплаченного периода",
+      "resetModeMonthPaidPeriodDesc": "Сброс раз в месяц от начала оплаченного периода",
       "resetModeNever": "Никогда",
       "resetModeNeverDesc": "Трафик не сбрасывается",
       "cancelButton": "Отмена",
@@ -6207,6 +6210,7 @@
           "deviceLimitHint": "Максимум по тарифу: {{max}}",
           "removePackage": "Убрать пакет",
           "purchasedExtra": "докуплено {{gb}} ГБ",
+          "panelCounter": "Счётчик панели: {{gb}} ГБ",
           "periodDays": "{{count}} д",
           "noNodeUsage": "За этот период трафика по нодам не было",
           "deviceSince": "с {{date}}",

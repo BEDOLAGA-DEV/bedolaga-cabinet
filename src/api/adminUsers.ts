@@ -31,6 +31,13 @@ export interface UserSubscriptionInfo {
   grace_until?: string | null;
   purchased_traffic_gb: number;
   traffic_purchases: TrafficPurchaseInfo[];
+  /**
+   * Кто ведёт трафик. managed — бот: traffic_used_gb уже посчитан учётом
+   * (лимит − остаток), счётчик панели с ним не совпадает. Нет поля — legacy.
+   */
+  traffic_accounting_mode?: 'legacy' | 'managed';
+  traffic_remaining_gb?: number | null;
+  next_traffic_refresh_at?: string | null;
 }
 
 export interface UserPromoGroupInfo {

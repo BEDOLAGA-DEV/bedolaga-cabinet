@@ -467,7 +467,8 @@
       "DAY": "Resets daily",
       "WEEK": "Resets weekly",
       "MONTH": "Resets monthly",
-      "MONTH_ROLLING": "Resets every 30 days"
+      "MONTH_ROLLING": "Resets every 30 days",
+      "MONTH_PAID_PERIOD": "Resets monthly from the paid period start"
     },
     "traffic": "Traffic",
     "unlimited": "Unlimited",
@@ -5311,6 +5312,8 @@
       "resetModeMonthlyDesc": "Reset every month",
       "resetModeMonthRolling": "Rolling month",
       "resetModeMonthRollingDesc": "Reset every 30 days from first connection",
+      "resetModeMonthPaidPeriod": "Paid period month",
+      "resetModeMonthPaidPeriodDesc": "Reset monthly from the start of the paid period",
       "resetModeNever": "Never",
       "resetModeNeverDesc": "Traffic is not reset",
       "cancelButton": "Cancel",
@@ -6257,6 +6260,7 @@
           "deviceLimitHint": "Plan maximum: {{max}}",
           "removePackage": "Remove package",
           "purchasedExtra": "{{gb}} GB purchased",
+          "panelCounter": "Panel counter: {{gb}} GB",
           "periodDays": "{{count}}d",
           "noNodeUsage": "No node traffic in this period",
           "deviceSince": "since {{date}}",

@@ -79,9 +79,11 @@ export function SubscriptionCard({
   const trafficLabel = useTrafficLabel();
   const methodLabel = usePaymentMethodLabel();
 
-  const usedGb = panelInfo?.found
-    ? panelInfo.used_traffic_bytes / BYTES_IN_GB
-    : sub.traffic_used_gb;
+  // Под учётом бота счётчик панели — не расход по подписке: после докупок и
+  // календарных обновлений он больше того, что видит пользователь.
+  const managed = sub.traffic_accounting_mode === 'managed';
+  const panelUsedGb = panelInfo?.found ? panelInfo.used_traffic_bytes / BYTES_IN_GB : null;
+  const usedGb = managed || panelUsedGb === null ? sub.traffic_used_gb : panelUsedGb;
   const inactive = sub.status === 'expired' || sub.status === 'disabled';
   const topupPackages =
     currentTariff?.traffic_topup_enabled && currentTariff.traffic_topup_packages
@@ -174,6 +176,11 @@ export function SubscriptionCard({
             </span>
           </div>
           <TrafficBar usedGb={usedGb} limitGb={sub.traffic_limit_gb} label={false} />
+          {managed && panelUsedGb !== null && (
+            <span className="text-xs tabular-nums text-dark-500">
+              {t(`${ns}.panelCounter`, { gb: formatGb(panelUsedGb) })}
+            </span>
+          )}
           {sub.purchased_traffic_gb > 0 && (
             <span className="text-xs text-dark-500">
               {t(`${ns}.purchasedExtra`, { gb: formatGb(sub.purchased_traffic_gb) })}
