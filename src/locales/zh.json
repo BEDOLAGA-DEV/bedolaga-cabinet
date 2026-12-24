@@ -1547,6 +1547,8 @@
   },
   "admin": {
     "backgrounds": {
+      "snow": "飘雪",
+      "snowDesc": "雪花飘落在任意背景之上，并积在卡片边缘，可以用手指或鼠标拂去。",
       "title": "动画背景",
       "description": "选择类型并配置动画参数",
       "selectType": "背景类型",

@@ -46,6 +46,7 @@ export default function ReminderCards() {
       {cards.map((card) => (
         <div
           key={card.id}
+          data-snow-surface=""
           className="relative overflow-hidden rounded-2xl border border-accent-500/30 bg-accent-500/5 p-4"
         >
           <button

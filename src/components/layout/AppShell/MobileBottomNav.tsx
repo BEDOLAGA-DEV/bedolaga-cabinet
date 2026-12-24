@@ -42,6 +42,7 @@ export function MobileBottomNav({ items, isMenuOpen = false }: MobileBottomNavPr
 
   return (
     <nav
+      data-snow-surface="bottom-nav"
       className={cn(
         'fixed z-50 transition-all duration-200 lg:hidden',
         'bg-dark-900/95 backdrop-blur-linear',

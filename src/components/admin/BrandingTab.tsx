@@ -7,6 +7,7 @@ import { LITE_MODE_QUERY_KEY, writeLiteModeHint } from '../../hooks/useLiteMode'
 import { UploadIcon, TrashIcon, PencilIcon, CheckIcon, CloseIcon } from './icons';
 import { Toggle } from './Toggle';
 import { BackgroundEditor } from './BackgroundEditor';
+import { SnowToggle } from './SnowToggle';
 
 interface BrandingTabProps {
   accentColor?: string;
@@ -312,6 +313,9 @@ export function BrandingTab({ accentColor = '#3b82f6' }: BrandingTabProps) {
       {/* Animated Background Editor */}
       <div className="rounded-2xl border border-dark-700/50 bg-dark-800/50 p-6">
         <BackgroundEditor />
+        <div className="mt-6">
+          <SnowToggle />
+        </div>
       </div>
 
       {/* Fullscreen & Email toggles */}

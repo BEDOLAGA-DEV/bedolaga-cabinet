@@ -78,7 +78,8 @@ function RenderBackground({ config }: { config: AnimationConfig }) {
   );
 }
 
-export function BackgroundRenderer() {
+/** Фон, выбранный админом. Кэш запроса общий с редактором фона. */
+export function useAnimationConfig(): AnimationConfig {
   const { data: config } = useQuery({
     queryKey: ['animation-config'],
     queryFn: async () => {
@@ -92,8 +93,11 @@ export function BackgroundRenderer() {
     staleTime: 30_000,
   });
 
-  const effectiveConfig = config ?? DEFAULT_ANIMATION_CONFIG;
-  return <RenderBackground config={effectiveConfig} />;
+  return config ?? DEFAULT_ANIMATION_CONFIG;
+}
+
+export function BackgroundRenderer() {
+  return <RenderBackground config={useAnimationConfig()} />;
 }
 
 export function StaticBackgroundRenderer({ config }: { config: AnimationConfig }) {
