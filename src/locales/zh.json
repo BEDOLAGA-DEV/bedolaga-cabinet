@@ -8305,6 +8305,16 @@
         "empty": "没有记录",
         "chainOk": "链完整",
         "chainBroken": "链已损坏",
+        "result": {
+          "found": "已找到",
+          "out_of_range": "超出范围",
+          "not_a_number": "不是数字",
+          "excluded": "已排除",
+          "ticket_already_won": "该奖券已中奖",
+          "owner_already_won": "持有人已中奖",
+          "owner_deleted": "账户已删除",
+          "not_frozen": "未冻结"
+        },
         "action": {
           "freeze": "冻结",
           "unfreeze": "解冻",
@@ -9216,6 +9226,7 @@
     "giftSentTo": "礼物已发送至 {{contact}}",
     "purchaseFailed": "支付失败",
     "purchaseFailedDesc": "支付未成功，请重试。",
+    "purchaseRefunded": "付款已退还",
     "subscriptionLink": "订阅链接",
     "daysAccess": "天访问权限",
     "error": "错误",
@@ -10528,6 +10539,7 @@
     "stream": "观看直播",
     "howToGet": "如何获得奖券",
     "howToGetText": "在发放期内每次充值余额，按达到的最高门槛获得奖券。不同付款的奖券累计计算。",
+    "ticketLimit": "每位参与者的奖券上限：{{limit}}",
     "topUp": "充值余额",
     "snapshot": "号码已分配",
     "snapshotEntries_other": "抽奖共有 {{count}} 个号码。列表校验和：",

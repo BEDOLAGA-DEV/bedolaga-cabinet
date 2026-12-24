@@ -87,6 +87,8 @@ export interface GiftPurchaseStatus {
   tariff_name: string | null;
   period_days: number | null;
   warning: string | null;
+  /** `failed` because the money was returned. */
+  refunded?: boolean;
 }
 
 export interface PendingGift {

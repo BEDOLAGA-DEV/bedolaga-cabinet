@@ -264,10 +264,12 @@ export default function GiftClaim() {
             {t('landing.giftClaim.failedTitle', 'Gift unavailable')}
           </h1>
           <p className="text-sm text-dark-400">
-            {t(
-              'landing.giftClaim.failedDesc',
-              'The payment for this gift did not go through, so it cannot be activated.',
-            )}
+            {gift.refunded
+              ? t('apiErrors.purchaseRefunded')
+              : t(
+                  'landing.giftClaim.failedDesc',
+                  'The payment for this gift did not go through, so it cannot be activated.',
+                )}
           </p>
         </div>
       </Shell>

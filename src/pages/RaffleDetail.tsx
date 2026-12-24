@@ -159,6 +159,11 @@ export default function RaffleDetail() {
         <h2 className="text-lg font-semibold text-dark-100">{t('raffle.howToGet')}</h2>
         <p className="text-sm text-dark-300">{t('raffle.howToGetText')}</p>
         <ThresholdsTable thresholds={raffle.thresholds} />
+        {raffle.max_tickets_per_user != null && (
+          <p className="text-sm text-dark-300">
+            {t('raffle.ticketLimit', { limit: raffle.max_tickets_per_user })}
+          </p>
+        )}
         {canEarn && (
           <Link to="/balance/top-up" className="btn-primary w-full sm:w-auto">
             <WalletIcon className="h-4 w-4" /> {t('raffle.topUp')}

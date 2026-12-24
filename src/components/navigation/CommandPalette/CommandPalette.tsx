@@ -140,11 +140,13 @@ export function CommandPalette({
               <DialogPrimitive.Content asChild>
                 <motion.div
                   className={cn(
-                    'fixed left-1/2 top-[15%] z-50 w-full max-w-lg -translate-x-1/2',
+                    'fixed left-1/2 top-[15%] z-50 w-[calc(100%-2rem)] max-w-lg',
                     'overflow-hidden rounded-linear-lg border border-dark-700/50 bg-dark-900/95 backdrop-blur-linear',
                     'shadow-2xl',
                     'focus:outline-none',
                   )}
+                  // Центрирование — через motion: его inline-transform затирает классы -translate-*.
+                  style={{ x: '-50%' }}
                   variants={commandPalette}
                   initial="initial"
                   animate="animate"

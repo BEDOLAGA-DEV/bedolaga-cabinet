@@ -8436,6 +8436,16 @@
         "empty": "No entries",
         "chainOk": "Chain intact",
         "chainBroken": "Chain broken",
+        "result": {
+          "found": "found",
+          "out_of_range": "out of range",
+          "not_a_number": "not a number",
+          "excluded": "excluded",
+          "ticket_already_won": "ticket already won",
+          "owner_already_won": "owner already won",
+          "owner_deleted": "account deleted",
+          "not_frozen": "not frozen"
+        },
         "action": {
           "freeze": "Freeze",
           "unfreeze": "Unfreeze",
@@ -9355,6 +9365,7 @@
     "giftSentTo": "Gift sent to {{contact}}",
     "purchaseFailed": "Payment failed",
     "purchaseFailedDesc": "Payment was unsuccessful. Try again.",
+    "purchaseRefunded": "Payment refunded",
     "subscriptionLink": "Subscription link",
     "daysAccess": "days of access",
     "error": "Error",
@@ -10665,6 +10676,7 @@
     "stream": "Watch the stream",
     "howToGet": "How to get tickets",
     "howToGetText": "For every balance top-up during the accrual period you get tickets for the highest threshold reached. Tickets for different payments add up.",
+    "ticketLimit": "Ticket limit per participant: {{limit}}",
     "topUp": "Top up balance",
     "snapshot": "Numbers assigned",
     "snapshotEntries_one": "The raffle has {{count}} number. List checksum:",

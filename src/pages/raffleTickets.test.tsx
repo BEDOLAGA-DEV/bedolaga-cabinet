@@ -51,6 +51,15 @@ describe('строка билета в «Мои билеты»', () => {
     expect(screen.queryByText('raffle.tickets.numberLater')).toBeNull();
   });
 
+  it.each<TicketStatus>(['annulled', 'burned', 'won'])(
+    'билет %s без номера номер уже не обещает',
+    (status) => {
+      render(<TicketRow ticket={ticket({ status })} />);
+      expect(screen.queryByText('raffle.tickets.numberLater')).toBeNull();
+      expect(screen.getByText('K7QM-2XAB')).toBeTruthy();
+    },
+  );
+
   it('перенос в следующий розыгрыш отмечен', () => {
     render(<TicketRow ticket={ticket({ carry_over: true })} />);
     expect(screen.getByText('raffle.tickets.carryOver')).toBeTruthy();
