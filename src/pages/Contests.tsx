@@ -1,17 +1,42 @@
-import { localizeOwnedResultMessage } from '../utils/owned-result-message';
+import { localizeContestResult } from '../utils/owned-result-message';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { contestsApi, type ContestInfo, type ContestGameData } from '../api/contests';
+import {
+  CONTEST_GAME_TYPES,
+  contestsApi,
+  type ContestInfo,
+  type ContestGameData,
+  type ContestResult,
+  type TextGameData,
+} from '../api/contests';
 import { GamepadIcon, TrophyIcon, XIcon } from '@/components/icons';
 import { PageSkeleton, Skeleton } from '@/components/ui/skeleton';
+import { Spinner } from '@/components/ui/Spinner';
+import { useCurrency } from '../hooks/useCurrency';
+import { getLocalizedApiErrorMessage } from '../utils/api-error-display';
+import { classifyContestError, contestPrizeBadge, sanitizeContestAnswer } from '../utils/contests';
+
+type TextGame = ContestGameData & { game_data: TextGameData };
+
+function isTextGame(game: ContestGameData): game is TextGame {
+  return (
+    game.game_type === CONTEST_GAME_TYPES.cipher ||
+    game.game_type === CONTEST_GAME_TYPES.emoji ||
+    game.game_type === CONTEST_GAME_TYPES.anagram
+  );
+}
 
 export default function Contests() {
   const { t } = useTranslation();
+  const { formatWithCurrency } = useCurrency();
   const queryClient = useQueryClient();
   const [selectedContest, setSelectedContest] = useState<ContestInfo | null>(null);
   const [gameData, setGameData] = useState<ContestGameData | null>(null);
-  const [result, setResult] = useState<{ is_winner: boolean; message: string } | null>(null);
+  const [result, setResult] = useState<ContestResult | null>(null);
+  const [gameError, setGameError] = useState<string | null>(null);
+  // Only a 503 (nothing saved) keeps the last answer for an explicit resend.
+  const [retryAnswer, setRetryAnswer] = useState<string | null>(null);
 
   const {
     data: contests,
@@ -22,12 +47,33 @@ export default function Contests() {
     queryFn: contestsApi.getContests,
   });
 
+  const refreshContests = () => {
+    queryClient.invalidateQueries({ queryKey: ['contests'] });
+    queryClient.invalidateQueries({ queryKey: ['contests-count'] });
+  };
+
+  const handleMutationError = (err: unknown, fallbackKey: string, answer?: string) => {
+    setGameError(getLocalizedApiErrorMessage(err, t(fallbackKey), t));
+    const kind = classifyContestError(err);
+    if (kind === 'finished') {
+      // The round cannot be played any more: drop the game and refresh the list.
+      setGameData(null);
+      setRetryAnswer(null);
+      refreshContests();
+    } else {
+      setRetryAnswer(kind === 'retry' && answer !== undefined ? answer : null);
+    }
+  };
+
   const getGameMutation = useMutation({
     mutationFn: contestsApi.getContestGame,
     onSuccess: (data) => {
       setGameData(data);
       setResult(null);
+      setGameError(null);
+      setRetryAnswer(null);
     },
+    onError: (err) => handleMutationError(err, 'contests.gameError'),
   });
 
   const submitAnswerMutation = useMutation({
@@ -35,17 +81,23 @@ export default function Contests() {
       contestsApi.submitAnswer(roundId, answer),
     onSuccess: (data) => {
       setResult(data);
-      queryClient.invalidateQueries({ queryKey: ['contests'] });
+      setGameError(null);
+      setRetryAnswer(null);
+      refreshContests();
     },
+    onError: (err, variables) => handleMutationError(err, 'contests.answerError', variables.answer),
   });
 
   const handlePlayContest = async (contest: ContestInfo) => {
     setSelectedContest(contest);
+    setGameError(null);
+    setRetryAnswer(null);
     getGameMutation.mutate(contest.id);
   };
 
   const handleSubmitAnswer = (answer: string) => {
     if (gameData) {
+      setGameError(null);
       submitAnswerMutation.mutate({ roundId: gameData.round_id, answer });
     }
   };
@@ -54,6 +106,8 @@ export default function Contests() {
     setSelectedContest(null);
     setGameData(null);
     setResult(null);
+    setGameError(null);
+    setRetryAnswer(null);
   };
 
   if (isLoading) {
@@ -95,17 +149,31 @@ export default function Contests() {
 
             {getGameMutation.isPending && (
               <div className="flex justify-center py-8">
-                <div className="h-8 w-8 animate-spin rounded-full border-2 border-accent-500 border-t-transparent" />
+                <Spinner />
               </div>
             )}
 
             {result && (
               <div
-                className={`mb-4 rounded-lg p-4 ${result.is_winner ? 'bg-success-500/20 text-success-400' : 'bg-error-500/20 text-error-400'}`}
+                className={`mb-4 rounded-lg p-4 ${result.is_winner && !result.prize_error ? 'bg-success-500/20 text-success-400' : result.is_winner ? 'bg-warning-500/20 text-warning-400' : 'bg-error-500/20 text-error-400'}`}
               >
-                <p className="font-medium">
-                  {localizeOwnedResultMessage(result.message, 'contest', t)}
-                </p>
+                <p className="font-medium">{localizeContestResult(result, t)}</p>
+              </div>
+            )}
+
+            {gameError && !result && (
+              <div role="alert" className="mb-4 rounded-lg bg-error-500/20 p-4 text-error-400">
+                <p className="font-medium">{gameError}</p>
+                {retryAnswer !== null && gameData && (
+                  <button
+                    type="button"
+                    onClick={() => handleSubmitAnswer(retryAnswer)}
+                    disabled={submitAnswerMutation.isPending}
+                    className="btn-secondary mt-3 w-full"
+                  >
+                    {t('contests.sendAgain')}
+                  </button>
+                )}
               </div>
             )}
 
@@ -114,26 +182,44 @@ export default function Contests() {
                 <p className="text-dark-300">{gameData.instructions}</p>
 
                 {/* Render game based on type */}
-                {(gameData.game_type === 'quest' || gameData.game_type === 'locks') && (
-                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-                    {Array.from({
-                      length: gameData.game_data.total || gameData.game_data.grid_size || 9,
-                    }).map((_, i) => (
+                {gameData.game_type === CONTEST_GAME_TYPES.quest && (
+                  <div
+                    className="grid gap-2"
+                    style={{
+                      gridTemplateColumns: `repeat(${Math.max(1, gameData.game_data.cols || 3)}, minmax(0, 1fr))`,
+                    }}
+                  >
+                    {Array.from({ length: gameData.game_data.grid_size || 9 }).map((_, i) => (
                       <button
                         key={i}
-                        onClick={() => handleSubmitAnswer(`${i}_${gameData.game_data.secret}`)}
+                        onClick={() => handleSubmitAnswer(String(i))}
                         disabled={submitAnswerMutation.isPending}
                         className="flex aspect-square items-center justify-center rounded-lg bg-dark-700 text-2xl transition-colors hover:bg-dark-600"
                       >
-                        {gameData.game_type === 'locks' ? '🔒' : '🎛'}
+                        🎛
                       </button>
                     ))}
                   </div>
                 )}
 
-                {gameData.game_type === 'server' && (
+                {gameData.game_type === CONTEST_GAME_TYPES.locks && (
                   <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-                    {gameData.game_data.flags?.map((flag: string, i: number) => (
+                    {Array.from({ length: gameData.game_data.total || 9 }).map((_, i) => (
+                      <button
+                        key={i}
+                        onClick={() => handleSubmitAnswer(String(i))}
+                        disabled={submitAnswerMutation.isPending}
+                        className="flex aspect-square items-center justify-center rounded-lg bg-dark-700 text-2xl transition-colors hover:bg-dark-600"
+                      >
+                        🔒
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {gameData.game_type === CONTEST_GAME_TYPES.server && (
+                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+                    {gameData.game_data.flags?.map((flag, i) => (
                       <button
                         key={i}
                         onClick={() => handleSubmitAnswer(flag)}
@@ -146,24 +232,25 @@ export default function Contests() {
                   </div>
                 )}
 
-                {gameData.game_type === 'blitz' && (
+                {gameData.game_type === CONTEST_GAME_TYPES.blitz && (
                   <button
                     onClick={() => handleSubmitAnswer('blitz')}
                     disabled={submitAnswerMutation.isPending}
-                    className="w-full rounded-lg bg-accent-500 py-4 text-lg font-bold transition-colors hover:bg-accent-600"
+                    className="w-full rounded-lg bg-accent-500 py-4 text-lg font-bold text-on-accent transition-colors hover:bg-accent-600"
                   >
                     {gameData.game_data.button_text || t('contests.imHere')}
                   </button>
                 )}
 
-                {['cipher', 'emoji', 'anagram'].includes(gameData.game_type) && (
+                {isTextGame(gameData) && (
                   <form
                     onSubmit={(e) => {
                       e.preventDefault();
                       const input = e.currentTarget.elements.namedItem(
                         'answer',
                       ) as HTMLInputElement;
-                      handleSubmitAnswer(input.value);
+                      const answer = sanitizeContestAnswer(input.value);
+                      if (answer) handleSubmitAnswer(answer);
                     }}
                     className="space-y-3"
                   >
@@ -173,6 +260,7 @@ export default function Contests() {
                     <input
                       name="answer"
                       type="text"
+                      maxLength={256}
                       placeholder={t('contests.enterAnswer')}
                       className="w-full rounded-lg border border-dark-600 bg-dark-700 px-4 py-3 focus:border-accent-500 focus:outline-none"
                     />
@@ -188,7 +276,7 @@ export default function Contests() {
               </div>
             )}
 
-            {result && (
+            {(result || (gameError && !gameData && !getGameMutation.isPending)) && (
               <button onClick={handleCloseGame} className="btn-secondary mt-4 w-full">
                 {t('common.close')}
               </button>
@@ -213,12 +301,7 @@ export default function Contests() {
                     </p>
                   )}
                 </div>
-                <div className="flex shrink-0 items-center gap-1 text-accent-400">
-                  <TrophyIcon />
-                  <span className="text-sm font-medium">
-                    +{t('contests.days', { count: contest.prize_days })}
-                  </span>
-                </div>
+                <ContestPrizeBadge contest={contest} formatWithCurrency={formatWithCurrency} />
               </div>
 
               <div className="mt-4">
@@ -241,6 +324,30 @@ export default function Contests() {
           <p className="mt-4 text-dark-400">{t('contests.noContests')}</p>
         </div>
       )}
+    </div>
+  );
+}
+
+function ContestPrizeBadge({
+  contest,
+  formatWithCurrency,
+}: {
+  contest: ContestInfo;
+  formatWithCurrency: (rubAmount: number) => string;
+}) {
+  const { t } = useTranslation();
+  const badge = contestPrizeBadge(contest);
+  if (!badge) return null;
+  const label =
+    badge.kind === 'days'
+      ? `+${t('contests.days', { count: badge.days })}`
+      : badge.kind === 'amount'
+        ? `+${formatWithCurrency(badge.kopeks / 100)}`
+        : badge.text;
+  return (
+    <div className="flex min-w-0 max-w-[50%] shrink-0 items-center gap-1 text-accent-400">
+      <TrophyIcon className="shrink-0" />
+      <span className="truncate text-sm font-medium">{label}</span>
     </div>
   );
 }

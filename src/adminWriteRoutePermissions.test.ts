@@ -34,6 +34,8 @@ const EXPECTED: Record<string, string> = {
   '/admin/promo-offers/send': 'promo_offers:send',
   '/admin/pinned-messages/create': 'pinned_messages:create',
   '/admin/pinned-messages/:id/edit': 'pinned_messages:edit',
+  // POST /admin/raffles
+  '/admin/raffles/create': 'raffle:edit',
 };
 
 function routePermission(src: string, path: string): string | null {

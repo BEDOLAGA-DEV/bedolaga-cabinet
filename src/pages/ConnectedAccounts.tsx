@@ -11,11 +11,12 @@ import { Card } from '@/components/data-display/Card';
 import { Button } from '@/components/primitives/Button';
 import { staggerContainer, staggerItem } from '@/components/motion/transitions';
 import ProviderIcon from '../components/ProviderIcon';
+import { ExternalLinkConfirm } from '../components/ExternalLinkConfirm';
 import { getErrorDetail, saveLinkOAuthState } from '../utils/oauth';
 import { getApiErrorMessage } from '../utils/api-error';
 import { getTelegramInitData } from '../hooks/useTelegramSDK';
 import { usePlatform, useIsTelegram } from '@/platform/hooks/usePlatform';
-import { useAuthStore } from '../store/auth';
+import { applyReissuedSession, useAuthStore } from '../store/auth';
 import { isValidEmail } from '../utils/validation';
 import type { LinkedProvider } from '../types';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
@@ -31,6 +32,9 @@ const isLinkableProvider = (provider: string): boolean =>
 export const LINK_TELEGRAM_STATE_KEY = 'link_telegram_state';
 
 const LINK_SCRIPT_LOAD_TIMEOUT_MS = 8000;
+
+// The server keeps a link finished in the external browser for 10 minutes.
+const EXTERNAL_LINK_CONFIRM_MS = 10 * 60 * 1000;
 
 /** Telegram account linking widget (browser only). Supports OIDC popup and legacy widget. */
 export function TelegramLinkWidget() {
@@ -325,7 +329,8 @@ export default function ConnectedAccounts() {
   const [confirmingUnlink, setConfirmingUnlink] = useState<string | null>(null);
   const [linkingProvider, setLinkingProvider] = useState<string | null>(null);
   const [waitingExternalLink, setWaitingExternalLink] = useState(false);
-  const pendingLinkProvider = useRef<string | null>(null);
+  // `state` of the link started in the external browser: the code confirms this link.
+  const [externalLinkState, setExternalLinkState] = useState<string | null>(null);
   const blurTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   // Email linking inline form state
@@ -361,36 +366,31 @@ export default function ConnectedAccounts() {
     queryKey: ['linked-providers'],
     queryFn: () => authApi.getLinkedProviders(),
     refetchOnWindowFocus: true,
-    // Poll every 5s while waiting for external browser OAuth to complete
-    refetchInterval: waitingExternalLink ? 5000 : false,
   });
 
-  // Stop polling after 90 seconds with timeout feedback
+  const stopExternalLink = useCallback(() => {
+    setWaitingExternalLink(false);
+    setExternalLinkState(null);
+  }, []);
+
+  // The external browser only shows a code; the link waits for it as long as the
+  // server keeps the pending result (10 minutes).
   useEffect(() => {
     if (!waitingExternalLink) return;
     const timeout = setTimeout(() => {
-      setWaitingExternalLink(false);
-      pendingLinkProvider.current = null;
-      // Final refresh in case link succeeded during the last polling interval
-      queryClient.invalidateQueries({ queryKey: ['linked-providers'] });
+      stopExternalLink();
       showToast({ type: 'warning', message: t('profile.accounts.pollingTimeout') });
-    }, 90_000);
+    }, EXTERNAL_LINK_CONFIRM_MS);
     return () => clearTimeout(timeout);
-  }, [waitingExternalLink, showToast, t, queryClient]);
-
-  // Detect successful external link: stop polling when the target provider becomes linked
-  useEffect(() => {
-    if (!waitingExternalLink || !data || !pendingLinkProvider.current) return;
-    const target = data.providers.find((p) => p.provider === pendingLinkProvider.current);
-    if (target?.linked) {
-      setWaitingExternalLink(false);
-      pendingLinkProvider.current = null;
-      showToast({ type: 'success', message: t('profile.accounts.linkSuccess') });
-    }
-  }, [data, waitingExternalLink, showToast, t]);
+  }, [waitingExternalLink, stopExternalLink, showToast, t]);
 
   const unlinkMutation = useMutation({
-    mutationFn: (provider: string) => authApi.unlinkProvider(provider),
+    mutationFn: async (provider: string) => {
+      const response = await authApi.unlinkProvider(provider);
+      // Unlinking ends every session; continue with the one issued for this client.
+      applyReissuedSession(response.session);
+      return response;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['linked-providers'] });
       showToast({
@@ -534,12 +534,11 @@ export default function ConnectedAccounts() {
 
       if (inTelegram) {
         // Mini App: open in external browser to avoid WebView OAuth restrictions.
-        // The callback will use server-complete flow (auth via state token, no JWT).
+        // The callback uses the server-complete flow (state token, no JWT) and shows a code.
         platform.openLink(authorize_url);
         setLinkingProvider(null);
-        // Track which provider we're waiting to become linked
-        pendingLinkProvider.current = provider;
-        // Start polling for linked providers (external browser has no way to notify Mini App)
+        // The browser shows a code; the link is finished here with it.
+        setExternalLinkState(state);
         setWaitingExternalLink(true);
         showToast({
           type: 'info',
@@ -683,6 +682,16 @@ export default function ConnectedAccounts() {
         </h1>
         <p className="mt-1 text-dark-400">{t('profile.accounts.subtitle')}</p>
       </motion.div>
+
+      {waitingExternalLink && externalLinkState && (
+        <motion.div variants={staggerItem}>
+          <ExternalLinkConfirm
+            linkState={externalLinkState}
+            onDone={stopExternalLink}
+            onCancel={stopExternalLink}
+          />
+        </motion.div>
+      )}
 
       {/* Loading state */}
       {isLoading && (

@@ -41,7 +41,23 @@ const RULES: Rule[] = [
   { pattern: /does not have a referrer/, key: 'noReferrer' },
   { pattern: /is not a referral of the specified referrer/, key: 'notReferral' },
   { pattern: /cannot modify their own referral commission/, key: 'ownCommission' },
+  {
+    pattern: /^This account is listed in ADMIN_IDS\/ADMIN_EMAILS and cannot be changed here/,
+    key: 'ownerProtected',
+  },
+  { pattern: /^Cannot change a user whose role level is at or above your own/, key: 'roleLevel' },
   { pattern: /listed in ADMIN_IDS/, key: 'adminProtected' },
+  { pattern: /^Traffic was not added: panel is unavailable/, key: 'trafficPanelUnavailable' },
+  // 409: the subscription's traffic accounting does not match the panel (reason is technical).
+  { pattern: /^Traffic was not added: /, key: 'trafficAccountingConflict' },
+  {
+    pattern: /^Аккаунт в панели найден только по почте, которую пользователь не подтвердил/,
+    key: 'panelMatchedByUnconfirmedEmail',
+  },
+  {
+    pattern: /^Subscription changed while it was being extended; reload it and try again/,
+    key: 'subscriptionChanged',
+  },
   {
     pattern: /no panel account|not linked to the panel|not found in panel|Remnawave identifier/,
     key: 'notInPanel',

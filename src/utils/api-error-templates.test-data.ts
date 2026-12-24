@@ -1287,4 +1287,22 @@ export const API_ERROR_TEMPLATE_EXAMPLES = [
     method: 'post',
     url: '/cabinet/subscription/devices/purchase',
   },
+  {
+    key: 'template095',
+    raw: "Setting 'REMNAWAVE_API_URL' controls infrastructure or trust and can only be changed by an owner listed in ADMIN_IDS/ADMIN_EMAILS.",
+    params: {
+      param1: 'REMNAWAVE_API_URL',
+    },
+    method: 'put',
+    url: '/cabinet/admin/settings/REMNAWAVE_API_URL',
+  },
+  {
+    key: 'template095',
+    raw: "Setting 'REMNAWAVE_API_URL' controls infrastructure or trust and can only be changed by an owner listed in ADMIN_IDS/ADMIN_EMAILS.",
+    params: {
+      param1: 'REMNAWAVE_API_URL',
+    },
+    method: 'delete',
+    url: '/cabinet/admin/settings/REMNAWAVE_API_URL',
+  },
 ] as const;

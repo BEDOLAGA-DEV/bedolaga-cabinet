@@ -50,6 +50,9 @@ export interface SettingDefinition {
   is_secret?: boolean;
   // Pinned in .env: value shadows the DB and can't be edited here (only viewed).
   env_locked: boolean;
+  // Infrastructure/trust key: only owners from ADMIN_IDS/ADMIN_EMAILS may change it.
+  // For other admins the backend also reports it as read_only and answers 403 on save.
+  critical?: boolean;
   choices: SettingChoice[];
   hint?: SettingHint | null;
 }

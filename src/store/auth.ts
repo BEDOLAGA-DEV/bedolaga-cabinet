@@ -46,7 +46,8 @@ interface AuthState {
   setUser: (user: User) => void;
   setIsAdmin: (isAdmin: boolean) => void;
   clearCampaignBonus: () => void;
-  logout: () => void;
+  /** `skipServer`: the server already ended the session (e.g. after logout from all sessions). */
+  logout: (options?: { skipServer?: boolean }) => void;
   initialize: () => Promise<void>;
   refreshUser: () => Promise<void>;
   checkAdminStatus: () => Promise<void>;
@@ -112,9 +113,9 @@ export const useAuthStore = create<AuthState>()(
         set({ isAdmin });
       },
 
-      logout: () => {
+      logout: (options) => {
         const refreshToken = tokenStorage.getRefreshToken();
-        if (refreshToken) {
+        if (refreshToken && !options?.skipServer) {
           authApi.logout(refreshToken).catch(() => {});
         }
         tokenStorage.clearTokens();
@@ -228,7 +229,7 @@ export const useAuthStore = create<AuthState>()(
               if (newToken) {
                 const user = await authApi.getMe();
                 await get().checkAdminStatus();
-                applySession(newToken, refreshToken, user);
+                applySession(newToken, tokenStorage.getRefreshToken() ?? refreshToken, user);
               } else if (tokenRefreshManager.lastFailureWasTransport) {
                 // Backend unreachable, not a rejected token — keep the session
                 // (don't wipe tokens) so the ServiceUnavailableScreen can resume
@@ -251,7 +252,7 @@ export const useAuthStore = create<AuthState>()(
                 try {
                   const user = await authApi.getMe();
                   await get().checkAdminStatus();
-                  applySession(newToken, refreshToken, user);
+                  applySession(newToken, tokenStorage.getRefreshToken() ?? refreshToken, user);
                 } catch (error) {
                   if (isBackendUnavailableError(error)) throw error;
                   clearSession();
@@ -453,6 +454,19 @@ export const useAuthStore = create<AuthState>()(
     },
   ),
 );
+
+/**
+ * Some actions (email change, unlinking a login) end every session on the
+ * server and return a new one for this client. Apply it at once, before any
+ * other request goes out with the revoked tokens. Returns whether one was applied.
+ */
+export function applyReissuedSession(
+  session: { access_token?: string | null; refresh_token?: string | null } | null | undefined,
+): boolean {
+  if (!session?.access_token || !session.refresh_token) return false;
+  useAuthStore.getState().setTokens(session.access_token, session.refresh_token);
+  return true;
+}
 
 captureCampaignFromUrl();
 captureReferralFromUrl();

@@ -91,7 +91,8 @@
     "wheel": "Fortune Wheel",
     "menu": "Menu",
     "gift": "Gift",
-    "navigation": "Navigation"
+    "navigation": "Navigation",
+    "raffles": "Raffle"
   },
   "notifications": {
     "ticketNotifications": "Ticket Notifications",
@@ -310,7 +311,9 @@
     "continueWithDiscord": "Continue with Discord",
     "continueWithVk": "Continue with VK",
     "oauthError": "Authorization was denied or failed",
-    "oauthExpired": "OAuth session expired. Please try again."
+    "oauthExpired": "OAuth session expired. Please try again.",
+    "emailConfirmedSetPassword": "Email confirmed. The password set earlier no longer works: set a new one via \"Forgot password\".",
+    "passwordResetSessionsClosed": "Password changed. All sessions of the account were closed: sign in again on every device."
   },
   "emailVerification": {
     "title": "Email Verification",
@@ -320,7 +323,8 @@
     "successMessage": "Your email has been successfully verified. You can now log in with your email and password.",
     "redirecting": "Redirecting to dashboard...",
     "failed": "Verification Failed",
-    "goToLogin": "Go to Login"
+    "goToLogin": "Go to Login",
+    "signInAgain": "Sign in with Telegram or a social login"
   },
   "resetPassword": {
     "title": "Set new password",
@@ -412,6 +416,19 @@
     "subscriptions": "Subscriptions"
   },
   "subscription": {
+    "copies": {
+      "title": "You already have {{name}}",
+      "description": "Renew your current subscription or buy one more — each subscription has its own devices, traffic and connection link.",
+      "renewUntil": "Renew: until {{date}}",
+      "renew": "Renew",
+      "buyAnother": "Buy one more",
+      "choose": "Renew or buy more",
+      "owned": "You have it",
+      "activationQuestion": "You already have this plan. Add the days to your current subscription or activate it as a separate subscription with its own devices, traffic and link?",
+      "addToExisting": "Add to the existing subscription",
+      "addToUntil": "Add to subscription: until {{date}}",
+      "separate": "As a separate subscription"
+    },
     "accounting": {
       "label": "Available traffic",
       "available": "Total remaining",
@@ -1198,6 +1215,7 @@
         "trial_subscription_exists": "You already have a subscription, so this trial code can't be applied",
         "trial_provisioning_failed": "Couldn't provision the trial right now, please try again later",
         "user_not_found": "User not found",
+        "too_many_attempts": "Too many promo code attempts. Please try again later",
         "server_error": "Server error"
       },
       "daysLeft": "Days left: {{count}}",
@@ -1437,7 +1455,14 @@
         "completed": "Completed",
         "rejected": "Rejected",
         "cancelled": "Cancelled"
-      }
+      },
+      "holdNotice": "The amount will be held from your balance until a decision is made. If the request is rejected or cancelled, it returns to your balance.",
+      "heldToast": "The amount is held until the request is decided",
+      "pendingHeld": "Held for the request: {{amount}}",
+      "maturing": "Maturing: {{amount}} — becomes available {{days}} days after accrual",
+      "amountHeld": "amount held",
+      "holdReleased": "amount returned to balance",
+      "cancelError": "Could not cancel the request"
     },
     "levelBadge": "level {{count}}",
     "days": "{{count}} days",
@@ -1732,7 +1757,8 @@
       "infoPages": "Info Pages",
       "legalPages": "System pages",
       "systemErrors": "System errors",
-      "dpichecker": "DPI//CHECKER"
+      "dpichecker": "DPI//CHECKER",
+      "raffles": "Raffles"
     },
     "panel": {
       "title": "Admin Panel",
@@ -4213,6 +4239,7 @@
         "Yookassa Recurrent Required": "YooKassa — Require recurring payments",
         "Yookassa Test Mode": "YooKassa — Test mode",
         "Nalogo Enabled": "Nalogo integration",
+        "Nalogo Send Receipt To User": "Send the receipt to the buyer",
         "Nalogo Inn": "Taxpayer ID for Nalogo",
         "Nalogo Password": "Nalogo password",
         "Nalogo Device Id": "Nalogo device ID",
@@ -4669,7 +4696,10 @@
         "midnight": "Midnight",
         "turquoise": "Turquoise"
       },
-      "logoAlt": "Logo"
+      "logoAlt": "Logo",
+      "badgeCritical": "Critical",
+      "criticalHint": "This setting controls infrastructure or trust. Owners listed in ADMIN_IDS/ADMIN_EMAILS are notified of changes.",
+      "criticalOwnerOnlyHint": "This setting controls infrastructure or trust: only an owner listed in ADMIN_IDS/ADMIN_EMAILS can change it."
     },
     "graceAccess": {
       "title": "Grace access",
@@ -5583,7 +5613,14 @@
           "recentTitle": "Last 7 days",
           "times_one": "· {{count}} time",
           "times_other": "· {{count}} times"
-        }
+        },
+        "riskConfirm": "Risk {{score}}/100 is at or above the threshold {{threshold}}. Approve despite the risk?"
+      },
+      "hold": {
+        "held": "Amount held",
+        "heldHint": "The amount has already been taken from the user's balance. Pay out only after approval.",
+        "legacy": "Not held: debited on approval",
+        "riskConfirmation": "Risk confirmation needed"
       }
     },
     "partners": {
@@ -5646,7 +5683,11 @@
         "cooldownDaysDesc": "How many days must pass between withdrawal requests",
         "requisitesText": "Requisites field prompt",
         "requisitesTextDesc": "Custom text shown to users to describe what payment details to provide",
-        "requisitesTextPlaceholder": "E.g.: Provide your bank card number or USDT TRC-20 address"
+        "requisitesTextPlaceholder": "E.g.: Provide your bank card number or USDT TRC-20 address",
+        "earningHoldDays": "Commission maturing, days",
+        "earningHoldDaysDesc": "Earnings younger than this can be spent but not withdrawn. 0 means available at once.",
+        "riskConfirmThreshold": "Risk threshold for approval confirmation",
+        "riskConfirmThresholdDesc": "A request with a risk score at or above the threshold can only be approved with explicit confirmation. 0 turns it off."
       }
     },
     "partnerDetail": {
@@ -6646,6 +6687,17 @@
             "deposit": "Top-ups",
             "withdrawal": "Withdrawals",
             "subscription_payment": "Purchases"
+          },
+          "dispute": {
+            "action": "Dispute payment",
+            "title": "Dispute payment",
+            "warning": "Referral commissions paid from this payment will be reversed. The user's own balance does not change.",
+            "reason": "Reason (optional)",
+            "reasonPlaceholder": "For example: the bank opened a dispute",
+            "confirm": "Dispute",
+            "result": "Earnings reversed: {{n}} for {{reversed}}, debited {{debited}}",
+            "shortfall": "Not enough on the balance: {{amount}}",
+            "badge": "Disputed {{date}}"
           }
         },
         "messages_one": "{{count}} message",
@@ -6807,7 +6859,13 @@
         "promoGroupNotFound": "Promo group not found",
         "subscriptionNotFound": "Subscription not found",
         "userNotFound": "User not found",
-        "trialBlockedBySubscription": "The trial is still unavailable: this person has another subscription. Remove it first."
+        "trialBlockedBySubscription": "The trial is still unavailable: this person has another subscription. Remove it first.",
+        "ownerProtected": "This is an owner listed in ADMIN_IDS/ADMIN_EMAILS and cannot be changed here",
+        "roleLevel": "This user's role is at or above your level and cannot be changed",
+        "trafficPanelUnavailable": "Traffic was not added: the panel is unavailable. Try again later",
+        "trafficAccountingConflict": "Traffic was not added: the subscription's traffic accounting does not match the panel. Sync the subscription with the panel and try again",
+        "subscriptionChanged": "The subscription changed while it was being extended. Reload the card and try again",
+        "panelMatchedByUnconfirmedEmail": "The panel account was found only by an email the user has not confirmed: it may belong to someone else."
       },
       "moreTariffs": "{{count}} more"
     },
@@ -6994,7 +7052,8 @@
           "reachability": "Reachability",
           "system_errors": "System errors",
           "user": "User",
-          "dpichecker": "DPI//CHECKER"
+          "dpichecker": "DPI//CHECKER",
+          "raffle": "Raffles"
         },
         "permissionActions": {
           "read": "Read",
@@ -7023,7 +7082,9 @@
           "referral": "Referral %",
           "execute": "Execute",
           "run": "Run",
-          "send_message": "Send message"
+          "send_message": "Send message",
+          "draw": "Running the broadcast",
+          "pii": "Contacts and export"
         },
         "toggleSection": "Toggle all {{section}} permissions",
         "selectedPermissions_one": "{{count}} permission selected",
@@ -7165,9 +7226,7 @@
         "ipCount_one": "{{count}} IP",
         "ipCount_other": "{{count}} IPs",
         "rateLimit": "Rate limit",
-        "rateLimitValue": "Rate limit value",
         "rateValue": "{{count}}/hr",
-        "perHour": "actions per hour",
         "weekdays": "Days of week",
         "day0": "Sun",
         "day1": "Mon",
@@ -7176,7 +7235,10 @@
         "day4": "Thu",
         "day5": "Fri",
         "day6": "Sat",
-        "ipCount": "IP count"
+        "ipCount": "IP count",
+        "unsupportedDropped": "This policy has conditions that are no longer supported and were not enforced: {{keys}}. Saving removes them.",
+        "rateLimitValue": "Rate limit value",
+        "perHour": "actions per hour"
       },
       "confirm": {
         "title": "Delete policy?",
@@ -8079,7 +8141,342 @@
     "dashboard": {
       "nodeUptime": "Uptime: {{uptime}}"
     },
-    "tariffSummary": "{{name}} ({{traffic}} GB, devices: {{devices}})"
+    "tariffSummary": "{{name}} ({{traffic}} GB, devices: {{devices}})",
+    "syncUnconfirmedEmailWarning": "The panel account was found only by an email the user has not confirmed: it may belong to someone else.",
+    "syncBindAnyway": "Bind anyway",
+    "raffles": {
+      "title": "Raffles",
+      "history": "History",
+      "historyEmpty": "No completed raffles yet",
+      "empty": "No raffles yet",
+      "loadFailed": "Could not load data",
+      "create": "Create raffle",
+      "createSubmit": "Create draft",
+      "createHint": "Thresholds, prizes and notifications are set up after the draft is created.",
+      "saved": "Saved",
+      "published": "Published",
+      "unpublished": "Hidden",
+      "openLive": "Open live broadcast panel",
+      "sections": "Raffle sections",
+      "period": "Accrual {{from}} — {{to}}",
+      "listCounters": "Participants: {{participants}} · tickets: {{tickets}}",
+      "needsRedraw_one": "{{count}} slot awaits a redraw",
+      "needsRedraw_other": "{{count}} slots await a redraw",
+      "entries_one": "{{count}} number",
+      "entries_other": "{{count}} numbers",
+      "completed": "Raffle completed. Tickets carried over: {{moved}}, burned: {{burned}}",
+      "tabs": {
+        "settings": "Settings",
+        "stats": "Statistics",
+        "participants": "Participants",
+        "accruals": "Accruals",
+        "draw": "Broadcast and winners"
+      },
+      "editTabs": {
+        "settings": "General",
+        "thresholds": "Thresholds",
+        "prizes": "Prizes",
+        "notifications": "Notifications"
+      },
+      "counters": {
+        "participants": "Participants",
+        "tickets": "Tickets",
+        "late": "Late payments",
+        "redraw": "Awaiting redraw"
+      },
+      "actions": {
+        "publish": "Publish",
+        "unpublish": "Hide",
+        "activate": "Start",
+        "complete": "Complete",
+        "cancel": "Cancel raffle",
+        "freeze": "Freeze and assign numbers",
+        "unfreeze": "Unfreeze"
+      },
+      "confirm": {
+        "activate": "Start the raffle? Ticket accrual will begin.",
+        "complete": "Complete the raffle? Tickets will burn or move to the selected raffle.",
+        "cancel": "Cancel the raffle? This cannot be undone.",
+        "freeze": "Freeze the list and assign broadcast numbers?",
+        "unfreeze": "Unfreeze the raffle? Numbers will be reset.",
+        "revoke": "Revoke the win? The prize slot will need a redraw."
+      },
+      "form": {
+        "basics": "General",
+        "title": "Title",
+        "description": "Description",
+        "rules": "Rules",
+        "htmlHint": "HTML allowed: p, b, i, a, ul/ol, h2–h4 and similar.",
+        "language": "Text language",
+        "banner": "Banner",
+        "uploadBanner": "Upload banner",
+        "removeBanner": "Remove banner",
+        "streamUrl": "Stream link",
+        "dates": "Dates",
+        "timezone": "Raffle time zone",
+        "timezoneHint": "IANA, e.g. Europe/Moscow",
+        "accrual_starts_at": "Accrual start",
+        "accrual_ends_at": "Accrual end",
+        "draw_at": "Broadcast",
+        "datesInZone": "Dates are in the {{tz}} zone",
+        "profile": "Form",
+        "profileMode": "When the form is required",
+        "field": "Field",
+        "enabled": "Enabled",
+        "required": "Required",
+        "consentText": "Personal data consent text",
+        "consentTextHint": "Empty — default text.",
+        "carry": "Carry-over and winners",
+        "carry_over_mode": "Tickets after the raffle",
+        "winner_carry_over_mode": "Winning tickets after the raffle",
+        "carryTarget": "Next raffle for carry-over",
+        "carryTargetNone": "Not selected — tickets burn",
+        "carryTargetHint": "A draft or active raffle.",
+        "onePrizePerUser": "At most one prize per participant",
+        "other": "Other",
+        "excludeAdmins": "Exclude administrators",
+        "publishNumbers": "Publish the number list after the broadcast",
+        "autoFreeze": "Auto-freeze before the broadcast",
+        "autoFreezeMinutes": "Minutes before the broadcast",
+        "excludedMethods": "Payment methods without tickets",
+        "methodsAfterCreate": "The method list appears after creation. Excluded now: {{methods}}"
+      },
+      "formError": {
+        "title_required": "Enter a title in at least one language",
+        "dates_required": "Fill in all dates",
+        "accrual_window_invalid": "The accrual end must be after the start",
+        "draw_before_accrual_end": "The broadcast cannot be before the accrual end",
+        "stream_url_must_be_https": "The stream link must start with https://",
+        "invalid_auto_freeze_minutes": "Auto-freeze is a whole number of minutes from 0 to 10,080"
+      },
+      "profileMode": {
+        "none": "Not required",
+        "before_draw": "Before the draw",
+        "at_handover": "At prize handover"
+      },
+      "profileModeHint": {
+        "none": "Tickets are active at once; the form is not shown.",
+        "before_draw": "Without a complete form, tickets wait and do not enter the draw.",
+        "at_handover": "Tickets are active at once; the winner needs the form for the handover."
+      },
+      "carryMode": {
+        "burn": "Burn",
+        "carry": "Carry over to the next raffle"
+      },
+      "thresholds": {
+        "hint": "Each top-up earns tickets for the highest threshold reached. Amounts are in rubles.",
+        "empty": "No thresholds",
+        "amount": "From amount, ₽",
+        "tickets": "Tickets",
+        "amountRow": "Threshold {{n}} amount",
+        "ticketsRow": "Threshold {{n}} tickets",
+        "remove": "Delete threshold {{n}}",
+        "add": "Add threshold",
+        "error": {
+          "invalid": "Amount and tickets must be above zero",
+          "duplicate": "This amount already exists",
+          "too_many": "At most 10,000 tickets"
+        }
+      },
+      "prizes": {
+        "empty": "No prizes",
+        "n": "Prize {{n}}",
+        "title": "Title",
+        "description": "Description",
+        "quantity": "Quantity",
+        "add": "Add prize",
+        "remove": "Delete prize",
+        "up": "Up",
+        "down": "Down"
+      },
+      "notifications": {
+        "placeholders": "Placeholders: {{list}}",
+        "reminderN": "Reminder {{days}} d before",
+        "daysBefore": "{{days}} d before",
+        "event": {
+          "tickets_accrued": "Tickets issued",
+          "reminder": "Reminder",
+          "numbers_assigned": "Numbers assigned",
+          "winner": "To the winner",
+          "ticket_annulled": "Tickets annulled",
+          "profile_missing": "Form missing"
+        },
+        "enabled": "Enabled",
+        "offset": "When",
+        "time": "Time (raffle zone)",
+        "text": "Custom text",
+        "textHint": "Empty — standard text in the user language.",
+        "test": "Send to me",
+        "testSent": "Sent",
+        "remove": "Delete reminder",
+        "addReminder": "Add reminder"
+      },
+      "stats": {
+        "realPayments": "Top-ups in the period",
+        "paymentsCount_one": "{{count}} payment",
+        "paymentsCount_other": "{{count}} payments",
+        "realPaymentsHint": "All real payments in the period, including amounts below the threshold, without excluded methods.",
+        "awarded": "Amount that earned tickets",
+        "byStatus": "Tickets by status",
+        "byMethod": "By payment method",
+        "method": "Method",
+        "count": "Payments",
+        "amount": "Amount",
+        "daily": "Accruals by day",
+        "date": "Date",
+        "awards": "Accruals"
+      },
+      "awardStatus": {
+        "active": "Counted",
+        "annulled": "Annulled",
+        "late": "Late"
+      },
+      "participants": {
+        "search": "User ID or ticket code",
+        "searchPii": "ID, ticket code, username, last name or phone",
+        "find": "Find",
+        "status": "Ticket status",
+        "profile": "Form",
+        "profileAny": "Form: any",
+        "profileYes": "Yes",
+        "profileNo": "No",
+        "user": "User",
+        "amount": "Payments counted",
+        "contacts": "Contacts",
+        "noPii": "Contacts are hidden: the \"Raffles: contacts and export\" permission is required.",
+        "empty": "No participants found"
+      },
+      "export": {
+        "csv": "CSV: {{kind}}",
+        "kind": {
+          "participants": "participants",
+          "tickets": "tickets",
+          "accruals": "accruals",
+          "winners": "winners"
+        }
+      },
+      "accruals": {
+        "status": "Status",
+        "reason": "Annulment reason",
+        "payment": "Payment",
+        "annul": "Annul",
+        "annulConfirm": "Annul the tickets of this payment?",
+        "annulled": "Tickets annulled: {{tickets}}, wins revoked: {{winners}}",
+        "empty": "No accruals",
+        "reasons": {
+          "admin": "Administrator decision",
+          "payment_refund": "Payment refund",
+          "payment_disputed": "Payment dispute"
+        }
+      },
+      "draw": {
+        "snapshot": "Freeze",
+        "notFrozen": "Numbers are not assigned yet",
+        "frozen": "Frozen. Numbers: {{count}}, participants excluded: {{excluded}}",
+        "unfrozen": "The raffle is unfrozen",
+        "liveHint": "The broadcast panel opens in a separate tab without menus — you can show it to viewers."
+      },
+      "winners": {
+        "title": "Winners",
+        "none": "No winners yet",
+        "prize": "Prize",
+        "number": "Number",
+        "handover": "Handover",
+        "slot": "slot {{n}}",
+        "needsRedraw": "Redraw required",
+        "profileMissing": "No form",
+        "handedOverRefunded": "Prize already handed over, payment refunded",
+        "revoke": "Revoke win",
+        "status": {
+          "confirmed": "Confirmed",
+          "revoked": "Revoked"
+        },
+        "revokedReason": {
+          "payment_refund": "payment refund",
+          "payment_disputed": "payment dispute",
+          "admin_mistake": "host mistake",
+          "profile_deleted": "form deleted",
+          "account_deleted": "account deleted"
+        }
+      },
+      "handoverStatus": {
+        "pending": "Pending",
+        "contacted": "Contacted",
+        "handed_over": "Handed over",
+        "refused": "Refused"
+      },
+      "log": {
+        "title": "Broadcast log",
+        "empty": "No entries",
+        "chainOk": "Chain intact",
+        "chainBroken": "Chain broken",
+        "action": {
+          "freeze": "Freeze",
+          "unfreeze": "Unfreeze",
+          "lookup": "Search",
+          "contacts_shown": "Contacts shown",
+          "profile_opened": "Profile opened",
+          "winner_fixed": "Winner fixed",
+          "winner_revoked": "Win revoked",
+          "redraw_required": "Redraw required",
+          "handover_changed": "Handover status",
+          "export": "Export",
+          "participants_contacts": "Participant contacts viewed",
+          "complete": "Completion",
+          "cancel": "Cancellation",
+          "refund_restored": "Refund reversed"
+        }
+      },
+      "live": {
+        "loadFailed": "Could not load the broadcast panel",
+        "total_one": "{{count}} ticket",
+        "total_other": "{{count}} tickets",
+        "range": "Numbers: {{min}}–{{max}}",
+        "noEntries": "No admitted tickets",
+        "notFrozen": "The raffle is not frozen: numbers are not assigned yet.",
+        "inputLabel": "Ticket number",
+        "inputPlaceholder": "Enter a number",
+        "find": "Find ticket",
+        "winnerCard": "Winner card",
+        "showContacts": "Show contacts",
+        "hideContacts": "Hide contacts",
+        "openProfile": "Open profile",
+        "prize": "Prize",
+        "choosePrize": "Choose a prize",
+        "fix": "Fix the winner",
+        "fixed": "Winner fixed: No. {{number}}",
+        "prizes": "Prizes",
+        "freeSlot": "free",
+        "redraw": "redraw",
+        "numbers": "Numbers",
+        "hash": "Checksum",
+        "desktopHint": "The panel is designed for a desktop browser; in Telegram, contact windows open differently.",
+        "contactsTitle": "Winner contacts",
+        "contactsHidden": "Contacts are hidden. You can close this window.",
+        "noProfile": "The participant has not filled in the form",
+        "contact": "Contact",
+        "preferred": "preferred",
+        "result": {
+          "found": "Ticket found",
+          "out_of_range": "Number {{number}} is out of range. Choose a new number",
+          "not_a_number": "This is not a number. Enter a number",
+          "excluded": "Number {{number}} dropped out. Choose a new number",
+          "ticket_already_won": "Ticket No. {{number}} has already won. Choose a new number",
+          "owner_already_won": "The ticket owner already won a prize — one prize per participant. Choose a new number",
+          "owner_deleted": "The ticket owner deleted their account. Choose a new number",
+          "not_frozen": "The raffle is not frozen"
+        },
+        "fixError": {
+          "excluded": "The number dropped out. Choose a new number",
+          "ticket_already_won": "This ticket has already won. Choose a new number",
+          "owner_already_won": "One prize per participant: the ticket owner already won. Choose a new number",
+          "owner_deleted": "The owner deleted their account. Choose a new number",
+          "out_of_range": "The number is out of range. Choose a new number",
+          "lookup_without_owner": "The number has no owner. Choose a new number",
+          "ticket_not_active": "The ticket is no longer active. Choose a new number"
+        }
+      }
+    }
   },
   "adminUpdates": {
     "title": "Updates",
@@ -8564,7 +8961,7 @@
       "returnToTelegram": "Return to Telegram to continue",
       "openTelegram": "Open Telegram",
       "continueInBrowser": "Continue authorization in the opened browser",
-      "pollingTimeout": "Authorization check timed out. Refresh the page if you completed linking.",
+      "pollingTimeout": "The time to confirm the link has run out. Start linking again.",
       "providers": {
         "telegram": "Telegram",
         "email": "Email",
@@ -8573,14 +8970,30 @@
         "discord": "Discord",
         "vk": "VK"
       },
-      "backToAccounts": "Back to accounts"
+      "backToAccounts": "Back to accounts",
+      "linkConfirmCodeTitle": "Link confirmation code",
+      "linkConfirmCodeText": "Go back to the app where you started linking and enter this code. If you did not start linking {{email}}, close this page and do not share the code with anyone.",
+      "linkConfirmCodeTextNoEmail": "Go back to the app where you started linking and enter this code. If you did not start linking, close this page and do not share the code with anyone.",
+      "linkConfirmEnterCode": "Enter the code from the browser",
+      "linkConfirm": "Confirm",
+      "linkConfirmInvalid": "The code is wrong or expired. Start linking again."
     },
     "emailMergePasswordRequired": "This email already belongs to another account. To merge the accounts, enter that account's password.",
     "emailMergeCodeSent": "A confirmation code was sent to that email.",
     "emailMergeCodeDescription": "This email already belongs to another account. We sent a code to it — enter it to confirm ownership and merge the accounts.",
     "emailMergeCodeLabel": "Code from the email",
     "emailMergeConfirm": "Confirm and merge",
-    "emailMergeCodeInvalid": "Invalid or expired code"
+    "emailMergeCodeInvalid": "Invalid or expired code",
+    "sessions": {
+      "title": "Sessions",
+      "logoutAll": "Sign out of all sessions",
+      "logoutAllDescription": "Ends the cabinet sign-in on every device, this one included. You can sign in again afterwards.",
+      "logoutAllConfirm": "Sign out of the cabinet on every device, this one included?"
+    },
+    "confirmEmail": "Confirm email",
+    "emailNotProven": "Not confirmed",
+    "emailNotProvenHint": "You can sign in with this address, but it is not confirmed yet. Confirm it with the link from the email.",
+    "resendTooOften": "The email has already been sent several times. Try again later."
   },
   "theme": {
     "colors": "Theme Colors",
@@ -8625,7 +9038,10 @@
     "alreadyPlayed": "Already played",
     "enterAnswer": "Enter your answer",
     "submit": "Submit",
-    "imHere": "I'm here!"
+    "imHere": "I'm here!",
+    "gameError": "Could not open the game",
+    "answerError": "Could not send the answer",
+    "sendAgain": "Send again"
   },
   "polls": {
     "title": "Polls",
@@ -8956,7 +9372,17 @@
       "nMonths_other": "{{count}} months",
       "nDays": "{{count}} days",
       "nMonths": "{{count}} months"
-    }
+    },
+    "accountLoginRequiredTitle": "Sign in to the cabinet",
+    "accountLoginRequiredText": "The purchase has been credited to an existing account. Sign in to the cabinet to see the subscription.",
+    "accountLoginRequiredPendingText": "The purchase has been credited to an existing account and is waiting for activation. Sign in to the cabinet to activate it.",
+    "separateAccountText": "The purchase is on a separate account. Sign in with the button below and link Telegram or a social login in your profile to keep access to it.",
+    "signIn": "Sign in",
+    "signInToActivate": "Activate the purchase",
+    "pendingPurchasesTitle": "Purchases waiting for activation",
+    "pendingPurchasePeriod": "Period: {{days}} days",
+    "activate": "Activate",
+    "purchaseActivated": "The purchase is activated"
   },
   "coupon": {
     "title": "Subscription coupon",
@@ -9033,7 +9459,7 @@
     "period": "Period",
     "giftMessageLabel": "Message",
     "recipientLabel": "Recipient",
-    "featureDisabled": "Gift feature is temporarily unavailable",
+    "featureDisabled": "Gift feature is unavailable",
     "redirecting": "Redirecting...",
     "pending": {
       "title": "You received a gift!",
@@ -9097,7 +9523,9 @@
     "scanDescription": "Point the camera at the gift QR code",
     "scanNotRecognized": "No gift code in this QR",
     "scanError": "Could not scan",
-    "scanNoCamera": "Camera unavailable — enter the code manually"
+    "scanNoCamera": "Camera unavailable — enter the code manually",
+    "accountLoginRequired": "This email is already registered. Sign in to the cabinet or the bot and activate the gift there.",
+    "activateSignedIn": "Activate the gift"
   },
   "news": {
     "title": "News & Updates",
@@ -9294,11 +9722,12 @@
     "registrationUnavailable": "Registration availability could not be checked. Please try again later.",
     "legalConsent": "Consent to the legal documents is required",
     "channelSubscription": "Subscribe to the required channels to continue",
-    "emailUnverifiedLocal": "An account with this email exists, but the email is not verified. Finish verification or use the Telegram bot before linking a social login.",
+    "emailUnverifiedLocal": "An account with this email already exists and signs in another way (Telegram or another social login). If it is yours, sign in to it that way and link this social login in your profile. If it is not, contact support.",
     "checkoutProcessed": "This purchase has already been accepted. Check your subscriptions before making another purchase.",
     "tariffMismatch": "This subscription requires a plan change. Refresh the page and choose Change plan.",
     "subscriptionSelection": "Select a subscription",
     "tariffRequired": "The subscription has no plan. Choose a plan first.",
+    "maxSubscriptionsReached": "You have reached the maximum number of subscriptions. Renew one of your existing ones.",
     "validation": {
       "missing": "This field is required",
       "integer": "Enter a whole number",
@@ -9896,6 +10325,7 @@
     "service055": "Full synchronization is already running",
     "service056": "Remnawave API not configured",
     "service057": "RemnaWave API is not configured",
+    "service058": "The selected subscription is no longer available. Choose again.",
     "accountDeleted": "Account was deactivated for inactivity. Open the bot and press /start to restore access.",
     "noTelegramId": "User is registered by email only and cannot receive Telegram messages",
     "botNotConfigured": "Bot token is not configured",
@@ -10111,7 +10541,24 @@
     "plategaSubscriptionCreateFailed": "Could not create Platega subscription",
     "cartUnavailable": "Cart is unavailable",
     "tariffServersUnavailable": "Servers for this tariff are currently unavailable. Choose another tariff or contact support.",
-    "subscriptionNotActive": "Subscription is not active (status: {{status}}). Cannot switch tariff."
+    "subscriptionNotActive": "Subscription is not active (status: {{status}}). Cannot switch tariff.",
+    "user091": "Invalid answer format",
+    "user092": "Could not process the answer, please try again",
+    "auth042": "Administrator accounts cannot sign in via a bot link. Please sign in via Telegram.",
+    "template095": "Setting '{{param1}}' controls infrastructure or trust and can only be changed by an owner listed in ADMIN_IDS/ADMIN_EMAILS.",
+    "admin206": "Only owners listed in ADMIN_IDS/ADMIN_EMAILS can manage global policies",
+    "admin207": "Cannot manage policies of a role at or above your own level",
+    "user093": "Subscription was disabled by an administrator and cannot be resumed",
+    "user094": "Attachment not found, upload it again",
+    "user095": "Attachments are temporarily unavailable, try again later",
+    "accountLoginRequired": "This purchase is credited to an existing account. Sign in to the cabinet to activate it.",
+    "emailInUseLinkInProfile": "An account with this email already exists. Sign in another way and link this social login in your profile.",
+    "loginRequiredToVerify": "This account also signs in with Telegram or a social login. Sign in to it that way, then open the confirmation link again.",
+    "loginRequiredToChangeEmail": "Sign in with Telegram or a linked social login to change the email of this account.",
+    "auth043": "This email address cannot be used for a purchase",
+    "auth044": "This email address cannot be used to receive a gift",
+    "auth045": "Linking is temporarily unavailable. Try again later.",
+    "auth046": "The code is wrong or expired. Start linking again."
   },
   "apiResults": {
     "emptyNode": "Empty node",
@@ -10149,6 +10596,174 @@
     "testUnlimited": "Test access activated without an expiry",
     "testUntil": "Test access activated until {{until}}",
     "discount": "Discount of {{percent}}% activated!",
-    "discountUntil": "Discount of {{percent}}% activated! Valid until {{until}}"
+    "discountUntil": "Discount of {{percent}}% activated! Valid until {{until}}",
+    "prizeAutopayBlocked": "Prize not credited: autopay is enabled on your subscription. Please contact support.",
+    "prizeNotCredited": "Prize not credited. Please contact support."
+  },
+  "raffle": {
+    "title": "Raffle",
+    "empty": "There are no raffles right now",
+    "loadFailed": "Could not load the raffle",
+    "drawAt": "Broadcast: {{date}}",
+    "timezoneNote": "Time in your zone ({{browser}}); raffle zone — {{raffle}}",
+    "accrualPeriod": "Tickets are issued from {{from}} to {{to}}",
+    "myTickets": "My tickets",
+    "myTicketsCount_one": "{{count}} ticket",
+    "myTicketsCount_other": "{{count}} tickets",
+    "pendingProfileCount_one": "{{count}} ticket awaits the form",
+    "pendingProfileCount_other": "{{count}} tickets await the form",
+    "description": "About the raffle",
+    "prizes": "Prizes",
+    "rules": "Rules",
+    "stream": "Watch the stream",
+    "howToGet": "How to get tickets",
+    "howToGetText": "For every balance top-up during the accrual period you get tickets for the highest threshold reached. Tickets for different payments add up.",
+    "topUp": "Top up balance",
+    "snapshot": "Numbers assigned",
+    "snapshotEntries_one": "The raffle has {{count}} number. List checksum:",
+    "snapshotEntries_other": "The raffle has {{count}} numbers. List checksum:",
+    "status": {
+      "draft": "Draft",
+      "active": "Running",
+      "frozen": "Numbers assigned",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "ticketStatus": {
+      "active": "Active",
+      "pending_profile": "Awaiting form",
+      "won": "Won",
+      "burned": "Burned",
+      "annulled": "Annulled",
+      "carried": "Carried over",
+      "unknown": "Unknown"
+    },
+    "countdown": {
+      "days": "d",
+      "hours": "h",
+      "minutes": "min",
+      "seconds": "sec",
+      "started": "The broadcast has started"
+    },
+    "thresholds": {
+      "amount": "Top-up amount",
+      "tickets": "Tickets per payment",
+      "from": "from {{amount}}"
+    },
+    "tickets": {
+      "number": "No. {{number}}",
+      "numberLater": "The number will be assigned before the broadcast",
+      "issued": "Received {{date}}",
+      "expires": "valid until {{date}}",
+      "carryOver": "Carries over to the next raffle",
+      "empty": "No tickets yet"
+    },
+    "contact": {
+      "telegram": "Telegram",
+      "whatsapp": "WhatsApp",
+      "phone": "Phone"
+    },
+    "profile": {
+      "title": "Participant form",
+      "modeBeforeDraw": "Tickets take part in the draw only with a completed form.",
+      "modeAtHandover": "The form is needed to hand over the prize.",
+      "complete": "Form completed — you are in",
+      "missing": "Missing: {{fields}}",
+      "fields": {
+        "last_name": "Last name",
+        "first_name": "First name",
+        "middle_name": "Middle name",
+        "phone": "Phone",
+        "telegram_username": "Telegram username",
+        "whatsapp": "WhatsApp",
+        "preferred_contact": "How to contact you"
+      },
+      "placeholders": {
+        "last_name": "Smith",
+        "first_name": "John",
+        "middle_name": "Lee",
+        "phone": "+1 555 123 4567",
+        "telegram_username": "username",
+        "whatsapp": "+1 555 123 4567"
+      },
+      "noPreference": "No preference",
+      "consent": "I agree to the processing of personal data",
+      "consentDefault": "The form data is used only to contact the winner and hand over the prize. Only administrators with special access can see it.",
+      "consentRequired": "Consent to personal data processing is required",
+      "rules": "I accept the raffle rules",
+      "rulesRequired": "You need to accept the raffle rules",
+      "save": "Save form",
+      "saved": "Form saved",
+      "delete": "Delete form",
+      "deleteConfirm": "Delete the form and withdraw consent? Tickets in raffles that require the form will wait for it again.",
+      "fieldError": {
+        "required": "Required field",
+        "invalid": "Invalid format",
+        "disabled": "This field is not used now",
+        "unknown_field": "Unknown field",
+        "channel_disabled": "This contact method is unavailable"
+      }
+    },
+    "errors": {
+      "raffle_not_found": "Raffle not found",
+      "raffles_disabled": "Raffles are turned off",
+      "version_mismatch": "The raffle was changed in another tab. It has been reloaded — repeat your edit",
+      "field_locked_in_status": "This field cannot be changed in the current raffle status",
+      "accrual_start_locked": "The accrual start cannot change: tickets were already issued",
+      "date_only_forward": "Dates of an active raffle can only move forward",
+      "raffle_not_draft": "Only available for a draft",
+      "raffle_not_active": "The raffle is not active",
+      "raffle_not_frozen": "The raffle is not frozen",
+      "raffle_cancelled": "The raffle is cancelled",
+      "raffle_not_cancellable": "This raffle cannot be cancelled",
+      "raffle_has_winners": "The raffle already has winners",
+      "thresholds_required": "Add at least one threshold first",
+      "thresholds_locked": "Thresholds are locked after freezing",
+      "prizes_locked": "Prizes are locked after freezing",
+      "prize_has_winners": "The prize already has winners",
+      "prize_quantity_below_taken_slots": "Quantity is below the number of slots already drawn",
+      "freeze_too_early": "You can freeze only after the accrual period ends",
+      "unfreeze_after_lookup": "Cannot unfreeze: searches or wins happened after freezing",
+      "carry_over_target_invalid": "The carry-over raffle must be a draft or active",
+      "carry_over_target_self": "Tickets cannot be carried into the same raffle",
+      "lookup_expired": "The search expired. Find the ticket again",
+      "lookup_superseded": "A newer search was made — contacts for this number are closed",
+      "lookup_without_owner": "This number has no owner",
+      "lookup_not_found": "Search not found",
+      "slot_taken": "This prize slot is already taken",
+      "no_free_slot": "The prize has no free slots left",
+      "slot_out_of_range": "The prize has no such slot",
+      "ticket_not_active": "The ticket is not active",
+      "winner_conflict": "A winner was fixed at the same time in another tab",
+      "winner_not_confirmed": "The win was already revoked",
+      "excluded": "The number dropped out of the raffle",
+      "ticket_already_won": "This ticket has already won",
+      "owner_already_won": "The ticket owner has already won a prize",
+      "owner_deleted": "The ticket owner deleted their account",
+      "out_of_range": "The number is out of range",
+      "invalid_field": "Check the form fields",
+      "title_required": "Enter a title",
+      "accrual_window_invalid": "The accrual end must be after the start",
+      "draw_before_accrual_end": "The broadcast cannot be before the accrual end",
+      "invalid_timezone": "Unknown time zone",
+      "stream_url_must_be_https": "The stream link must start with https://",
+      "invalid_threshold": "Invalid threshold",
+      "duplicate_threshold_amount": "Threshold amounts repeat",
+      "too_many_thresholds": "Too many thresholds (50 max)",
+      "too_many_tickets": "Too many tickets per threshold (10,000 max)",
+      "prize_title_required": "Enter the prize title",
+      "invalid_prize_quantity": "Prize quantity is 1 to 1000",
+      "invalid_send_time": "Invalid send time",
+      "reminder_d0_after_draw": "The broadcast-day reminder must go out at least an hour before the broadcast",
+      "duplicate_rule": "This rule already exists",
+      "unknown_payment_method": "Unknown payment method",
+      "invalid_auto_freeze_minutes": "Auto-freeze is 0 to 10,080 minutes",
+      "xlsx_unavailable": "XLSX export is unavailable, use CSV",
+      "file_too_large": "The file is too large",
+      "unsupported_media_type": "Use a JPEG, PNG or WebP image",
+      "media_processing_failed": "Could not process the image",
+      "generic": "Error: {{code}}",
+      "unknown": "Something went wrong. Try again"
+    }
   }
 }
