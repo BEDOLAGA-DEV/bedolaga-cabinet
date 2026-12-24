@@ -178,7 +178,9 @@ export default function AdminRaffleAccruals() {
                   <td className="px-3 py-2 text-dark-300">
                     {t(`admin.raffles.awardStatus.${a.status}`)}
                     {a.annul_reason && (
-                      <div className="text-xs text-dark-400">{a.annul_reason}</div>
+                      <div className="text-xs text-dark-400">
+                        {t(`admin.raffles.accruals.reasons.${a.annul_reason}`, a.annul_reason)}
+                      </div>
                     )}
                   </td>
                   <td className="px-3 py-2 text-end">

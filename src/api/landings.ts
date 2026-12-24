@@ -156,6 +156,8 @@ export interface PurchaseStatus {
   account_login_required?: boolean;
   /** Paid onto a separate account without email or password: only the auto-login opens it. */
   separate_account?: boolean;
+  /** `failed` because the money was returned, not because the payment did not go through. */
+  refunded?: boolean;
 }
 
 /** A landing purchase credited to the signed-in user's account and waiting for activation. */

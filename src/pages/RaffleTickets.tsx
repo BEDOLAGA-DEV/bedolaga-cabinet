@@ -21,7 +21,9 @@ export function TicketRow({ ticket }: { ticket: UserTicket }) {
             {t('raffle.tickets.number', { number: ticket.live_number })}
           </div>
         ) : (
-          <div className="text-sm text-dark-300">{t('raffle.tickets.numberLater')}</div>
+          (ticket.status === 'active' || ticket.status === 'pending_profile') && (
+            <div className="text-sm text-dark-300">{t('raffle.tickets.numberLater')}</div>
+          )
         )}
         <div className="font-mono text-xs text-dark-400">{ticket.public_code}</div>
         <div className="text-xs text-dark-400">
@@ -48,6 +50,8 @@ export default function RaffleTickets() {
     placeholderData: keepPreviousData,
     enabled: Number.isFinite(id),
   });
+  // Аннулированные билеты остаются в списке, но в число билетов участника не входят.
+  const held = data ? data.total - (data.by_status.annulled ?? 0) : 0;
   const pages = data ? Math.max(1, Math.ceil(data.total / LIMIT)) : 1;
 
   return (
@@ -75,7 +79,7 @@ export default function RaffleTickets() {
         <>
           <section className="bento-card space-y-3">
             <div className="text-lg font-semibold text-dark-100">
-              {t('raffle.myTicketsCount', { count: data.total })}
+              {t('raffle.myTicketsCount', { count: held })}
             </div>
             <div className="flex flex-wrap gap-2">
               {SUMMARY_STATUSES.filter((s) => (data.by_status[s] ?? 0) > 0).map((status) => (

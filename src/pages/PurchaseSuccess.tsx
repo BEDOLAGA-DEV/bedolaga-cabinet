@@ -499,7 +499,7 @@ function GiftPendingActivationState({
   );
 }
 
-function FailedState() {
+function FailedState({ refunded = false }: { refunded?: boolean }) {
   const { t } = useTranslation();
 
   return (
@@ -510,8 +510,12 @@ function FailedState() {
     >
       <AnimatedCrossmark />
       <div>
-        <h1 className="text-xl font-bold text-dark-50">{t('landing.purchaseFailed')}</h1>
-        <p className="mt-2 text-sm text-dark-400">{t('landing.purchaseFailedDesc')}</p>
+        <h1 className="text-xl font-bold text-dark-50">
+          {t(refunded ? 'landing.purchaseRefunded' : 'landing.purchaseFailed')}
+        </h1>
+        <p className="mt-2 text-sm text-dark-400">
+          {t(refunded ? 'apiErrors.purchaseRefunded' : 'landing.purchaseFailedDesc')}
+        </p>
       </div>
     </motion.div>
   );
@@ -1044,7 +1048,7 @@ export default function PurchaseSuccess() {
             )}
           </div>
         ) : isFailed ? (
-          <FailedState />
+          <FailedState refunded={purchaseStatus?.refunded} />
         ) : pollTimedOut ? (
           <PollTimedOutState onRetry={handleRetryPoll} />
         ) : (

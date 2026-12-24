@@ -192,3 +192,15 @@ it('asks the signed-in owner which subscription gets the days when the tariff is
   expect(await screen.findByRole('heading', { name: 'gift.activateSuccess' })).toBeTruthy();
   expect(gift.activateGiftCode).toHaveBeenNthCalledWith(2, TOKEN, { target_subscription_id: 7 });
 });
+
+it('says the money was returned instead of blaming the payment for a refunded gift', async () => {
+  landing.getGiftClaim.mockResolvedValue({
+    ...claimable(),
+    status: 'failed',
+    is_claimable: false,
+    refunded: true,
+  });
+  mount();
+  expect(await screen.findByText('apiErrors.purchaseRefunded')).toBeTruthy();
+  expect(screen.queryByText('landing.giftClaim.failedDesc')).toBeNull();
+});

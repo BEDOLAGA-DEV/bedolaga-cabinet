@@ -320,7 +320,7 @@ function PendingActivationState({
   );
 }
 
-function FailedState() {
+function FailedState({ refunded = false }: { refunded?: boolean }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
@@ -334,10 +334,12 @@ function FailedState() {
 
       <div>
         <h1 className="text-xl font-bold text-dark-50">
-          {t('gift.failedTitle', 'Something went wrong')}
+          {refunded ? t('landing.purchaseRefunded') : t('gift.failedTitle', 'Something went wrong')}
         </h1>
         <p className="mt-2 text-sm text-dark-400">
-          {t('gift.failedDesc', 'Your gift could not be processed. Please try again.')}
+          {refunded
+            ? t('apiErrors.purchaseRefunded')
+            : t('gift.failedDesc', 'Your gift could not be processed. Please try again.')}
         </p>
       </div>
 
@@ -563,7 +565,7 @@ export default function GiftResult() {
             warning={warning}
           />
         ) : isFailed ? (
-          <FailedState />
+          <FailedState refunded={status?.refunded} />
         ) : pollTimedOut ? (
           <PollTimedOutState onRetry={handleRetryPoll} />
         ) : (

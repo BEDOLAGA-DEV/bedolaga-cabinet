@@ -113,6 +113,8 @@ export interface RaffleCard {
   banner_url: string | null;
   prizes: { title: string; description: string | null; quantity: number }[];
   thresholds: RaffleThreshold[];
+  /** Лимит билетов на участника; нет у старого бэкенда. */
+  max_tickets_per_user?: number | null;
   accrual_starts_at: string;
   accrual_ends_at: string;
   draw_at: string;
