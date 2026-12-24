@@ -8547,6 +8547,16 @@
         "empty": "Записей нет",
         "chainOk": "Цепочка цела",
         "chainBroken": "Цепочка нарушена",
+        "result": {
+          "found": "найден",
+          "out_of_range": "вне диапазона",
+          "not_a_number": "не число",
+          "excluded": "выбыл",
+          "ticket_already_won": "билет уже выиграл",
+          "owner_already_won": "владелец уже выиграл",
+          "owner_deleted": "аккаунт удалён",
+          "not_frozen": "не заморожен"
+        },
         "action": {
           "freeze": "Заморозка",
           "unfreeze": "Разморозка",

@@ -8305,6 +8305,16 @@
         "empty": "没有记录",
         "chainOk": "链完整",
         "chainBroken": "链已损坏",
+        "result": {
+          "found": "已找到",
+          "out_of_range": "超出范围",
+          "not_a_number": "不是数字",
+          "excluded": "已排除",
+          "ticket_already_won": "该奖券已中奖",
+          "owner_already_won": "持有人已中奖",
+          "owner_deleted": "账户已删除",
+          "not_frozen": "未冻结"
+        },
         "action": {
           "freeze": "冻结",
           "unfreeze": "解冻",

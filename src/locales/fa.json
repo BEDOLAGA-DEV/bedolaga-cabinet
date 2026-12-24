@@ -8429,6 +8429,16 @@
         "empty": "رکوردی نیست",
         "chainOk": "زنجیره سالم است",
         "chainBroken": "زنجیره آسیب دیده است",
+        "result": {
+          "found": "پیدا شد",
+          "out_of_range": "خارج از محدوده",
+          "not_a_number": "عدد نیست",
+          "excluded": "حذف‌شده",
+          "ticket_already_won": "بلیت قبلاً برنده شده",
+          "owner_already_won": "صاحب بلیت قبلاً برنده شده",
+          "owner_deleted": "حساب حذف شده",
+          "not_frozen": "منجمد نشده"
+        },
         "action": {
           "freeze": "انجماد",
           "unfreeze": "رفع انجماد",

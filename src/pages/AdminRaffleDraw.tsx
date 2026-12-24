@@ -216,10 +216,10 @@ export default function AdminRaffleDraw() {
             )}
             {w.status === 'confirmed' && (
               <div className="flex flex-wrap items-center gap-2">
-                <label className="text-xs text-dark-400">
+                <label className="flex items-center gap-2 text-xs text-dark-400">
                   {t('admin.raffles.winners.handover')}
                   <select
-                    className="input mt-1 w-auto"
+                    className="input w-auto"
                     value={w.handover_status}
                     disabled={!canEdit || handover.isPending}
                     onChange={(e) =>
@@ -287,7 +287,15 @@ export default function AdminRaffleDraw() {
                     <td className="px-3 py-2 text-dark-300">
                       {e.input_raw != null && `«${e.input_raw}» `}
                       {e.live_number != null && `№${e.live_number} `}
-                      {e.result}
+                      {e.result &&
+                        t(
+                          [
+                            `admin.raffles.log.result.${e.result}`,
+                            `admin.raffles.winners.revokedReason.${e.result}`,
+                            `admin.raffles.handoverStatus.${e.result}`,
+                          ],
+                          { defaultValue: e.result },
+                        )}
                     </td>
                     <td className="px-3 py-2 text-xs text-dark-400">
                       {e.actor_user_id != null && `#${e.actor_user_id}`}

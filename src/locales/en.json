@@ -8436,6 +8436,16 @@
         "empty": "No entries",
         "chainOk": "Chain intact",
         "chainBroken": "Chain broken",
+        "result": {
+          "found": "found",
+          "out_of_range": "out of range",
+          "not_a_number": "not a number",
+          "excluded": "excluded",
+          "ticket_already_won": "ticket already won",
+          "owner_already_won": "owner already won",
+          "owner_deleted": "account deleted",
+          "not_frozen": "not frozen"
+        },
         "action": {
           "freeze": "Freeze",
           "unfreeze": "Unfreeze",
