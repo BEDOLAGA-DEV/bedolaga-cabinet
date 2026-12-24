@@ -52,7 +52,7 @@ describe('права розыгрышей в админке', () => {
     api.list.mockResolvedValue({ items: [], total: 0, page: 1, limit: 50 });
     wrap(<AdminRaffles />);
     expect(await screen.findByText('admin.raffles.empty')).toBeTruthy();
-    expect(screen.queryByText('admin.raffles.create')).toBeNull();
+    expect(screen.queryByText('admin.raffles.createShort')).toBeNull();
 
     cleanup();
     wrap(<RaffleAdminHeader raffleId={3} title="R" status="frozen" />);
@@ -68,7 +68,7 @@ describe('права розыгрышей в админке', () => {
     setPermissions(['raffle:read', 'raffle:edit', 'raffle:draw', 'raffle:pii']);
     api.list.mockResolvedValue({ items: [], total: 0, page: 1, limit: 50 });
     wrap(<AdminRaffles />);
-    expect(await screen.findByText('admin.raffles.create')).toBeTruthy();
+    expect(await screen.findByText('admin.raffles.createShort')).toBeTruthy();
 
     cleanup();
     wrap(<RaffleAdminHeader raffleId={3} title="R" status="frozen" />);

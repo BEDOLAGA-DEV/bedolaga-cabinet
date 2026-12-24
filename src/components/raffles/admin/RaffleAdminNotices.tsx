@@ -25,7 +25,7 @@ export function RaffleAdminNotices({ raffle }: { raffle: NoticeFields }) {
       {keyMissing && (
         <div
           role="alert"
-          className="flex gap-3 rounded-2xl border border-warning-500/30 bg-warning-500/10 p-4"
+          className="flex gap-3 rounded-xl border border-warning-500/30 bg-warning-500/10 p-4"
         >
           <WarningIcon className="mt-0.5 h-5 w-5 shrink-0 text-warning-400" />
           <div className="space-y-1 text-sm">
@@ -35,7 +35,7 @@ export function RaffleAdminNotices({ raffle }: { raffle: NoticeFields }) {
         </div>
       )}
       {missed > 0 && (
-        <div className="flex gap-3 rounded-2xl border border-dark-700 bg-dark-800/40 p-4">
+        <div className="flex gap-3 rounded-xl border border-dark-700 bg-dark-800/50 p-4">
           <InfoIcon className="mt-0.5 h-5 w-5 shrink-0 text-accent-400" />
           <p className="text-sm text-dark-200">
             {t('admin.raffles.notices.missedWhileUnpublished', { count: missed })}
@@ -43,7 +43,7 @@ export function RaffleAdminNotices({ raffle }: { raffle: NoticeFields }) {
         </div>
       )}
       {gaps.length > 0 && (
-        <div className="flex gap-3 rounded-2xl border border-dark-700 bg-dark-800/40 p-4">
+        <div className="flex gap-3 rounded-xl border border-dark-700 bg-dark-800/50 p-4">
           <InfoIcon className="mt-0.5 h-5 w-5 shrink-0 text-dark-400" />
           <div className="space-y-1 text-sm">
             <p className="text-dark-200">{t('admin.raffles.notices.accrualGaps')}</p>

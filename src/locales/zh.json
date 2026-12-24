@@ -8037,7 +8037,7 @@
       "loadFailed": "无法加载数据",
       "create": "创建抽奖",
       "createSubmit": "创建草稿",
-      "createHint": "门槛、奖品和通知在创建草稿后设置。",
+      "createHint": "先创建草稿，然后设置充值得券、奖品并启动",
       "saved": "已保存",
       "published": "已发布",
       "unpublished": "已隐藏",
@@ -8057,7 +8057,7 @@
       },
       "editTabs": {
         "settings": "基本",
-        "thresholds": "门槛",
+        "thresholds": "奖券",
         "prizes": "奖品",
         "notifications": "通知"
       },
@@ -8120,7 +8120,6 @@
         "autoFreeze": "直播前自动冻结",
         "autoFreezeMinutes": "直播前多少分钟",
         "excludedMethods": "不发放奖券的支付方式",
-        "methodsAfterCreate": "创建后显示支付方式列表。当前已排除：{{methods}}",
         "consentPageHint": "个人数据处理同意书文本由所有抽奖共用。",
         "consentPageLink": "在系统页面中编辑",
         "accrual": "奖券发放",
@@ -8129,7 +8128,10 @@
         "maxTicketsPerUser": "每位参与者的奖券上限",
         "maxTicketsUnlimited": "无上限",
         "maxTicketsPerUserHint": "留空表示无上限。范围 1 到 1 000 000。降低上限不会收回已发放的奖券。",
-        "publishNumbersHint": "抽奖结束后，“号码 → 奖券代码”列表可通过链接免登录查看。"
+        "publishNumbersHint": "抽奖结束后，“号码 → 奖券代码”列表可通过链接免登录查看。",
+        "pickDate": "日期",
+        "time": "时间",
+        "excludedMethodsHint": "使用所选方式充值不发放奖券。"
       },
       "formError": {
         "title_required": "请至少用一种语言输入标题",
@@ -8167,7 +8169,8 @@
           "invalid": "金额和奖券数必须大于零",
           "duplicate": "该金额已存在",
           "too_many": "最多 10000 张奖券"
-        }
+        },
+        "title": "充值得券"
       },
       "prizes": {
         "empty": "没有奖品",
@@ -8395,7 +8398,12 @@
         "accrualGaps": "不发放奖券的时段：",
         "piiKeyFailed": "机器人无法从数据库读取表单密钥——参与者表单目前无法保存或打开。请检查数据库连接和机器人日志。"
       },
-      "completedOverCap_other": "其中 {{count}} 张奖券作废：超出了下一期抽奖的奖券上限。"
+      "completedOverCap_other": "其中 {{count}} 张奖券作废：超出了下一期抽奖的奖券上限。",
+      "subtitle": "充值得券、奖品与直播抽奖",
+      "createShort": "创建",
+      "filter": "抽奖状态",
+      "emptyFilter": "没有该状态的抽奖",
+      "historySubtitle": "已结束的抽奖及中奖者"
     }
   },
   "adminUpdates": {

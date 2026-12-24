@@ -41,7 +41,7 @@ export function I18nTextField({
   return (
     <div className="space-y-1.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm font-medium text-dark-200">{label}</span>
+        <span className="text-sm font-medium text-dark-300">{label}</span>
         <div className="flex gap-1" role="tablist" aria-label={t('admin.raffles.form.language')}>
           {RAFFLE_TEXT_LANGS.map((code) => (
             <button
@@ -51,8 +51,10 @@ export function I18nTextField({
               aria-selected={code === lang}
               onClick={() => setLang(code)}
               className={cn(
-                'relative rounded-lg px-2 py-1 text-xs font-medium uppercase',
-                code === lang ? 'bg-accent-500 text-on-accent' : 'bg-dark-800 text-dark-300',
+                'relative rounded-lg px-2 py-1 text-xs font-medium uppercase transition-colors',
+                code === lang
+                  ? 'bg-accent-500 text-on-accent'
+                  : 'bg-dark-700/60 text-dark-400 hover:text-dark-200',
               )}
             >
               {code}
@@ -85,7 +87,7 @@ export function I18nTextField({
           onChange={(e) => set(e.target.value)}
         />
       )}
-      {hint && <p className="text-xs text-dark-400">{hint}</p>}
+      {hint && <p className="text-xs text-dark-500">{hint}</p>}
     </div>
   );
 }

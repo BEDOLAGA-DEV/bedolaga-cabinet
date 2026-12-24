@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import type { AdminPrize } from '@/api/raffles';
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '@/components/icons';
+import { cn } from '@/lib/utils';
 import { I18nTextField } from '../I18nTextField';
+import { CARD, EmptyState, Field } from './ui';
 
 interface Props {
   prizes: AdminPrize[];
@@ -25,23 +27,18 @@ export function PrizesEditor({ prizes, onChange, textsOnly, readOnly }: Props) {
 
   return (
     <div className="space-y-3">
-      {prizes.length === 0 && (
-        <p className="text-sm text-dark-400">{t('admin.raffles.prizes.empty')}</p>
-      )}
+      {prizes.length === 0 && <EmptyState>{t('admin.raffles.prizes.empty')}</EmptyState>}
       {prizes.map((prize, index) => (
-        <div
-          key={prize.id ?? `new-${index}`}
-          className="space-y-3 rounded-2xl border border-dark-700 bg-dark-800/40 p-4"
-        >
+        <div key={prize.id ?? `new-${index}`} className={cn(CARD, 'space-y-4 sm:p-6')}>
           <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-medium text-dark-200">
+            <span className="text-lg font-semibold text-dark-100">
               {t('admin.raffles.prizes.n', { n: index + 1 })}
             </span>
             {structural && (
               <div className="flex gap-1">
                 <button
                   type="button"
-                  className="btn-ghost"
+                  className="btn-icon"
                   disabled={index === 0}
                   aria-label={t('admin.raffles.prizes.up')}
                   onClick={() => move(index, -1)}
@@ -50,7 +47,7 @@ export function PrizesEditor({ prizes, onChange, textsOnly, readOnly }: Props) {
                 </button>
                 <button
                   type="button"
-                  className="btn-ghost"
+                  className="btn-icon"
                   disabled={index === prizes.length - 1}
                   aria-label={t('admin.raffles.prizes.down')}
                   onClick={() => move(index, 1)}
@@ -59,7 +56,7 @@ export function PrizesEditor({ prizes, onChange, textsOnly, readOnly }: Props) {
                 </button>
                 <button
                   type="button"
-                  className="btn-ghost text-error-400"
+                  className="btn-icon text-error-400"
                   aria-label={t('admin.raffles.prizes.remove')}
                   onClick={() => onChange(prizes.filter((_, i) => i !== index))}
                 >
@@ -83,10 +80,7 @@ export function PrizesEditor({ prizes, onChange, textsOnly, readOnly }: Props) {
             rows={2}
             disabled={readOnly}
           />
-          <label className="block w-32">
-            <span className="mb-1 block text-sm text-dark-200">
-              {t('admin.raffles.prizes.quantity')}
-            </span>
+          <Field label={t('admin.raffles.prizes.quantity')}>
             <input
               className="input"
               type="number"
@@ -98,13 +92,13 @@ export function PrizesEditor({ prizes, onChange, textsOnly, readOnly }: Props) {
                 update(index, { quantity: Math.max(1, Number(e.target.value) || 1) })
               }
             />
-          </label>
+          </Field>
         </div>
       ))}
       {structural && (
         <button
           type="button"
-          className="btn-secondary"
+          className="btn-secondary w-full sm:w-auto"
           onClick={() =>
             onChange([...prizes, { title_i18n: {}, description_i18n: {}, quantity: 1 }])
           }

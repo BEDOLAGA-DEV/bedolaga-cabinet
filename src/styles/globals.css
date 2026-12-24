@@ -686,6 +686,25 @@ img.twemoji {
     transition-property: color, background-color, border-color, box-shadow;
   }
 
+  /* iOS рисует поля даты и времени своей шириной и без высоты у пустых: они вылезали
+     за карточку и страница ездила вбок. */
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  input[type="date"]::-webkit-date-and-time-value,
+  input[type="time"]::-webkit-date-and-time-value,
+  input[type="datetime-local"]::-webkit-date-and-time-value {
+    min-height: 1.25rem;
+    margin: 0;
+    text-align: inherit;
+  }
+
   .input-error {
     @apply input border-error-500/50 focus:border-error-500 focus:ring-error-500/20;
   }

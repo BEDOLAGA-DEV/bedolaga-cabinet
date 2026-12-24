@@ -6,7 +6,10 @@ import { adminRafflesApi, type AdminAward } from '@/api/raffles';
 import { PermissionGate } from '@/components/auth/PermissionGate';
 import { RaffleAdminHeader } from '@/components/raffles/admin/RaffleAdminHeader';
 import { useAdminRaffle } from '@/components/raffles/admin/useAdminRaffle';
+import { CARD, EmptyState, Field, LoadError, Message, Pager } from '@/components/raffles/admin/ui';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
+import { getPaymentMethodLabel } from '@/constants/paymentMethods';
+import { cn } from '@/lib/utils';
 import { useNativeDialog } from '@/platform/hooks/useNativeDialog';
 import {
   formatDateTime,
@@ -16,6 +19,11 @@ import {
 } from '@/utils/raffle';
 
 const LIMIT = 50;
+const AWARD_TONE: Record<AdminAward['status'], string> = {
+  active: 'bg-success-500/20 text-success-400',
+  annulled: 'bg-dark-600 text-dark-300',
+  late: 'bg-warning-500/20 text-warning-400',
+};
 type Reason = 'admin' | 'payment_refund' | 'payment_disputed';
 
 export default function AdminRaffleAccruals() {
@@ -51,35 +59,35 @@ export default function AdminRaffleAccruals() {
   const pages = data ? Math.max(1, Math.ceil(data.total / LIMIT)) : 1;
 
   return (
-    <div className="space-y-6">
+    <div className="animate-fade-in space-y-6">
       <RaffleAdminHeader
         raffleId={id}
         title={raffle?.title}
         status={raffle?.status}
         published={raffle?.is_published}
       />
-      <div className="flex flex-wrap items-end gap-2">
-        <select
-          className="input w-auto"
-          aria-label={t('admin.raffles.accruals.status')}
-          value={status}
-          onChange={(e) => {
-            setStatus(e.target.value);
-            setPage(1);
-          }}
-        >
-          <option value="">{t('common.all')}</option>
-          {['active', 'annulled', 'late'].map((s) => (
-            <option key={s} value={s}>
-              {t(`admin.raffles.awardStatus.${s}`)}
-            </option>
-          ))}
-        </select>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label={t('admin.raffles.accruals.status')}>
+          <select
+            className="input"
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">{t('common.all')}</option>
+            {['active', 'annulled', 'late'].map((s) => (
+              <option key={s} value={s}>
+                {t(`admin.raffles.awardStatus.${s}`)}
+              </option>
+            ))}
+          </select>
+        </Field>
         <PermissionGate permission="raffle:edit">
-          <label className="text-xs text-dark-400">
-            {t('admin.raffles.accruals.reason')}
+          <Field label={t('admin.raffles.accruals.reason')}>
             <select
-              className="input mt-1 w-auto"
+              className="input"
               value={reason}
               onChange={(e) => setReason(e.target.value as Reason)}
             >
@@ -89,146 +97,96 @@ export default function AdminRaffleAccruals() {
                 </option>
               ))}
             </select>
-          </label>
+          </Field>
         </PermissionGate>
       </div>
-      {message && (
-        <p
-          role={message.ok ? 'status' : 'alert'}
-          className={message.ok ? 'text-sm text-success-400' : 'text-sm text-error-400'}
-        >
-          {message.text}
-        </p>
-      )}
+      {message && <Message ok={message.ok}>{message.text}</Message>}
       {isLoading && (
         <SkeletonGroup className="space-y-2">
           <Skeleton variant="card" count={4} className="h-14" />
         </SkeletonGroup>
       )}
-      {isError && (
-        <div role="alert" className="flex flex-wrap items-center gap-3">
-          <p className="text-error-400">{t('admin.raffles.loadFailed')}</p>
-          <button type="button" className="btn-secondary" onClick={() => refetch()}>
-            {t('common.retry')}
-          </button>
-        </div>
-      )}
+      {isError && <LoadError onRetry={() => refetch()} />}
       {data && data.items.length === 0 && (
-        <p className="text-dark-400">{t('admin.raffles.accruals.empty')}</p>
+        <EmptyState>{t('admin.raffles.accruals.empty')}</EmptyState>
       )}
       {data && data.items.length > 0 && (
-        <div className="overflow-x-auto rounded-2xl border border-dark-700">
-          <table className="w-full text-sm">
-            <thead className="bg-dark-800/60 text-dark-400">
-              <tr>
-                <th className="px-3 py-2 text-start font-medium">
-                  {t('admin.raffles.accruals.payment')}
-                </th>
-                <th className="px-3 py-2 text-start font-medium">
-                  {t('admin.raffles.participants.user')}
-                </th>
-                <th className="px-3 py-2 text-end font-medium">
-                  {t('admin.raffles.stats.amount')}
-                </th>
-                <th className="px-3 py-2 text-end font-medium">
-                  {t('admin.raffles.counters.tickets')}
-                </th>
-                <th className="px-3 py-2 text-start font-medium">
-                  {t('admin.raffles.accruals.status')}
-                </th>
-                <th className="px-3 py-2" />
-              </tr>
-            </thead>
-            <tbody>
-              {data.items.map((a) => (
-                <tr key={a.id} className="border-t border-dark-700 align-top">
-                  <td className="px-3 py-2 text-dark-100">
-                    {a.payment_method ?? a.source_kind}
-                    <div className="break-all text-xs text-dark-400">{a.source_key}</div>
-                    <div className="text-xs text-dark-400">
-                      {formatDateTime(a.paid_at, i18n.language)}
+        <ul className="space-y-3">
+          {data.items.map((a) => (
+            <li key={a.id} className={cn(CARD, 'space-y-3')}>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="font-medium text-dark-100">
+                    {(a.payment_method && getPaymentMethodLabel(a.payment_method, t)) ||
+                      a.payment_method ||
+                      a.source_kind}
+                  </div>
+                  <div className="text-sm text-dark-400">
+                    {formatDateTime(a.paid_at, i18n.language)}
+                  </div>
+                </div>
+                <div className="shrink-0 text-end">
+                  <div className="font-semibold tabular-nums text-dark-100">
+                    {formatRubles(a.amount_kopeks)}
+                  </div>
+                  {a.threshold_min_kopeks != null && (
+                    <div className="text-xs text-dark-500">
+                      {t('raffle.thresholds.from', {
+                        amount: formatRubles(a.threshold_min_kopeks),
+                      })}
                     </div>
-                  </td>
-                  <td className="px-3 py-2">
+                  )}
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                <span className={cn('rounded px-2 py-0.5', AWARD_TONE[a.status])}>
+                  {t(`admin.raffles.awardStatus.${a.status}`)}
+                </span>
+                {isCapReachedAward(a) && (
+                  <span className="rounded bg-warning-500/20 px-2 py-0.5 text-warning-400">
+                    {t('admin.raffles.accruals.capReached')}
+                  </span>
+                )}
+                {a.annul_reason && (
+                  <span className="text-dark-400">
+                    {t(`admin.raffles.accruals.reasons.${a.annul_reason}`, a.annul_reason)}
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div className="min-w-0 text-sm text-dark-400">
+                  <div>
+                    {t('admin.raffles.counters.tickets')}: {a.tickets_count} ·{' '}
                     <Link
                       to={`/admin/users/${a.user_id}`}
                       className="text-accent-400 hover:underline"
                     >
-                      #{a.user_id}
+                      {t('admin.raffles.participants.user')} #{a.user_id}
                     </Link>
-                  </td>
-                  <td className="px-3 py-2 text-end tabular-nums text-dark-200">
-                    {formatRubles(a.amount_kopeks)}
-                    {a.threshold_min_kopeks != null && (
-                      <div className="text-xs text-dark-400">
-                        {t('raffle.thresholds.from', {
-                          amount: formatRubles(a.threshold_min_kopeks),
-                        })}
-                      </div>
-                    )}
-                  </td>
-                  <td className="px-3 py-2 text-end tabular-nums text-dark-100">
-                    {a.tickets_count}
-                    {isCapReachedAward(a) && (
-                      <div className="text-xs text-warning-400">
-                        {t('admin.raffles.accruals.capReached')}
-                      </div>
-                    )}
-                  </td>
-                  <td className="px-3 py-2 text-dark-300">
-                    {t(`admin.raffles.awardStatus.${a.status}`)}
-                    {a.annul_reason && (
-                      <div className="text-xs text-dark-400">
-                        {t(`admin.raffles.accruals.reasons.${a.annul_reason}`, a.annul_reason)}
-                      </div>
-                    )}
-                  </td>
-                  <td className="px-3 py-2 text-end">
-                    {a.status === 'active' && (
-                      <PermissionGate permission="raffle:edit">
-                        <button
-                          type="button"
-                          className="btn-danger min-h-0 px-2 py-1 text-xs"
-                          disabled={annul.isPending}
-                          onClick={async () => {
-                            if (await dialog.confirm(t('admin.raffles.accruals.annulConfirm')))
-                              annul.mutate(a);
-                          }}
-                        >
-                          {t('admin.raffles.accruals.annul')}
-                        </button>
-                      </PermissionGate>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                  </div>
+                  <div className="break-all text-xs text-dark-500">{a.source_key}</div>
+                </div>
+                {a.status === 'active' && (
+                  <PermissionGate permission="raffle:edit">
+                    <button
+                      type="button"
+                      className="btn-danger"
+                      disabled={annul.isPending}
+                      onClick={async () => {
+                        if (await dialog.confirm(t('admin.raffles.accruals.annulConfirm')))
+                          annul.mutate(a);
+                      }}
+                    >
+                      {t('admin.raffles.accruals.annul')}
+                    </button>
+                  </PermissionGate>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
-      {pages > 1 && (
-        <div className="flex items-center justify-center gap-3">
-          <button
-            type="button"
-            className="btn-secondary"
-            disabled={page <= 1}
-            onClick={() => setPage((p) => p - 1)}
-          >
-            {t('common.back')}
-          </button>
-          <span className="text-sm text-dark-300">
-            {page} / {pages}
-          </span>
-          <button
-            type="button"
-            className="btn-secondary"
-            disabled={page >= pages}
-            onClick={() => setPage((p) => p + 1)}
-          >
-            {t('common.next')}
-          </button>
-        </div>
-      )}
+      <Pager page={page} pages={pages} onPage={setPage} />
     </div>
   );
 }

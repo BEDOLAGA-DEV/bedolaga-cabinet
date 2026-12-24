@@ -7,7 +7,9 @@ import { ContactLinks } from '@/components/raffles/admin/ContactLinks';
 import { ExportButtons } from '@/components/raffles/admin/ExportButtons';
 import { RaffleAdminHeader } from '@/components/raffles/admin/RaffleAdminHeader';
 import { useAdminRaffle } from '@/components/raffles/admin/useAdminRaffle';
+import { CARD, EmptyState, Message, Pager, Section } from '@/components/raffles/admin/ui';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 import { useNativeDialog } from '@/platform/hooks/useNativeDialog';
 import { usePermissionStore } from '@/store/permissions';
 import { formatDateTime, raffleErrorMessage } from '@/utils/raffle';
@@ -77,7 +79,7 @@ export default function AdminRaffleDraw() {
   const logPages = log.data ? Math.max(1, Math.ceil(log.data.total / 50)) : 1;
 
   return (
-    <div className="space-y-6">
+    <div className="animate-fade-in space-y-6">
       <RaffleAdminHeader
         raffleId={id}
         title={raffle?.title}
@@ -85,15 +87,14 @@ export default function AdminRaffleDraw() {
         published={raffle?.is_published}
       />
 
-      <section className="space-y-3 rounded-2xl border border-dark-700 bg-dark-800/40 p-4">
-        <h2 className="text-lg font-semibold text-dark-100">{t('admin.raffles.draw.snapshot')}</h2>
+      <Section title={t('admin.raffles.draw.snapshot')}>
         {raffle?.snapshot_hash ? (
           <>
             <p className="text-sm text-dark-300">
               {t('admin.raffles.entries', { count: raffle.frozen_entries_count ?? 0 })} ·{' '}
               {formatDateTime(raffle.frozen_at, i18n.language)}
             </p>
-            <code className="block break-all text-xs text-dark-400">{raffle.snapshot_hash}</code>
+            <code className="block break-all text-xs text-dark-500">{raffle.snapshot_hash}</code>
           </>
         ) : (
           <p className="text-sm text-dark-400">{t('admin.raffles.draw.notFrozen')}</p>
@@ -103,7 +104,7 @@ export default function AdminRaffleDraw() {
             {status === 'active' && (
               <button
                 type="button"
-                className="btn-primary"
+                className="btn-primary w-full sm:w-auto"
                 disabled={freeze.isPending || raffle?.is_published === false}
                 onClick={async () => {
                   if (await dialog.confirm(t('admin.raffles.confirm.freeze'))) freeze.mutate();
@@ -115,7 +116,7 @@ export default function AdminRaffleDraw() {
             {status === 'frozen' && (
               <button
                 type="button"
-                className="btn-secondary"
+                className="btn-secondary w-full sm:w-auto"
                 disabled={unfreeze.isPending}
                 onClick={async () => {
                   if (await dialog.confirm(t('admin.raffles.confirm.unfreeze'))) unfreeze.mutate();
@@ -128,17 +129,10 @@ export default function AdminRaffleDraw() {
           {status === 'active' && raffle?.is_published === false && (
             <p className="text-xs text-warning-400">{t('admin.raffles.draw.unpublishedFreeze')}</p>
           )}
-          <p className="text-xs text-dark-400">{t('admin.raffles.draw.liveHint')}</p>
+          <p className="text-xs text-dark-500">{t('admin.raffles.draw.liveHint')}</p>
         </PermissionGate>
-        {message && (
-          <p
-            role={message.ok ? 'status' : 'alert'}
-            className={message.ok ? 'text-sm text-success-400' : 'text-sm text-error-400'}
-          >
-            {message.text}
-          </p>
-        )}
-      </section>
+        {message && <Message ok={message.ok}>{message.text}</Message>}
+      </Section>
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -153,16 +147,13 @@ export default function AdminRaffleDraw() {
           </SkeletonGroup>
         )}
         {winners.data && winners.data.items.length === 0 && (
-          <p className="text-sm text-dark-400">{t('admin.raffles.winners.none')}</p>
+          <EmptyState>{t('admin.raffles.winners.none')}</EmptyState>
         )}
         {winners.data?.items.map((w) => (
-          <div
-            key={w.id}
-            className={`space-y-2 rounded-2xl border p-4 ${w.status === 'revoked' ? 'border-dark-700 bg-dark-800/20' : 'border-dark-700 bg-dark-800/40'}`}
-          >
+          <div key={w.id} className={cn(CARD, 'space-y-3', w.status === 'revoked' && 'opacity-60')}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span className="text-lg font-bold tabular-nums text-dark-50">
+                <span className="text-lg font-semibold tabular-nums text-dark-100">
                   №{w.live_number}
                 </span>{' '}
                 <span className="text-dark-200">
@@ -181,17 +172,17 @@ export default function AdminRaffleDraw() {
             </div>
             <div className="flex flex-wrap gap-2 text-xs">
               {w.needs_redraw && (
-                <span className="rounded-full bg-error-500/15 px-2 py-0.5 text-error-400">
+                <span className="rounded bg-error-500/15 px-2 py-0.5 text-error-400">
                   {t('admin.raffles.winners.needsRedraw')}
                 </span>
               )}
               {w.profile_missing && (
-                <span className="rounded-full bg-warning-500/15 px-2 py-0.5 text-warning-400">
+                <span className="rounded bg-warning-500/15 px-2 py-0.5 text-warning-400">
                   {t('admin.raffles.winners.profileMissing')}
                 </span>
               )}
               {w.handed_over_but_refunded && (
-                <span className="rounded-full bg-error-500/15 px-2 py-0.5 text-error-400">
+                <span className="rounded bg-error-500/15 px-2 py-0.5 text-error-400">
                   {t('admin.raffles.winners.handedOverRefunded')}
                 </span>
               )}
@@ -207,7 +198,7 @@ export default function AdminRaffleDraw() {
                 </span>
               )}
             </div>
-            {w.contact_links && (
+            {w.contact_links && Object.values(w.contact_links).some(Boolean) && (
               <ContactLinks
                 links={w.contact_links}
                 preferred={w.profile?.preferred_contact}
@@ -259,7 +250,7 @@ export default function AdminRaffleDraw() {
           <h2 className="text-lg font-semibold text-dark-100">{t('admin.raffles.log.title')}</h2>
           {log.data && (
             <span
-              className={`rounded-full px-2 py-0.5 text-xs ${log.data.chain_valid ? 'bg-success-500/15 text-success-400' : 'bg-error-500/15 text-error-400'}`}
+              className={`rounded px-2 py-0.5 text-xs ${log.data.chain_valid ? 'bg-success-500/15 text-success-400' : 'bg-error-500/15 text-error-400'}`}
             >
               {t(
                 log.data.chain_valid
@@ -270,65 +261,39 @@ export default function AdminRaffleDraw() {
           )}
         </div>
         {log.data && log.data.items.length === 0 && (
-          <p className="text-sm text-dark-400">{t('admin.raffles.log.empty')}</p>
+          <EmptyState>{t('admin.raffles.log.empty')}</EmptyState>
         )}
         {log.data && log.data.items.length > 0 && (
-          <div className="overflow-x-auto rounded-2xl border border-dark-700">
-            <table className="w-full text-sm">
-              <tbody>
-                {log.data.items.map((e) => (
-                  <tr key={e.id} className="border-t border-dark-700 first:border-t-0">
-                    <td className="whitespace-nowrap px-3 py-2 text-xs text-dark-400">
-                      {formatDateTime(e.created_at, i18n.language)}
-                    </td>
-                    <td className="px-3 py-2 text-dark-100">
-                      {t(`admin.raffles.log.action.${e.action}`, { defaultValue: e.action })}
-                    </td>
-                    <td className="px-3 py-2 text-dark-300">
-                      {e.input_raw != null && `«${e.input_raw}» `}
-                      {e.live_number != null && `№${e.live_number} `}
-                      {e.result &&
-                        t(
-                          [
-                            `admin.raffles.log.result.${e.result}`,
-                            `admin.raffles.winners.revokedReason.${e.result}`,
-                            `admin.raffles.handoverStatus.${e.result}`,
-                          ],
-                          { defaultValue: e.result },
-                        )}
-                    </td>
-                    <td className="px-3 py-2 text-xs text-dark-400">
-                      {e.actor_user_id != null && `#${e.actor_user_id}`}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className={cn(CARD, 'divide-y divide-dark-700 py-0')}>
+            {log.data.items.map((e) => (
+              <li key={e.id} className="flex items-start justify-between gap-3 py-3 text-sm">
+                <div className="min-w-0">
+                  <div className="text-dark-100">
+                    {t(`admin.raffles.log.action.${e.action}`, { defaultValue: e.action })}
+                  </div>
+                  <div className="break-words text-dark-400">
+                    {e.input_raw != null && `«${e.input_raw}» `}
+                    {e.live_number != null && `№${e.live_number} `}
+                    {e.result &&
+                      t(
+                        [
+                          `admin.raffles.log.result.${e.result}`,
+                          `admin.raffles.winners.revokedReason.${e.result}`,
+                          `admin.raffles.handoverStatus.${e.result}`,
+                        ],
+                        { defaultValue: e.result },
+                      )}
+                  </div>
+                </div>
+                <div className="shrink-0 text-end text-xs text-dark-500">
+                  <div>{formatDateTime(e.created_at, i18n.language)}</div>
+                  {e.actor_user_id != null && <div>#{e.actor_user_id}</div>}
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
-        {logPages > 1 && (
-          <div className="flex items-center justify-center gap-3">
-            <button
-              type="button"
-              className="btn-secondary"
-              disabled={logPage <= 1}
-              onClick={() => setLogPage((p) => p - 1)}
-            >
-              {t('common.back')}
-            </button>
-            <span className="text-sm text-dark-300">
-              {logPage} / {logPages}
-            </span>
-            <button
-              type="button"
-              className="btn-secondary"
-              disabled={logPage >= logPages}
-              onClick={() => setLogPage((p) => p + 1)}
-            >
-              {t('common.next')}
-            </button>
-          </div>
-        )}
+        <Pager page={logPage} pages={logPages} onPage={setLogPage} />
       </section>
     </div>
   );

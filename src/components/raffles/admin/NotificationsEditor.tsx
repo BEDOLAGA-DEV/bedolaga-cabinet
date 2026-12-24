@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { adminRafflesApi, type NotificationEventKey, type NotificationRule } from '@/api/raffles';
 import { Toggle } from '@/components/admin/Toggle';
 import { PlusIcon, SendIcon, TrashIcon } from '@/components/icons';
+import { cn } from '@/lib/utils';
 import { raffleErrorMessage } from '@/utils/raffle';
 import { I18nTextField } from '../I18nTextField';
+import { CARD, Field } from './ui';
 
 const REMINDER_OFFSETS = [5, 3, 1, 0];
 const PLACEHOLDERS =
@@ -42,7 +44,7 @@ export function NotificationsEditor({ raffleId, rules, onChange, readOnly }: Pro
 
   return (
     <div className="space-y-3">
-      <p className="text-xs text-dark-400">
+      <p className="break-words text-xs text-dark-500">
         {t('admin.raffles.notifications.placeholders', { list: PLACEHOLDERS })}
       </p>
       {rules.map((rule, index) => {
@@ -50,10 +52,10 @@ export function NotificationsEditor({ raffleId, rules, onChange, readOnly }: Pro
         return (
           <div
             key={`${rule.event_key}-${rule.offset_days}-${index}`}
-            className="space-y-3 rounded-2xl border border-dark-700 bg-dark-800/40 p-4"
+            className={cn(CARD, 'space-y-4 sm:p-6')}
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-medium text-dark-100">
+            <div className="flex items-center justify-between gap-3">
+              <span className="min-w-0 font-semibold text-dark-100">
                 {isReminder
                   ? t('admin.raffles.notifications.reminderN', { days: rule.offset_days })
                   : t(`admin.raffles.notifications.event.${rule.event_key}`)}
@@ -68,7 +70,7 @@ export function NotificationsEditor({ raffleId, rules, onChange, readOnly }: Pro
                 {isReminder && !readOnly && (
                   <button
                     type="button"
-                    className="btn-ghost text-error-400"
+                    className="btn-icon text-error-400"
                     aria-label={t('admin.raffles.notifications.remove')}
                     onClick={() => onChange(rules.filter((_, i) => i !== index))}
                   >
@@ -77,13 +79,10 @@ export function NotificationsEditor({ raffleId, rules, onChange, readOnly }: Pro
                 )}
               </div>
             </div>
-            <div className="flex flex-wrap items-end gap-3">
+            <div className="space-y-4">
               {isReminder && (
-                <>
-                  <label className="block">
-                    <span className="mb-1 block text-xs text-dark-400">
-                      {t('admin.raffles.notifications.offset')}
-                    </span>
+                <div className="grid grid-cols-2 items-end gap-3">
+                  <Field label={t('admin.raffles.notifications.offset')}>
                     <select
                       className="input"
                       value={rule.offset_days}
@@ -98,11 +97,8 @@ export function NotificationsEditor({ raffleId, rules, onChange, readOnly }: Pro
                         </option>
                       ))}
                     </select>
-                  </label>
-                  <label className="block">
-                    <span className="mb-1 block text-xs text-dark-400">
-                      {t('admin.raffles.notifications.time')}
-                    </span>
+                  </Field>
+                  <Field label={t('admin.raffles.notifications.time')}>
                     <input
                       className="input"
                       type="time"
@@ -110,27 +106,29 @@ export function NotificationsEditor({ raffleId, rules, onChange, readOnly }: Pro
                       disabled={readOnly}
                       onChange={(e) => update(index, { send_time: e.target.value || null })}
                     />
-                  </label>
-                </>
+                  </Field>
+                </div>
               )}
-              <label className="flex items-center gap-2 text-sm text-dark-200">
-                <input
-                  type="checkbox"
-                  checked={rule.channel_telegram}
-                  disabled={readOnly}
-                  onChange={() => update(index, { channel_telegram: !rule.channel_telegram })}
-                />
-                Telegram
-              </label>
-              <label className="flex items-center gap-2 text-sm text-dark-200">
-                <input
-                  type="checkbox"
-                  checked={rule.channel_email}
-                  disabled={readOnly}
-                  onChange={() => update(index, { channel_email: !rule.channel_email })}
-                />
-                Email
-              </label>
+              <div className="grid grid-cols-2 items-end gap-3">
+                {(['telegram', 'email'] as const).map((channel) => {
+                  const key = `channel_${channel}` as const;
+                  return (
+                    <label
+                      key={channel}
+                      className="flex min-h-[44px] items-center gap-2 text-sm text-dark-300"
+                    >
+                      <input
+                        type="checkbox"
+                        className="h-5 w-5 rounded accent-accent-500"
+                        checked={rule[key]}
+                        disabled={readOnly}
+                        onChange={() => update(index, { [key]: !rule[key] })}
+                      />
+                      {channel === 'telegram' ? 'Telegram' : 'Email'}
+                    </label>
+                  );
+                })}
+              </div>
             </div>
             <I18nTextField
               label={t('admin.raffles.notifications.text')}
@@ -145,7 +143,7 @@ export function NotificationsEditor({ raffleId, rules, onChange, readOnly }: Pro
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  className="btn-ghost"
+                  className="btn-secondary"
                   onClick={() => sendTest(index, rule.event_key, rule.offset_days)}
                 >
                   <SendIcon className="h-4 w-4" /> {t('admin.raffles.notifications.test')}
@@ -161,7 +159,7 @@ export function NotificationsEditor({ raffleId, rules, onChange, readOnly }: Pro
       {!readOnly && freeOffset != null && (
         <button
           type="button"
-          className="btn-secondary"
+          className="btn-secondary w-full sm:w-auto"
           onClick={() =>
             onChange([
               ...rules,

@@ -7,7 +7,10 @@ import { ContactLinks } from '@/components/raffles/admin/ContactLinks';
 import { ExportButtons } from '@/components/raffles/admin/ExportButtons';
 import { RaffleAdminHeader } from '@/components/raffles/admin/RaffleAdminHeader';
 import { useAdminRaffle } from '@/components/raffles/admin/useAdminRaffle';
+import { CARD, EmptyState, Field, LoadError, Pager, Section } from '@/components/raffles/admin/ui';
+import { TicketStatusBadge } from '@/components/raffles/TicketStatusBadge';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 import { formatRubles } from '@/utils/raffle';
 
 const LIMIT = 50;
@@ -36,194 +39,156 @@ export default function AdminRaffleParticipants() {
   const pii = Boolean(data?.include_pii);
 
   return (
-    <div className="space-y-6">
+    <div className="animate-fade-in space-y-6">
       <RaffleAdminHeader
         raffleId={id}
         title={raffle?.title}
         status={raffle?.status}
         published={raffle?.is_published}
       />
-      <ExportButtons raffleId={id} />
-      <form
-        className="flex flex-wrap items-end gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setFilters((f) => ({ ...f, q: q.trim() || undefined, page: 1 }));
-        }}
-      >
-        <label className="min-w-[200px] flex-1">
-          <span className="mb-1 block text-xs text-dark-400">
-            {t(pii ? 'admin.raffles.participants.searchPii' : 'admin.raffles.participants.search')}
-          </span>
-          <input
-            className="input"
-            value={q}
-            maxLength={64}
-            placeholder={pii ? t('admin.raffles.participants.searchPiiPlaceholder') : undefined}
-            onChange={(e) => setQ(e.target.value)}
-          />
-        </label>
-        <select
-          className="input w-auto"
-          aria-label={t('admin.raffles.participants.status')}
-          value={filters.status ?? ''}
-          onChange={(e) =>
-            setFilters((f) => ({
-              ...f,
-              status: (e.target.value || undefined) as TicketStatus | undefined,
-              page: 1,
-            }))
-          }
+      <Section>
+        <form
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setFilters((f) => ({ ...f, q: q.trim() || undefined, page: 1 }));
+          }}
         >
-          <option value="">{t('common.all')}</option>
-          {STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {t(`raffle.ticketStatus.${s}`)}
-            </option>
-          ))}
-        </select>
-        <select
-          className="input w-auto"
-          aria-label={t('admin.raffles.participants.profile')}
-          value={filters.has_profile == null ? '' : String(filters.has_profile)}
-          onChange={(e) =>
-            setFilters((f) => ({
-              ...f,
-              has_profile: e.target.value === '' ? undefined : e.target.value === 'true',
-              page: 1,
-            }))
-          }
-        >
-          <option value="">{t('admin.raffles.participants.profileAny')}</option>
-          <option value="true">{t('admin.raffles.participants.profileYes')}</option>
-          <option value="false">{t('admin.raffles.participants.profileNo')}</option>
-        </select>
-        <button type="submit" className="btn-primary">
-          {t('admin.raffles.participants.find')}
-        </button>
-      </form>
-      {pii && (
-        <p className="-mt-2 text-xs text-dark-400">
-          {t('admin.raffles.participants.searchExactHint')}
-        </p>
-      )}
+          <Field
+            label={t(
+              pii ? 'admin.raffles.participants.searchPii' : 'admin.raffles.participants.search',
+            )}
+            hint={pii ? t('admin.raffles.participants.searchExactHint') : undefined}
+          >
+            <input
+              className="input"
+              value={q}
+              maxLength={64}
+              placeholder={pii ? t('admin.raffles.participants.searchPiiPlaceholder') : undefined}
+              onChange={(e) => setQ(e.target.value)}
+            />
+          </Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label={t('admin.raffles.participants.status')}>
+              <select
+                className="input min-w-0"
+                value={filters.status ?? ''}
+                onChange={(e) =>
+                  setFilters((f) => ({
+                    ...f,
+                    status: (e.target.value || undefined) as TicketStatus | undefined,
+                    page: 1,
+                  }))
+                }
+              >
+                <option value="">{t('common.all')}</option>
+                {STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    {t(`raffle.ticketStatus.${s}`)}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label={t('admin.raffles.participants.profile')}>
+              <select
+                className="input min-w-0"
+                value={filters.has_profile == null ? '' : String(filters.has_profile)}
+                onChange={(e) =>
+                  setFilters((f) => ({
+                    ...f,
+                    has_profile: e.target.value === '' ? undefined : e.target.value === 'true',
+                    page: 1,
+                  }))
+                }
+              >
+                <option value="">{t('admin.raffles.participants.profileAny')}</option>
+                <option value="true">{t('admin.raffles.participants.profileYes')}</option>
+                <option value="false">{t('admin.raffles.participants.profileNo')}</option>
+              </select>
+            </Field>
+          </div>
+          <button type="submit" className="btn-primary w-full sm:w-auto">
+            {t('admin.raffles.participants.find')}
+          </button>
+        </form>
+        <ExportButtons raffleId={id} />
+      </Section>
 
       {isLoading && (
         <SkeletonGroup className="space-y-2">
           <Skeleton variant="card" count={4} className="h-14" />
         </SkeletonGroup>
       )}
-      {isError && (
-        <div role="alert" className="flex flex-wrap items-center gap-3">
-          <p className="text-error-400">{t('admin.raffles.loadFailed')}</p>
-          <button type="button" className="btn-secondary" onClick={() => refetch()}>
-            {t('common.retry')}
-          </button>
-        </div>
-      )}
+      {isError && <LoadError onRetry={() => refetch()} />}
       {data && !pii && (
-        <p className="text-xs text-dark-400">{t('admin.raffles.participants.noPii')}</p>
+        <p className="text-xs text-dark-500">{t('admin.raffles.participants.noPii')}</p>
       )}
       {data && data.items.length === 0 && (
-        <p className="text-dark-400">{t('admin.raffles.participants.empty')}</p>
+        <EmptyState>{t('admin.raffles.participants.empty')}</EmptyState>
       )}
       {data && data.items.length > 0 && (
-        <div className="overflow-x-auto rounded-2xl border border-dark-700">
-          <table className="w-full text-sm">
-            <thead className="bg-dark-800/60 text-dark-400">
-              <tr>
-                <th className="px-3 py-2 text-start font-medium">
-                  {t('admin.raffles.participants.user')}
-                </th>
-                <th className="px-3 py-2 text-end font-medium">
-                  {t('admin.raffles.counters.tickets')}
-                </th>
-                <th className="px-3 py-2 text-end font-medium">
-                  {t('admin.raffles.participants.amount')}
-                </th>
-                <th className="px-3 py-2 text-start font-medium">
-                  {t('admin.raffles.participants.profile')}
-                </th>
-                {pii && (
-                  <th className="px-3 py-2 text-start font-medium">
-                    {t('admin.raffles.participants.contacts')}
-                  </th>
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {data.items.map((p) => (
-                <tr key={p.user_id} className="border-t border-dark-700 align-top">
-                  <td className="px-3 py-2">
-                    <Link to={p.profile_url} className="text-accent-400 hover:underline">
-                      #{p.user_id}
-                    </Link>{' '}
-                    <span className="text-dark-200">
-                      {pii && p.username ? `@${p.username}` : p.display_name}
-                    </span>
-                    {pii && p.profile && (
-                      <div className="text-xs text-dark-300">{fullName(p.profile)}</div>
-                    )}
-                  </td>
-                  <td className="px-3 py-2 text-end tabular-nums text-dark-100">
-                    {p.tickets_total}
-                    <div className="text-xs text-dark-400">
-                      {STATUSES.filter((s) => (p.tickets_by_status[s] ?? 0) > 0)
-                        .map((s) => `${t(`raffle.ticketStatus.${s}`)}: ${p.tickets_by_status[s]}`)
-                        .join(', ')}
-                    </div>
-                  </td>
-                  <td className="px-3 py-2 text-end tabular-nums text-dark-200">
-                    {formatRubles(p.awarded_amount_kopeks)}
-                  </td>
-                  <td className="px-3 py-2 text-dark-300">
-                    {t(
-                      p.has_profile
-                        ? 'admin.raffles.participants.profileYes'
-                        : 'admin.raffles.participants.profileNo',
-                    )}
-                  </td>
-                  {pii && (
-                    <td className="px-3 py-2">
-                      {p.profile?.phone && (
-                        <div className="text-xs text-dark-200">{p.profile.phone}</div>
-                      )}
-                      <ContactLinks
-                        links={p.contact_links}
-                        preferred={p.profile?.preferred_contact}
-                        size="sm"
-                      />
-                    </td>
+        <ul className="space-y-3">
+          {data.items.map((p) => (
+            <li key={p.user_id} className={cn(CARD, 'space-y-3')}>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <Link
+                    to={p.profile_url}
+                    className="break-words font-medium text-dark-100 hover:text-accent-400"
+                  >
+                    <span className="text-dark-500">#{p.user_id}</span>{' '}
+                    {pii && p.username ? `@${p.username}` : p.display_name}
+                  </Link>
+                  {pii && p.profile && (
+                    <div className="text-sm text-dark-300">{fullName(p.profile)}</div>
                   )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                  {pii && p.profile?.phone && (
+                    <div className="text-sm text-dark-300">{p.profile.phone}</div>
+                  )}
+                </div>
+                <div className="shrink-0 text-end">
+                  <div className="text-lg font-semibold tabular-nums text-dark-100">
+                    {p.tickets_total}
+                  </div>
+                  <div className="text-xs text-dark-500">{t('admin.raffles.counters.tickets')}</div>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {STATUSES.filter((s) => (p.tickets_by_status[s] ?? 0) > 0).map((s) => (
+                  <span key={s} className="flex items-center gap-1 text-xs text-dark-300">
+                    <TicketStatusBadge status={s} /> {p.tickets_by_status[s]}
+                  </span>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-dark-400">
+                <span>
+                  {t('admin.raffles.participants.amount')}: {formatRubles(p.awarded_amount_kopeks)}
+                </span>
+                <span>
+                  {t('admin.raffles.participants.profile')}:{' '}
+                  {t(
+                    p.has_profile
+                      ? 'admin.raffles.participants.profileYes'
+                      : 'admin.raffles.participants.profileNo',
+                  )}
+                </span>
+              </div>
+              {pii && Object.values(p.contact_links ?? {}).some(Boolean) && (
+                <ContactLinks
+                  links={p.contact_links}
+                  preferred={p.profile?.preferred_contact}
+                  size="sm"
+                />
+              )}
+            </li>
+          ))}
+        </ul>
       )}
-      {pages > 1 && (
-        <div className="flex items-center justify-center gap-3">
-          <button
-            type="button"
-            className="btn-secondary"
-            disabled={page <= 1}
-            onClick={() => setFilters((f) => ({ ...f, page: page - 1 }))}
-          >
-            {t('common.back')}
-          </button>
-          <span className="text-sm text-dark-300">
-            {page} / {pages}
-          </span>
-          <button
-            type="button"
-            className="btn-secondary"
-            disabled={page >= pages}
-            onClick={() => setFilters((f) => ({ ...f, page: page + 1 }))}
-          >
-            {t('common.next')}
-          </button>
-        </div>
-      )}
+      <Pager
+        page={page}
+        pages={pages}
+        onPage={(next) => setFilters((f) => ({ ...f, page: next }))}
+      />
     </div>
   );
 }

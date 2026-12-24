@@ -771,7 +771,7 @@ export default function AdminPanel() {
             {t('admin.panel.statsOnline')}
           </div>
           {/* Search */}
-          <div className="relative ml-auto min-w-[160px] max-w-[360px] flex-1">
+          <div className="relative ml-auto min-w-[160px] flex-1 basis-full sm:max-w-[360px] sm:basis-0">
             <div className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-dark-500 [&>svg]:h-3.5 [&>svg]:w-3.5">
               {icons.search}
             </div>
