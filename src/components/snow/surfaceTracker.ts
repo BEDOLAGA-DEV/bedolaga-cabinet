@@ -19,7 +19,15 @@ import {
  * документе и едет вместе с карточками, поэтому прокрутка здесь не участвует.
  * Перемер нужен, только когда сдвинулась сама разметка.
  */
-const SURFACES = '[data-snow-surface], .bento-card, .bento-card-hover, .bento-card-glow, .card';
+const SURFACES = [
+  '[data-snow-surface]',
+  '.bento-card',
+  '.bento-card-hover',
+  '.bento-card-glow',
+  '.card',
+  // Карточки списков админки: общего класса у них нет, только один и тот же набор.
+  'main .rounded-xl.border.bg-dark-800\\/50',
+].join(', ');
 const FIELDS = 'input, textarea, select, table, [role="table"], [contenteditable="true"]';
 const OVERLAYS = '[role="dialog"], [role="alertdialog"], [aria-modal="true"]';
 
