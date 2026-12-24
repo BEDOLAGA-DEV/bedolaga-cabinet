@@ -33,6 +33,36 @@ describe('adminErrorText', () => {
     expect(adminErrorText('User not found', t, money)).toBe('admin.users.errors.userNotFound');
   });
 
+  it('отказы добавления трафика и границы прав переводятся', () => {
+    expect(
+      adminErrorText('Traffic was not added: panel is unavailable, try again later', t, money),
+    ).toBe('admin.users.errors.trafficPanelUnavailable');
+    expect(
+      adminErrorText(
+        'Traffic was not added: Panel identity or cumulative counter changed',
+        t,
+        money,
+      ),
+    ).toBe('admin.users.errors.trafficAccountingConflict');
+    expect(
+      adminErrorText(
+        'This account is listed in ADMIN_IDS/ADMIN_EMAILS and cannot be changed here',
+        t,
+        money,
+      ),
+    ).toBe('admin.users.errors.ownerProtected');
+    expect(
+      adminErrorText('Cannot change a user whose role level is at or above your own', t, money),
+    ).toBe('admin.users.errors.roleLevel');
+    expect(
+      adminErrorText(
+        'Subscription changed while it was being extended; reload it and try again',
+        t,
+        money,
+      ),
+    ).toBe('admin.users.errors.subscriptionChanged');
+  });
+
   it('русский текст бота — как есть', () => {
     expect(adminErrorText('Ошибка удаления устройства', t, money)).toBe(
       'Ошибка удаления устройства',

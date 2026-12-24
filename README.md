@@ -331,6 +331,7 @@ bedolaga-cabinet/
 ├── Dockerfile         # Multi-stage сборка (node → nginx)
 ├── docker-compose.yml # Docker Compose для сборки
 ├── nginx.conf         # Nginx конфиг внутри контейнера
+├── security-headers.conf # Заголовки безопасности (include в nginx.conf)
 └── .env.example       # Пример переменных окружения
 ```
 

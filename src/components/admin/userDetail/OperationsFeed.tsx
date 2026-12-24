@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useInfiniteQuery } from '@tanstack/react-query';
-import { adminUsersApi } from '@/api/adminUsers';
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
+import { adminUsersApi, isDisputableTransaction, type UserTransactionItem } from '@/api/adminUsers';
+import { usePermissionStore } from '@/store/permissions';
+import { formatDate } from '@/utils/withdrawalUtils';
+import { DisputePaymentDialog } from './DisputePaymentDialog';
 import { stampParts, useInfiniteScroll, useSignedMoney } from '@/components/admin/users';
 import { HistoryIcon } from '@/components/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
@@ -23,6 +26,9 @@ export function OperationsFeed({ userId }: { userId: number }) {
   const methodLabel = usePaymentMethodLabel();
   const [filter, setFilter] = useState<OperationsFilter>('all');
   const ns = 'admin.users.detail.operations';
+  const canDispute = usePermissionStore((state) => state.hasPermission('users:balance'));
+  const queryClient = useQueryClient();
+  const [disputing, setDisputing] = useState<UserTransactionItem | null>(null);
 
   const query = useInfiniteQuery({
     queryKey: [...operationsQueryKey(userId), filter] as const,
@@ -102,6 +108,23 @@ export function OperationsFeed({ userId }: { userId: number }) {
                       {detail}
                       {!tx.is_completed && ` · ${t(`${ns}.notCompleted`)}`}
                     </span>
+                    {tx.disputed_at && (
+                      <span
+                        className="mt-1 inline-block rounded bg-error-500/20 px-2 py-0.5 text-xs text-error-400"
+                        title={tx.dispute_reason ?? undefined}
+                      >
+                        {t(`${ns}.dispute.badge`, { date: formatDate(tx.disputed_at) })}
+                      </span>
+                    )}
+                    {canDispute && tx.is_completed && isDisputableTransaction(tx) && (
+                      <button
+                        type="button"
+                        onClick={() => setDisputing(tx)}
+                        className="mt-1 block text-xs text-dark-400 underline-offset-2 hover:text-error-400 hover:underline"
+                      >
+                        {t(`${ns}.dispute.action`)}
+                      </button>
+                    )}
                   </span>
                   <span
                     className={cn(
@@ -130,6 +153,14 @@ export function OperationsFeed({ userId }: { userId: number }) {
           </p>
         </>
       )}
+      <DisputePaymentDialog
+        userId={userId}
+        transaction={disputing}
+        onClose={() => setDisputing(null)}
+        onDisputed={() => {
+          void queryClient.invalidateQueries({ queryKey: operationsQueryKey(userId) });
+        }}
+      />
     </Section>
   );
 }

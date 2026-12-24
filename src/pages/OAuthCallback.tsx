@@ -12,7 +12,7 @@ import {
   getErrorDetail,
 } from '../utils/oauth';
 import type { ServerCompleteResponse } from '../types';
-import { CheckIcon, ExclamationIcon } from '@/components/icons';
+import { ExclamationIcon } from '@/components/icons';
 
 type CallbackMode = 'login' | 'link-browser' | 'link-server';
 
@@ -149,33 +149,44 @@ export default function OAuthCallback() {
     handle();
   }, [searchParams, loginWithOAuth, navigate, isAuthenticated, t]);
 
-  // Server-complete result: show success with "Return to Telegram" link
-  // (merge redirect is handled by the useEffect above)
-  if (
-    serverLinkResult &&
-    serverLinkResult.success &&
-    !(serverLinkResult.merge_required && serverLinkResult.merge_token)
-  ) {
+  // Server-complete result: nothing is linked here. The browser shows the code that
+  // the app where linking started needs to finish it (merge redirect is handled above).
+  if (serverLinkResult && !(serverLinkResult.merge_required && serverLinkResult.merge_token)) {
     const botUsername = import.meta.env.VITE_TELEGRAM_BOT_USERNAME || '';
     const telegramLink = botUsername ? `https://t.me/${botUsername}` : '';
+    const confirmationCode = serverLinkResult.confirmation_code;
+    const providerEmail = serverLinkResult.provider_email;
 
     return (
       <div className="min-h-viewport flex items-center justify-center px-4 py-8">
         <div className="fixed inset-0 bg-gradient-to-br from-dark-950 via-dark-900 to-dark-950" />
         <div className="relative w-full max-w-md text-center">
           <div className="card">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-success-500/20">
-              <CheckIcon className="h-8 w-8 text-success-400" />
-            </div>
-            <h2 className="mb-2 text-lg font-semibold text-dark-50">
-              {t('profile.accounts.linkSuccess')}
-            </h2>
-            <p className="mb-6 text-sm text-dark-400">{t('profile.accounts.returnToTelegram')}</p>
+            {confirmationCode ? (
+              <>
+                <h2 className="mb-4 text-lg font-semibold text-dark-50">
+                  {t('profile.accounts.linkConfirmCodeTitle')}
+                </h2>
+                <p
+                  className="mb-4 select-all rounded-xl bg-dark-800/60 px-4 py-3 font-mono text-3xl font-semibold tracking-[0.2em] text-dark-50"
+                  data-testid="link-confirmation-code"
+                >
+                  {confirmationCode}
+                </p>
+                <div className="mb-6 flex items-start gap-2 rounded-xl border border-warning-500/30 bg-warning-500/10 p-3 text-left text-sm text-warning-400">
+                  <ExclamationIcon className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>
+                    {providerEmail
+                      ? t('profile.accounts.linkConfirmCodeText', { email: providerEmail })
+                      : t('profile.accounts.linkConfirmCodeTextNoEmail')}
+                  </span>
+                </div>
+              </>
+            ) : (
+              <p className="mb-6 text-sm text-dark-400">{t('profile.accounts.linkError')}</p>
+            )}
             {telegramLink && (
-              <a
-                href={telegramLink}
-                className="btn-primary inline-block w-full rounded-lg bg-accent-500 px-6 py-3 text-center font-medium text-dark-950 no-underline transition-colors hover:bg-accent-400"
-              >
+              <a href={telegramLink} className="btn-primary inline-block w-full text-center">
                 {t('profile.accounts.openTelegram')}
               </a>
             )}

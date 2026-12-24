@@ -1,3 +1,4 @@
+import { getLocalizedApiErrorMessage } from '../utils/api-error-display';
 import { useState, useRef, useEffect } from 'react';
 import logger from '../utils/logger';
 import { linkifyText } from '../utils/linkify';
@@ -229,9 +230,9 @@ export default function AdminTickets() {
       await adminApi.replyToTicket(selectedTicketId, replyText, media);
     } catch (err) {
       logger.error('Ticket reply failed:', err);
-      const msg =
-        err instanceof Error ? err.message : t('admin.tickets.replyFailed', 'Failed to send reply');
-      setReplyError(msg);
+      setReplyError(
+        getLocalizedApiErrorMessage(err, t('admin.tickets.replyFailed', 'Failed to send reply'), t),
+      );
       setIsReplying(false);
       return;
     }

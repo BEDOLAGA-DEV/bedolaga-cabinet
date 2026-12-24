@@ -21,7 +21,7 @@ interface PanelSyncCardProps {
   /** Сверка обновляется сама (открытие вкладки, возврат в окно, после действий). */
   loading: boolean;
   busy: boolean;
-  onPull: () => Promise<boolean>;
+  onPull: (allowUnconfirmedEmail?: boolean) => Promise<boolean>;
   onPush: () => Promise<boolean>;
 }
 
@@ -64,8 +64,15 @@ export function PanelSyncCard({ status, loading, busy, onPull, onPush }: PanelSy
             })
           : t(`${ns}.matches`);
 
+  // Аккаунт панели найден только по неподтверждённой почте: он может быть чужим.
+  const unconfirmedMatch = Boolean(status?.matched_by_unconfirmed_email);
   const pull = async () => {
     if (await dialog.confirm(t(`${ns}.confirmPull`), t(`${ns}.pullTitle`))) await onPull();
+  };
+  const bindAnyway = async () => {
+    if (await dialog.confirm(t('admin.syncUnconfirmedEmailWarning'), t('admin.syncBindAnyway'))) {
+      await onPull(true);
+    }
   };
   const push = async () => {
     if (await dialog.confirm(t(`${ns}.confirmPush`), t(`${ns}.pushTitle`))) await onPush();
@@ -167,6 +174,12 @@ export function PanelSyncCard({ status, loading, busy, onPull, onPush }: PanelSy
         </p>
       )}
 
+      {unconfirmedMatch && (
+        <p role="alert" className="text-xs text-warning-400">
+          {t('admin.syncUnconfirmedEmailWarning')}
+        </p>
+      )}
+
       {status?.last_sync && (
         <p className="text-xs text-dark-500">
           {t(`${ns}.checked`)}: {relativeLabel(relativeTimeParts(status.last_sync), t)}
@@ -175,15 +188,21 @@ export function PanelSyncCard({ status, loading, busy, onPull, onPush }: PanelSy
 
       <div className="flex flex-wrap gap-2">
         {/* Два направления, других нет. При отличиях главная — «из панели в бота»: панель — истина. */}
-        {status?.panel_found && (
-          <button
-            type="button"
-            onClick={pull}
-            disabled={busy}
-            className={differs ? 'btn-primary' : 'btn-secondary'}
-          >
-            {t(`${ns}.pull`)}
+        {unconfirmedMatch ? (
+          <button type="button" onClick={bindAnyway} disabled={busy} className="btn-secondary">
+            {t('admin.syncBindAnyway')}
           </button>
+        ) : (
+          status?.panel_found && (
+            <button
+              type="button"
+              onClick={pull}
+              disabled={busy}
+              className={differs ? 'btn-primary' : 'btn-secondary'}
+            >
+              {t(`${ns}.pull`)}
+            </button>
+          )
         )}
         <button type="button" onClick={push} disabled={busy} className="btn-secondary">
           {t(`${ns}.pushManual`)}

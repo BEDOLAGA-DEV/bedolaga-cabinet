@@ -1,43 +1,51 @@
 import { describe, expect, it } from 'vitest';
 import { tariffChoiceFromError } from './tariffChoice';
 
-function apiError(status: number, detail: unknown) {
-  return { response: { status, data: { detail } } };
+function errorWith(status: number, detail: unknown) {
+  return { isAxiosError: true, response: { status, data: { detail } } };
 }
 
 describe('tariffChoiceFromError', () => {
-  it('читает список подписок из ответа 409 tariff_choice_required', () => {
-    const error = apiError(409, {
-      code: 'tariff_choice_required',
-      subscriptions: [
-        { id: 5, end_date: '2026-12-31T00:00:00+00:00' },
-        { id: 7, end_date: '2027-01-03T09:05:00+00:00' },
-      ],
-    });
-    expect(tariffChoiceFromError(error)).toEqual([
-      { id: 5, end_date: '2026-12-31T00:00:00+00:00' },
-      { id: 7, end_date: '2027-01-03T09:05:00+00:00' },
-    ]);
+  it('returns the owner subscriptions from 409 tariff_choice_required', () => {
+    const subscriptions = [
+      { id: 7, end_date: '2027-01-10T00:00:00+00:00' },
+      { id: 9, end_date: '2027-02-01T00:00:00+00:00' },
+    ];
+    const err = errorWith(409, { code: 'tariff_choice_required', message: 'm', subscriptions });
+    expect(tariffChoiceFromError(err)).toEqual(subscriptions);
   });
 
-  it('прочие ошибки — не вопрос', () => {
-    expect(tariffChoiceFromError(apiError(409, 'This gift has already been claimed'))).toBeNull();
-    expect(tariffChoiceFromError(apiError(400, { code: 'tariff_choice_required' }))).toBeNull();
-    expect(tariffChoiceFromError(new Error('network'))).toBeNull();
+  it('keeps an empty list: the only answer left is a separate copy', () => {
+    const err = errorWith(409, { code: 'tariff_choice_required', subscriptions: [] });
+    expect(tariffChoiceFromError(err)).toEqual([]);
+  });
+
+  it('drops malformed subscription entries', () => {
+    const err = errorWith(409, {
+      code: 'tariff_choice_required',
+      subscriptions: [
+        { id: 3, end_date: '2027-01-10' },
+        { id: 0, end_date: '2027-01-10' },
+        { end_date: '2027-01-10' },
+        { id: 1.5, end_date: '2027-01-10' },
+        { id: '4', end_date: '2027-01-10' },
+        { id: 5 },
+        null,
+      ],
+    });
+    expect(tariffChoiceFromError(err)).toEqual([{ id: 3, end_date: '2027-01-10' }]);
+  });
+
+  it('is null for other statuses, codes and shapes', () => {
+    const body = { code: 'tariff_choice_required', subscriptions: [] };
+    expect(tariffChoiceFromError(errorWith(400, body))).toBeNull();
+    expect(tariffChoiceFromError(errorWith(409, { ...body, code: 'other' }))).toBeNull();
+    expect(
+      tariffChoiceFromError(errorWith(409, 'Selected subscription is unavailable')),
+    ).toBeNull();
+    expect(tariffChoiceFromError(errorWith(409, { code: 'tariff_choice_required' }))).toBeNull();
+    expect(tariffChoiceFromError(new Error('x'))).toBeNull();
+    expect(tariffChoiceFromError(null)).toBeNull();
     expect(tariffChoiceFromError(undefined)).toBeNull();
-  });
-
-  it('отбрасывает записи без id или даты окончания', () => {
-    const date = '2026-12-31T00:00:00+00:00';
-    const error = apiError(409, {
-      code: 'tariff_choice_required',
-      subscriptions: [
-        { id: 0, end_date: date },
-        { end_date: date },
-        { id: 4 },
-        { id: 3, end_date: date },
-      ],
-    });
-    expect(tariffChoiceFromError(error)).toEqual([{ id: 3, end_date: date }]);
   });
 });

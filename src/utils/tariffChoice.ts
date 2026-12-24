@@ -3,7 +3,8 @@
  * 409 `tariff_choice_required`, и активацию повторяют с ответом: добавить дни к
  * имеющейся подписке или активировать отдельной подпиской (копией тарифа).
  *
- * Авторизованный путь (`/cabinet/gift/activate`) присылает список живых подписок
+ * Авторизованные пути (`/cabinet/gift/activate` и активация покупки владельцем
+ * `/cabinet/landing/purchase/{token}/activate`) присылают список живых подписок
  * тарифа, и человек выбирает конкретную. Публичные пути лендинга список не
  * присылают (владение аккаунтом там не подтверждено): «добавить к имеющейся»
  * сервер направляет в подписку с самой поздней датой.
@@ -27,7 +28,7 @@ export function tariffChoiceFromError(error: unknown): TariffChoiceSubscription[
   const detail = (
     error as {
       response?: { status?: number; data?: { detail?: unknown } };
-    }
+    } | null
   )?.response;
   if (detail?.status !== 409) return null;
   const body = detail.data?.detail as
@@ -38,7 +39,7 @@ export function tariffChoiceFromError(error: unknown): TariffChoiceSubscription[
   }
   return body.subscriptions.filter(
     (subscription) =>
-      typeof subscription?.id === 'number' &&
+      Number.isInteger(subscription?.id) &&
       subscription.id > 0 &&
       typeof subscription.end_date === 'string',
   );

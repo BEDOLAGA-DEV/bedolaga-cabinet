@@ -6,6 +6,7 @@ import { withdrawalApi, type AdminWithdrawalItem } from '../api/withdrawals';
 import { AdminBackButton } from '../components/admin';
 import { ChevronRightIcon, ClockIcon, WalletIcon } from '@/components/icons';
 import { StatCard } from '@/components/stats';
+import { withdrawalHoldState } from '../utils/withdrawalRisk';
 import { useCurrency } from '../hooks/useCurrency';
 import { formatDate, getWithdrawalStatusBadge, getRiskColor } from '../utils/withdrawalUtils';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
@@ -145,6 +146,25 @@ export default function AdminWithdrawals() {
                       <span className="text-xs text-dark-500">
                         {t(`admin.withdrawals.detail.riskLevel.${item.risk_level}`)}
                       </span>
+
+                      {withdrawalHoldState(item) === 'held' && (
+                        <span
+                          className="rounded bg-warning-500/20 px-2 py-0.5 text-xs text-warning-400"
+                          title={t('admin.withdrawals.hold.heldHint')}
+                        >
+                          {t('admin.withdrawals.hold.held')}
+                        </span>
+                      )}
+                      {withdrawalHoldState(item) === 'legacy' && (
+                        <span className="text-xs text-dark-500">
+                          {t('admin.withdrawals.hold.legacy')}
+                        </span>
+                      )}
+                      {item.requires_risk_confirmation && (
+                        <span className="rounded bg-error-500/20 px-2 py-0.5 text-xs text-error-400">
+                          {t('admin.withdrawals.hold.riskConfirmation')}
+                        </span>
+                      )}
 
                       <span className="text-xs text-dark-500">{formatDate(item.created_at)}</span>
                     </div>
