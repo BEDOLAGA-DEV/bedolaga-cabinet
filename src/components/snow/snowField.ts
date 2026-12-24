@@ -15,7 +15,7 @@ export interface Rect {
 }
 
 /** Тонкий слой ложится быстро, большой сугроб поверх него — заметно дольше. */
-const THIN_LAYER = 9;
+export const THIN_LAYER = 9;
 const THIN_SECONDS = 38;
 const DEEP_SECONDS = 360;
 /** К боковым краям сугроб сходит на нет на такой ширине. */
@@ -63,12 +63,18 @@ export class SnowField {
   dirtyFrom = 0;
   dirtyTo: number;
 
-  private readonly shape: Float32Array;
+  private readonly mounds: Float32Array;
+  private readonly layer: Float32Array;
   private readonly full: Float32Array;
   private readonly packed: Float32Array;
   /** Рыхлость, 0…1: потревоженный снег осыпается, пока не слежится. */
   private readonly loose: Float32Array;
   private readonly seen: Float32Array;
+  /** Подкопанный снег: до какой высоты столбец осядет и как быстро уже падает. */
+  private readonly sinkTo: Float32Array;
+  private readonly fall: Float32Array;
+  private sinkFrom = Number.POSITIVE_INFINITY;
+  private sinkLast = -1;
   private looseFrom = Number.POSITIVE_INFINITY;
   private looseTo = -1;
 
@@ -87,52 +93,75 @@ export class SnowField {
     this.packed = make();
     this.loose = make();
     this.seen = make();
+    this.sinkTo = make().fill(Number.POSITIVE_INFINITY);
+    this.fall = make();
     this.dirtyTo = this.width - 1;
 
     if (previous) {
       // Та же карточка другой ширины: форма и наметённое сохраняются.
       const from = (x: number) =>
         Math.min(previous.width - 1, Math.floor((x * previous.width) / this.width));
-      this.shape = make().map((_, x) => previous.shape[from(x)]);
+      this.mounds = make().map((_, x) => previous.mounds[from(x)]);
+      this.layer = this.drawThin();
       this.depth.forEach((_, x) => {
         this.depth[x] = previous.depth[from(x)];
       });
       this.setRoom(previous.room);
-    } else this.shape = this.drawShape();
+    } else {
+      this.mounds = this.drawMounds();
+      this.layer = this.drawThin();
+    }
   }
 
-  private drawShape(): Float32Array {
-    const { random } = this;
-    const waves = [
-      { length: 320 + random() * 260, phase: random() * 7, weight: 0.24 },
-      { length: 120 + random() * 80, phase: random() * 7, weight: 0.13 },
-      { length: 41 + random() * 20, phase: random() * 7, weight: 0.04 },
-    ];
-    return new Float32Array(this.width).map((_, x) => {
-      let level = 0.62;
-      for (const { length, phase, weight } of waves) {
-        level += Math.sin((x / length) * Math.PI * 2 + phase) * weight;
+  /** Пологие холмы, 0…1: на широкой карточке их три, на узкой — один или два. */
+  private drawMounds(): Float32Array {
+    const { random, width } = this;
+    const count = clamp(Math.round(width / 260), 1, 3);
+    const mounds = Array.from({ length: count }, (_, i) => ({
+      center: ((i + 0.5 + (random() - 0.5) * 0.45) / count) * width,
+      reach: (width / count) * (0.75 + random() * 0.25),
+      height: 0.62 + random() * 0.38,
+    }));
+    const tallest = Math.max(...mounds.map(({ height }) => height));
+    const phase = random() * 7;
+    return new Float32Array(width).map((_, x) => {
+      // Соседние холмы сливаются плавно, без острой ложбины между ними.
+      let sum = 0;
+      for (const { center, reach, height } of mounds) {
+        sum += Math.exp(((height / tallest) * (1 - ((x - center) / reach) ** 2)) / 0.16);
       }
-      const inside = Math.min(x, this.width - 1 - x) - this.radius * 0.22;
-      const edge = clamp(inside / Math.max(TAPER, this.radius * 1.2), 0, 1);
-      return clamp(level, 0.2, 1) * Math.sqrt(edge * (2 - edge));
+      const ripple = 0.03 * Math.sin(x / 41 + phase) + 0.03 * Math.sin(x / 97 + phase * 2);
+      return clamp(clamp(0.16 * Math.log(sum), 0, 1) ** 1.7 + ripple, 0.3, 1);
     });
+  }
+
+  /** Тонкий слой почти ровный. */
+  private drawThin(): Float32Array {
+    const phase = this.random() * 7;
+    return new Float32Array(this.width).map((_, x) => {
+      const waves = 0.16 * Math.sin(x / 31 + phase) + 0.09 * Math.sin(x / 13 + phase * 3);
+      return THIN_LAYER * (0.78 + waves) * this.shoulder(x, TAPER);
+    });
+  }
+
+  /** Край шапки круглый: поднимается от угла на ширине `span`. */
+  private shoulder(x: number, span: number): number {
+    const inside = Math.min(x, this.width - 1 - x) - this.radius * 0.22;
+    const t = clamp(inside / span, 0, 1);
+    return Math.sqrt(t * (2 - t));
   }
 
   setRoom(room: number): void {
     if (Math.abs(room - this.room) < 0.5) return;
     this.room = room;
     for (let x = 0; x < this.width; x++) {
-      this.full[x] = this.shape[x] * room;
+      const thin = Math.min(this.layer[x], room);
+      const mound = this.mounds[x] * Math.max(0, room - THIN_LAYER);
+      this.full[x] = thin + mound * this.shoulder(x, 12 + mound * 1.1);
       this.depth[x] = Math.min(this.depth[x], room);
     }
     this.wake();
     this.touch(0, this.width - 1);
-  }
-
-  /** До какой высоты снег нарастает быстро. */
-  private thin(x: number): number {
-    return Math.min(this.full[x], (THIN_LAYER * this.shape[x]) / 0.62);
   }
 
   has(x: number): boolean {
@@ -172,6 +201,45 @@ export class SnowField {
     this.touch(x, x);
     this.wake();
     return taken;
+  }
+
+  /** Подкопать: снег осядет до `to` не сразу, а обвалом. */
+  undermine(x: number, to: number): void {
+    if (to >= this.depth[x]) return;
+    this.sinkTo[x] = Math.min(this.sinkTo[x], Math.max(0, to));
+    this.sinkFrom = Math.min(this.sinkFrom, x);
+    this.sinkLast = Math.max(this.sinkLast, x);
+    this.wake();
+  }
+
+  get sinking(): boolean {
+    return this.sinkLast >= this.sinkFrom;
+  }
+
+  /** Обвал: столбцы оседают всё быстрее, сорванное достаётся `spill`. */
+  cave(seconds: number, spill: (x: number, amount: number) => void): void {
+    if (!this.sinking) return;
+    let from = Number.POSITIVE_INFINITY;
+    let last = -1;
+    for (let x = this.sinkFrom; x <= this.sinkLast; x++) {
+      const left = this.depth[x] - this.sinkTo[x];
+      if (left <= 0) {
+        this.sinkTo[x] = Number.POSITIVE_INFINITY;
+        this.fall[x] = 0;
+        continue;
+      }
+      this.fall[x] += 3600 * seconds;
+      const amount = this.cut(
+        x,
+        this.depth[x] - Math.min(left, (150 + this.fall[x]) * seconds),
+        0.5,
+      );
+      if (amount > 0) spill(x, amount);
+      from = Math.min(from, x);
+      last = x;
+    }
+    this.sinkFrom = from;
+    this.sinkLast = last;
   }
 
   /** Примять: снег остаётся на месте, но становится ниже и плотнее. */
@@ -276,7 +344,7 @@ export class SnowField {
     let to = -1;
     let growing = false;
     for (let x = 0; x < this.width; x++) {
-      const thin = this.thin(x);
+      const thin = Math.min(this.layer[x], this.full[x]);
       const before = this.depth[x];
       let next = before;
       if (before < thin) next += (thin * 1.05 - before) * thinShare;

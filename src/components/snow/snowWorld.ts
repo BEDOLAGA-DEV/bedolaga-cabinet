@@ -59,7 +59,7 @@ export class SnowWorld {
       this.balls.all.length > 0 ||
       this.crumbs.all.length > 0 ||
       this.ridge !== null ||
-      this.shelves.some(({ field }) => field.crumbling)
+      this.shelves.some(({ field }) => field.crumbling || field.sinking)
     );
   }
 
@@ -150,7 +150,18 @@ export class SnowWorld {
       vy: clamp(move.y / seconds, -900, 900),
     });
     this.ridge?.shape(seconds);
-    for (const { field } of this.shelves) field.crumble(seconds);
+    const pull = clamp(move.x / seconds, -900, 900);
+    const lift = Math.min(0, clamp(move.y / seconds, -900, 900));
+    for (const { field, left, top } of this.shelves) {
+      // Обваливаясь, глубокий снег летит следом за рукой.
+      field.cave(seconds, (x, amount) => {
+        this.crumbs.throw({
+          ...{ x: left + x, y: top - field.depth[x], amount: amount * 0.55 },
+          ...{ vx: pull * 0.7, vy: lift * 0.6 - 60 - this.speed * 0.2, spread: 5, scatter: 55 },
+        });
+      });
+      field.crumble(seconds);
+    }
   }
 
   private sweep(from: Point, to: Point, move: Point): void {
@@ -263,7 +274,9 @@ export class SnowWorld {
     if (!field.has(front)) return;
     const mass = Math.max(amount + 90, 90 + Math.min(110, ahead * 10));
     const y = top + field.drop[Math.floor(front)] - radiusOf({ mass }) - 1;
-    balls.push(balls.make({ x: left + front, y }, mass, way * this.speed * 0.8), way);
+    const ball = balls.make({ x: left + front, y }, mass, way * this.speed * 0.8);
+    ball.fresh = 1;
+    balls.push(ball, way);
   }
 
   // ── Снегопад ──────────────────────────────────────────────────────────

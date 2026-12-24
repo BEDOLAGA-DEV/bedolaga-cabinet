@@ -4,7 +4,7 @@
  *
  * Координаты — слоя страницы, y вниз; масса — площадь снега, из которого слеплен ком.
  */
-import { clamp, type Hollow, type SnowField } from './snowField';
+import { clamp, type Hollow, type SnowField, smoothstep } from './snowField';
 
 export interface Point {
   x: number;
@@ -37,6 +37,8 @@ export interface Ball extends Point {
   /** Сколько секунд он голова: лицо появляется не сразу. */
   headTime: number;
   gaze: Point;
+  /** Только что скатан: ещё сплющен, 1…0. */
+  fresh: number;
   /** Оседает в сугроб, 0…1. */
   melt: number;
   seed: number;
@@ -116,7 +118,7 @@ export class SnowBalls {
     const ball: Ball = {
       ...{ x: at.x, y: at.y, mass, vx, vy: 0, angle: Math.random() * 6 },
       ...{ on: null, shelf: null, grounded: false, lean: 0, spin: 0, slide: 0 },
-      ...{ headTime: 0, gaze: { x: 0, y: 0 }, melt: 0, seed: Math.random() * 6 },
+      ...{ headTime: 0, gaze: { x: 0, y: 0 }, melt: 0, fresh: 0, seed: Math.random() * 6 },
     };
     this.all.push(ball);
     if (this.all.length > this.limits.most) {
@@ -186,6 +188,7 @@ export class SnowBalls {
     this.stepTug(seconds);
     this.stepSnowmen(seconds);
     this.stepSlumps(seconds);
+    for (const ball of this.all) ball.fresh *= Math.exp(-7 * seconds);
     for (const ball of this.all.filter(({ y }) => y > bottom + 120)) this.remove(ball);
   }
 
@@ -263,10 +266,12 @@ export class SnowBalls {
     }
 
     const depth = field.depth[column];
-    const deep = Math.max(0, depth - SOFT_TOP) * 0.9;
     const height = Math.max(0, line - before.y - r);
     // На высокий сугроб ком взбирается, а не проходит его насквозь.
-    const ride = Math.min(deep, height + moved * 1.2) + Math.min(depth, SOFT_TOP) * 0.25;
+    // Тонкий слой он забирает почти весь, по глубокому едет сверху, чуть проминая.
+    const sunk = Math.min(depth * 0.75, SOFT_TOP * 0.75 - 4.5 * smoothstep(SOFT_TOP, 22, depth));
+    const low = Math.min(depth - sunk, SOFT_TOP * 0.25);
+    const ride = Math.max(low, Math.min(depth - sunk, height + moved * 1.2));
     if (ball.y + r < line - ride) return true;
 
     ball.y = line - ride - r;
@@ -288,7 +293,12 @@ export class SnowBalls {
     let gained = 0;
     field.around(x, r, (i) => {
       const under = line - ball.y - Math.sqrt(Math.max(0, r * r - (i - x) ** 2));
-      if (rolling) gained += field.cut(i, Math.max(0.25, under), 0.45);
+      const height = field.depth[i];
+      if (height > SOFT_TOP * 1.3) {
+        // Глубокий снег ком не режет, а въезжает на него и снимает по чуть-чуть.
+        const share = ((moved * 4) / r) * (1 - ((i - x) / r) ** 2);
+        if (rolling) gained += field.cut(i, height - share, 0.2);
+      } else if (rolling) gained += field.cut(i, Math.max(0.25, under), 0.45);
       else field.press(i, Math.max(0, under + 1));
     });
     // Пока ком катят, на него налипает и то, чего не видно: он растёт на любом следу.

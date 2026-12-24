@@ -73,7 +73,13 @@ export class BallViews {
       this.paintOutfit(view, ball, above);
       const { style } = view.hit;
       const size = this.sizeOf(ball);
-      const squash = ball.melt > 0 ? ` scale(${1 + ball.melt * 0.7}, ${1 - ball.melt * 0.8})` : '';
+      let squash = '';
+      if (ball.melt > 0) squash = ` scale(${1 + ball.melt * 0.7}, ${1 - ball.melt * 0.8})`;
+      else if (ball.fresh > 0.01) {
+        // Сплющен к снегу, а не к своей середине.
+        const flat = ball.fresh * 0.42;
+        squash = ` translateY(${radiusOf(ball) * flat}px) scale(${1 + flat * 0.8}, ${1 - flat})`;
+      }
       style.width = `${size}px`;
       style.height = `${size}px`;
       style.transform = `translate(${ball.x - size / 2}px, ${ball.y - size / 2}px)${squash}`;

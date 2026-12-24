@@ -1,4 +1,4 @@
-import { drawField, LIP, type SnowPalette } from './snowPaint';
+import { drawField, LIP, OVERHANG, type SnowPalette } from './snowPaint';
 import type { SnowField } from './snowField';
 import type { Surface } from './surfaceTracker';
 
@@ -15,7 +15,7 @@ interface PileView {
 const TOP_ROOM = 4;
 const MAX_SPARE = 6;
 /** Тень зависит от соседних столбцов: рисуем с запасом. */
-const MARGIN = 15;
+const MARGIN = 24;
 
 /**
  * Холсты сугробов: полоска на карточку, лежащая в самом документе.
@@ -138,13 +138,14 @@ export class PileViews {
     const { field } = surface;
     const needed = field.peak() + TOP_ROOM;
     const cssHeight = (above: number) => above + Math.ceil(field.radius) + LIP + 2;
-    const width = Math.round(field.width * this.dpr);
+    const cssWidth = field.width + OVERHANG * 2;
+    const width = Math.round(cssWidth * this.dpr);
     if (needed > view.above || view.canvas.width !== width) {
       view.above = Math.max(view.above, Math.ceil(needed / 12) * 12);
       const css = cssHeight(view.above);
       view.canvas.width = width;
       view.canvas.height = Math.round(css * this.dpr);
-      view.canvas.style.width = `${field.width}px`;
+      view.canvas.style.width = `${cssWidth}px`;
       view.canvas.style.height = `${css}px`;
       field.touch(0, field.width - 1);
       this.place(view, surface);
@@ -155,7 +156,7 @@ export class PileViews {
     // Целые CSS-пиксели: дробный сдвиг слоя браузер при прокрутке округляет то в
     // одну сторону, то в другую, и снег подрагивал бы относительно карточки.
     const x = Math.round(surface.left);
-    const place = `translate(${x}px, ${Math.round(surface.top) - view.above}px)`;
+    const place = `translate(${x - OVERHANG}px, ${Math.round(surface.top) - view.above}px)`;
     if (place !== view.place) {
       view.place = place;
       view.canvas.style.transform = place;
