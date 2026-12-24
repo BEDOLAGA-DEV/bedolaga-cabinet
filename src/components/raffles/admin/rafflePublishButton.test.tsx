@@ -101,10 +101,10 @@ describe('публикация розыгрыша и выбор догонки',
     expect(api.publish).toHaveBeenCalledTimes(1);
   });
 
-  it('другие ошибки (нет ключа шифрования) уходят наверх без диалога', async () => {
+  it('другие ошибки уходят наверх без диалога', async () => {
     const err = {
       isAxiosError: true,
-      response: { status: 409, data: { detail: { code: 'pii_encryption_key_missing' } } },
+      response: { status: 409, data: { detail: { code: 'raffle_cancelled' } } },
     };
     api.publish.mockRejectedValue(err);
     const { onError } = renderButton();
@@ -128,7 +128,6 @@ describe('предупреждения карточки розыгрыша', () 
 
   const base = {
     pii_encryption_ready: true,
-    profile_mode: 'before_draw' as const,
     missed_while_unpublished: null,
     accrual_gaps: [],
   };
@@ -138,7 +137,7 @@ describe('предупреждения карточки розыгрыша', () 
     expect(container.innerHTML).toBe('');
   });
 
-  it('нет ключа шифрования, пропущенные платежи и окна без начисления', () => {
+  it('ключи анкет не загрузились, пропущенные платежи и окна без начисления', () => {
     render(
       <RaffleAdminNotices
         raffle={{
@@ -149,8 +148,7 @@ describe('предупреждения карточки розыгрыша', () 
         }}
       />,
     );
-    expect(screen.getByRole('alert').textContent).toContain('RAFFLE_PII_ENCRYPTION_KEY');
-    expect(screen.getByText('admin.raffles.notices.piiKeyProfile')).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toContain('admin.raffles.notices.piiKeyFailed');
     expect(screen.getByText('admin.raffles.notices.missedWhileUnpublished:2')).toBeTruthy();
     expect(screen.getByText('admin.raffles.notices.accrualGaps')).toBeTruthy();
   });

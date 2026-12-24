@@ -109,7 +109,7 @@ export function formFromDetail(d: AdminRaffleDetail): RaffleFormState {
 
 /**
  * Форма → поля запроса. Даты уходят без смещения: сервер читает их в TZ розыгрыша.
- * `pd_consent_text_i18n` не отправляется: текст согласия — юридическая страница.
+ * `pd_consent_text_i18n` бэкенд больше не принимает (422): текст согласия — юридическая страница.
  */
 export function formToPayload(f: RaffleFormState): RaffleWriteFields {
   const minutes = Number(f.auto_freeze_minutes);

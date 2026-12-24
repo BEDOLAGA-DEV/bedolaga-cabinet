@@ -104,7 +104,7 @@ export default function AdminRaffleDraw() {
               <button
                 type="button"
                 className="btn-primary"
-                disabled={freeze.isPending}
+                disabled={freeze.isPending || raffle?.is_published === false}
                 onClick={async () => {
                   if (await dialog.confirm(t('admin.raffles.confirm.freeze'))) freeze.mutate();
                 }}
@@ -125,6 +125,9 @@ export default function AdminRaffleDraw() {
               </button>
             )}
           </div>
+          {status === 'active' && raffle?.is_published === false && (
+            <p className="text-xs text-warning-400">{t('admin.raffles.draw.unpublishedFreeze')}</p>
+          )}
           <p className="text-xs text-dark-400">{t('admin.raffles.draw.liveHint')}</p>
         </PermissionGate>
         {message && (

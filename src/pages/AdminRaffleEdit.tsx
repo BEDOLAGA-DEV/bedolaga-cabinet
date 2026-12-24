@@ -30,6 +30,7 @@ import { useNativeDialog } from '@/platform/hooks/useNativeDialog';
 import { usePermissionStore } from '@/store/permissions';
 import { getApiErrorCode } from '@/utils/api-error';
 import {
+  completionMessage,
   diffFields,
   kopeksToRublesInput,
   parseThresholdRows,
@@ -196,7 +197,7 @@ function EditRaffle({ id }: { id: number }) {
       refetch();
       queryClient.invalidateQueries({ queryKey: ['admin-raffles'] });
       setError(null);
-      setOk(t('admin.raffles.completed', { moved: result.moved, burned: result.burned }));
+      setOk(completionMessage(result, t));
     },
     onError: fail,
   });

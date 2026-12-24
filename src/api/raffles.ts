@@ -179,8 +179,6 @@ export interface UserRaffleProfile {
   pd_consent_at: string | null;
   /** HTML юридической страницы согласия на языке пользователя; null — текст из локали кабинета. */
   pd_consent_text?: string | null;
-  /** false — на сервере нет ключа шифрования анкет: PUT ответит 503 profile_storage_unavailable. */
-  storage_available?: boolean;
   /** `pd_consent_text` внутри — устаревшая копия верхнего поля. */
   raffles_rules: RaffleRulesConsent[];
 }
@@ -320,8 +318,7 @@ export interface RaffleWriteFields {
   title_i18n?: I18nText;
   description_i18n?: I18nText;
   rules_i18n?: I18nText;
-  /** Устарело: текст согласия теперь юридическая страница `raffle-pd-consent`. Кабинет не отправляет. */
-  pd_consent_text_i18n?: I18nText;
+  // pd_consent_text_i18n удалено (схема extra='forbid' → 422): текст согласия — юридическая страница.
   banner_media_path?: string | null;
   accrual_starts_at?: string;
   accrual_ends_at?: string;
@@ -375,7 +372,6 @@ export interface AdminRaffleDetail {
   title_i18n: I18nText;
   description_i18n: I18nText;
   rules_i18n: I18nText;
-  pd_consent_text_i18n: I18nText;
   banner_media_path: string | null;
   banner_url: string | null;
   accrual_starts_at: string;
@@ -401,7 +397,7 @@ export interface AdminRaffleDetail {
   missed_while_unpublished: number | null;
   /** Окна [starts_at, ends_at), за которые билеты не начисляются. */
   accrual_gaps: AccrualGap[];
-  /** false — на сервере не задан RAFFLE_PII_ENCRYPTION_KEY: анкеты не сохраняются. */
+  /** false — ключи шифрования анкет не загрузились (сбой чтения БД). Ключ бот создаёт сам. */
   pii_encryption_ready: boolean;
   frozen_at: string | null;
   frozen_by_user_id: number | null;
@@ -665,7 +661,10 @@ export const adminRafflesApi = {
       raffle_id: number;
       status: 'completed';
       moved: number;
+      /** Всего сгорело, включая `burned_over_cap`. */
       burned: number;
+      /** Из `burned`: не влезли в лимит билетов целевого розыгрыша. Нет у старого бэкенда. */
+      burned_over_cap?: number;
     }>(`${ADMIN}/${id}/complete`, { carry_over_target_id: carryOverTargetId ?? null });
     return response.data;
   },

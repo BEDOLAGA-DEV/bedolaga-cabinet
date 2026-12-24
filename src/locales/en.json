@@ -8247,7 +8247,7 @@
         "consentPageLink": "Edit in system pages",
         "accrual": "Ticket accrual",
         "countRecurrent": "Tickets for auto-payments",
-        "countRecurrentHint": "Provider auto-payments (Platega SBP, Lava, Cashera, CisPay, HOT Pay, saved YooKassa card)",
+        "countRecurrentHint": "Provider auto-payments (Platega SBP, Lava, Cashera, CisPay, HOT Pay, Tribute, saved YooKassa card); the first subscription payment always counts",
         "maxTicketsPerUser": "Ticket limit per participant",
         "maxTicketsUnlimited": "No limit",
         "maxTicketsPerUserHint": "Empty — no limit. From 1 to 1,000,000. Lowering the limit does not revoke tickets already issued.",
@@ -8383,14 +8383,16 @@
           "admin": "Administrator decision",
           "payment_refund": "Payment refund",
           "payment_disputed": "Payment dispute"
-        }
+        },
+        "capReached": "limit reached"
       },
       "draw": {
         "snapshot": "Freeze",
         "notFrozen": "Numbers are not assigned yet",
         "frozen": "Frozen. Numbers: {{count}}, participants excluded: {{excluded}}",
         "unfrozen": "The raffle is unfrozen",
-        "liveHint": "The broadcast panel opens in a separate tab without menus — you can show it to viewers."
+        "liveHint": "The broadcast panel opens in a separate tab without menus — you can show it to viewers.",
+        "unpublishedFreeze": "The raffle is hidden: it can be frozen only after publishing. Auto-freeze skips it too."
       },
       "winners": {
         "title": "Winners",
@@ -8503,13 +8505,14 @@
         "noHint": "Do not issue — no tickets for this period, now or at freeze."
       },
       "notices": {
-        "piiKeyTitle": "Participant forms are not saved",
-        "piiKeyProfile": "The server has no form encryption key. Participants cannot save the form, and a raffle with a form cannot be published. Set the variable in the server settings:",
-        "piiKeyNoProfile": "The server has no form encryption key. This raffle needs no form, but a published raffle cannot switch one on. Server settings variable:",
+        "piiKeyTitle": "Form encryption keys failed to load",
         "missedWhileUnpublished_one": "While the raffle is hidden, {{count}} payment arrived without tickets. When publishing you can decide whether to issue tickets for it.",
         "missedWhileUnpublished_other": "While the raffle is hidden, {{count}} payments arrived without tickets. When publishing you can decide whether to issue tickets for them.",
-        "accrualGaps": "Periods without ticket accrual:"
-      }
+        "accrualGaps": "Periods without ticket accrual:",
+        "piiKeyFailed": "The bot could not read the form keys from the database — participant forms cannot be saved or opened right now. Check the database connection and the bot log."
+      },
+      "completedOverCap_one": "Of them, {{count}} ticket burned: it did not fit the ticket limit of the next raffle.",
+      "completedOverCap_other": "Of them, {{count}} tickets burned: they did not fit the ticket limit of the next raffle."
     }
   },
   "adminUpdates": {
@@ -10737,8 +10740,7 @@
         "disabled": "This field is not used now",
         "unknown_field": "Unknown field",
         "channel_disabled": "This contact method is unavailable"
-      },
-      "storageUnavailable": "Saving the form is temporarily unavailable. Please try later — your tickets are safe."
+      }
     },
     "errors": {
       "raffle_not_found": "Raffle not found",
@@ -10800,12 +10802,11 @@
       "generic": "Error: {{code}}",
       "unknown": "Something went wrong. Try again",
       "invalid_max_tickets_per_user": "The ticket limit must be a whole number from 1 to 1,000,000, or empty",
-      "pii_encryption_key_missing": "The server has no form encryption key RAFFLE_PII_ENCRYPTION_KEY. A raffle with a participant form cannot be published until it is set in the server settings",
-      "profile_storage_unavailable": "Saving the form is temporarily unavailable. Please try later",
       "catch_up_choice_required": "Decide whether to issue tickets for payments received while the raffle was hidden",
       "numbers_not_published": "The number list is not published",
       "rate_limited": "Too many requests. Wait a minute and reload the page",
-      "invalid_export_format": "Unknown export format"
+      "invalid_export_format": "Unknown export format",
+      "raffle_unpublished": "The raffle is hidden. Publish it first (deciding on missed payments), then freeze"
     },
     "publicNumbers": {
       "kicker": "Raffle numbers",

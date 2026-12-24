@@ -211,8 +211,7 @@ export const RAFFLE_ERROR_CODES = [
   'unknown_payment_method',
   'invalid_auto_freeze_minutes',
   'invalid_max_tickets_per_user',
-  'pii_encryption_key_missing',
-  'profile_storage_unavailable',
+  'raffle_unpublished',
   'catch_up_choice_required',
   'numbers_not_published',
   'rate_limited',
@@ -340,4 +339,27 @@ export async function verifyNumbersHash(
   } catch {
     return null;
   }
+}
+
+// --- Завершение и лимит билетов -------------------------------------------------------
+
+/** Итог `complete`: перенесено/сгорело и отдельно — сгоревшие сверх лимита цели. */
+export function completionMessage(
+  result: { moved: number; burned: number; burned_over_cap?: number },
+  t: TFunction,
+): string {
+  const overCap = result.burned_over_cap ?? 0;
+  const base = t('admin.raffles.completed', { moved: result.moved, burned: result.burned });
+  return overCap > 0 ? `${base} ${t('admin.raffles.completedOverCap', { count: overCap })}` : base;
+}
+
+/** Начисление при исчерпанном лимите: платёж учтён (`active`, порог есть), билетов 0. */
+export function isCapReachedAward(award: {
+  status: string;
+  tickets_count: number;
+  threshold_min_kopeks: number | null;
+}): boolean {
+  return (
+    award.status === 'active' && award.tickets_count === 0 && award.threshold_min_kopeks != null
+  );
 }

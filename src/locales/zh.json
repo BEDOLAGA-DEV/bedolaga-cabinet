@@ -8117,7 +8117,7 @@
         "consentPageLink": "在系统页面中编辑",
         "accrual": "奖券发放",
         "countRecurrent": "自动扣款发放奖券",
-        "countRecurrentHint": "支付服务商的自动扣款（Platega SBP、Lava、Cashera、CisPay、HOT Pay、YooKassa 已保存的银行卡）",
+        "countRecurrentHint": "支付服务商的自动扣款（Platega SBP、Lava、Cashera、CisPay、HOT Pay、Tribute、YooKassa 已保存的银行卡）；订阅的首次付款始终计入",
         "maxTicketsPerUser": "每位参与者的奖券上限",
         "maxTicketsUnlimited": "无上限",
         "maxTicketsPerUserHint": "留空表示无上限。范围 1 到 1 000 000。降低上限不会收回已发放的奖券。",
@@ -8252,14 +8252,16 @@
           "admin": "管理员决定",
           "payment_refund": "付款退款",
           "payment_disputed": "付款争议"
-        }
+        },
+        "capReached": "已达上限"
       },
       "draw": {
         "snapshot": "冻结",
         "notFrozen": "号码尚未分配",
         "frozen": "已冻结。号码：{{count}}，排除参与者：{{excluded}}",
         "unfrozen": "抽奖已解冻",
-        "liveHint": "直播面板在没有菜单的单独标签页中打开，可以展示给观众。"
+        "liveHint": "直播面板在没有菜单的单独标签页中打开，可以展示给观众。",
+        "unpublishedFreeze": "抽奖已隐藏：只有发布后才能冻结。自动冻结也会跳过它。"
       },
       "winners": {
         "title": "中奖者",
@@ -8370,12 +8372,12 @@
         "noHint": "不发放——这段时间无论现在还是冻结时都不会发放奖券。"
       },
       "notices": {
-        "piiKeyTitle": "参与者表单无法保存",
-        "piiKeyProfile": "服务器未设置表单加密密钥。参与者无法保存表单，带表单的抽奖也无法发布。请在服务器设置中配置该变量：",
-        "piiKeyNoProfile": "服务器未设置表单加密密钥。此抽奖不需要表单，但已发布的抽奖无法再启用表单。服务器设置变量：",
+        "piiKeyTitle": "表单加密密钥加载失败",
         "missedWhileUnpublished_other": "抽奖隐藏期间收到了 {{count}} 笔未发放奖券的付款。发布时可以决定是否为其发放。",
-        "accrualGaps": "不发放奖券的时段："
-      }
+        "accrualGaps": "不发放奖券的时段：",
+        "piiKeyFailed": "机器人无法从数据库读取表单密钥——参与者表单目前无法保存或打开。请检查数据库连接和机器人日志。"
+      },
+      "completedOverCap_other": "其中 {{count}} 张奖券作废：超出了下一期抽奖的奖券上限。"
     }
   },
   "adminUpdates": {
@@ -10600,8 +10602,7 @@
         "disabled": "此字段当前未使用",
         "unknown_field": "未知字段",
         "channel_disabled": "此联系方式不可用"
-      },
-      "storageUnavailable": "表单暂时无法保存。请稍后再试——您的奖券不会丢失。"
+      }
     },
     "errors": {
       "raffle_not_found": "未找到抽奖",
@@ -10663,12 +10664,11 @@
       "generic": "错误：{{code}}",
       "unknown": "出现问题，请重试",
       "invalid_max_tickets_per_user": "奖券上限须为 1 到 1 000 000 的整数，或留空",
-      "pii_encryption_key_missing": "服务器未设置表单加密密钥 RAFFLE_PII_ENCRYPTION_KEY。在服务器设置中配置之前，带表单的抽奖无法发布",
-      "profile_storage_unavailable": "表单暂时无法保存，请稍后再试",
       "catch_up_choice_required": "请决定是否为抽奖隐藏期间收到的付款发放奖券",
       "numbers_not_published": "号码列表未公布",
       "rate_limited": "请求过多。请稍等一分钟后刷新页面",
-      "invalid_export_format": "未知的导出格式"
+      "invalid_export_format": "未知的导出格式",
+      "raffle_unpublished": "抽奖已隐藏。请先发布（并决定如何处理遗漏的付款），再进行冻结"
     },
     "publicNumbers": {
       "kicker": "抽奖号码",

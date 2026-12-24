@@ -7,12 +7,16 @@ import {
   validateForm,
 } from '@/components/raffles/admin/raffleForm';
 import type { AdminRaffleDetail } from '@/api/raffles';
+import type { TFunction } from 'i18next';
 import {
   catchUpChoiceFromError,
+  completionMessage,
   diffFields,
   formatRubles,
+  isCapReachedAward,
   isFieldEditable,
   numbersHashInput,
+  raffleErrorMessage,
   parseThresholdRows,
   raffleBannerDismissKey,
   rublesToKopeks,
@@ -108,7 +112,7 @@ describe('обратная публикация: выбор догонки', () 
   });
 
   it('другие ошибки и не-axios — null', () => {
-    expect(catchUpChoiceFromError(err({ code: 'pii_encryption_key_missing' }))).toBeNull();
+    expect(catchUpChoiceFromError(err({ code: 'raffle_unpublished' }))).toBeNull();
     expect(catchUpChoiceFromError(err('catch_up_choice_required'))).toBeNull();
     expect(catchUpChoiceFromError(new Error('x'))).toBeNull();
   });
@@ -147,7 +151,6 @@ describe('форма розыгрыша: автосписания и лимит 
       title_i18n: { ru: 'Р' },
       description_i18n: {},
       rules_i18n: {},
-      pd_consent_text_i18n: { ru: 'старое' },
       banner_media_path: null,
       accrual_starts_at: '2027-01-01T00:00:00Z',
       accrual_ends_at: '2027-01-10T00:00:00Z',
@@ -207,5 +210,43 @@ describe('баннер на главной', () => {
   it('ключ скрытия различает статус розыгрыша', () => {
     expect(raffleBannerDismissKey(3, 'active')).toBe('3:active');
     expect(raffleBannerDismissKey(3, 'frozen')).not.toBe(raffleBannerDismissKey(3, 'active'));
+  });
+});
+
+describe('второй круг решений владельца', () => {
+  const t = ((key: string, opts?: Record<string, unknown>) =>
+    opts ? `${key}${JSON.stringify(opts)}` : key) as unknown as TFunction;
+
+  it('итог завершения показывает сгоревшие сверх лимита цели только когда они есть', () => {
+    expect(completionMessage({ moved: 5, burned: 2, burned_over_cap: 0 }, t)).toBe(
+      'admin.raffles.completed{"moved":5,"burned":2}',
+    );
+    expect(completionMessage({ moved: 5, burned: 2 }, t)).not.toContain('completedOverCap');
+    expect(completionMessage({ moved: 5, burned: 3, burned_over_cap: 2 }, t)).toBe(
+      'admin.raffles.completed{"moved":5,"burned":3} admin.raffles.completedOverCap{"count":2}',
+    );
+  });
+
+  it('«лимит исчерпан» — активное начисление с порогом и без билетов', () => {
+    expect(
+      isCapReachedAward({ status: 'active', tickets_count: 0, threshold_min_kopeks: 50000 }),
+    ).toBe(true);
+    expect(
+      isCapReachedAward({ status: 'active', tickets_count: 0, threshold_min_kopeks: null }),
+    ).toBe(false);
+    expect(
+      isCapReachedAward({ status: 'late', tickets_count: 0, threshold_min_kopeks: 50000 }),
+    ).toBe(false);
+    expect(
+      isCapReachedAward({ status: 'active', tickets_count: 2, threshold_min_kopeks: 50000 }),
+    ).toBe(false);
+  });
+
+  it('заморозка скрытого розыгрыша — свой текст ошибки', () => {
+    const err = {
+      isAxiosError: true,
+      response: { status: 409, data: { detail: { code: 'raffle_unpublished' } } },
+    };
+    expect(raffleErrorMessage(err, t)).toBe('raffle.errors.raffle_unpublished');
   });
 });

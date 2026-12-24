@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PlatformProvider } from '@/platform/PlatformProvider';
@@ -25,7 +25,6 @@ const profile = (over: Record<string, unknown> = {}) => ({
   exists: true,
   pd_consent_at: '2026-12-01T00:00:00Z',
   pd_consent_text: '<p>Согласие со страницы</p>',
-  storage_available: true,
   raffles_rules: [
     { raffle_id: 3, title: 'R', accepted_at: null, pd_consent_text: '<p>Старое</p>' },
   ],
@@ -43,7 +42,7 @@ function renderForm() {
   );
 }
 
-describe('анкета участника: согласие и хранилище', () => {
+describe('анкета участника: текст согласия', () => {
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
@@ -65,26 +64,5 @@ describe('анкета участника: согласие и хранилищ�
     );
     renderForm();
     expect(await screen.findByText('raffle.profile.consentDefault')).toBeTruthy();
-  });
-
-  it('storage_available: false — пометка и сохранение недоступно', async () => {
-    api.getProfile.mockResolvedValue(profile({ storage_available: false }));
-    renderForm();
-    expect(await screen.findByText('raffle.profile.storageUnavailable')).toBeTruthy();
-    const save = screen.getByText('raffle.profile.save') as HTMLButtonElement;
-    expect(save.disabled).toBe(true);
-  });
-
-  it('503 profile_storage_unavailable — понятное сообщение', async () => {
-    api.getProfile.mockResolvedValue(profile());
-    api.saveProfile.mockRejectedValue({
-      isAxiosError: true,
-      response: { status: 503, data: { detail: { code: 'profile_storage_unavailable' } } },
-    });
-    renderForm();
-    fireEvent.click(await screen.findByText('raffle.profile.save'));
-    await waitFor(() =>
-      expect(screen.getByText('raffle.errors.profile_storage_unavailable')).toBeTruthy(),
-    );
   });
 });

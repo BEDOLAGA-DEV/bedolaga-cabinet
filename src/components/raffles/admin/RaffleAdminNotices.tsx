@@ -5,11 +5,12 @@ import { formatDateTime } from '@/utils/raffle';
 
 type NoticeFields = Pick<
   AdminRaffleDetail,
-  'pii_encryption_ready' | 'profile_mode' | 'missed_while_unpublished' | 'accrual_gaps'
+  'pii_encryption_ready' | 'missed_while_unpublished' | 'accrual_gaps'
 >;
 
 /**
- * Предупреждения карточки розыгрыша: нет ключа шифрования анкет, платежи,
+ * Предупреждения карточки розыгрыша: ключи шифрования анкет не загрузились
+ * (ключ бот создаёт сам; `false` — только сбой чтения БД), платежи,
  * пропущенные за время снятия с публикации, и окна без начисления.
  */
 export function RaffleAdminNotices({ raffle }: { raffle: NoticeFields }) {
@@ -29,14 +30,7 @@ export function RaffleAdminNotices({ raffle }: { raffle: NoticeFields }) {
           <WarningIcon className="mt-0.5 h-5 w-5 shrink-0 text-warning-400" />
           <div className="space-y-1 text-sm">
             <p className="font-medium text-dark-50">{t('admin.raffles.notices.piiKeyTitle')}</p>
-            <p className="text-dark-300">
-              {t(
-                raffle.profile_mode === 'none'
-                  ? 'admin.raffles.notices.piiKeyNoProfile'
-                  : 'admin.raffles.notices.piiKeyProfile',
-              )}
-            </p>
-            <code className="block text-xs text-dark-400">RAFFLE_PII_ENCRYPTION_KEY</code>
+            <p className="text-dark-300">{t('admin.raffles.notices.piiKeyFailed')}</p>
           </div>
         </div>
       )}
