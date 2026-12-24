@@ -888,7 +888,9 @@ export default function PurchaseSuccess() {
         setTariffChoice(false);
         setActivationError(getLocalizedApiErrorMessage(err, t('landing.activationFailed'), t));
         // Credited to an existing account: reload the status to show the sign-in screen.
-        if (getApiErrorCode(err) === 'account_login_required') void refetch();
+        // Refunded in full: the purchase is closed, the activate button must go.
+        const code = getApiErrorCode(err);
+        if (code === 'account_login_required' || code === 'purchase_refunded') void refetch();
       } finally {
         activatingRef.current = false;
         setIsActivating(false);
