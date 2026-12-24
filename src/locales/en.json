@@ -694,7 +694,13 @@
       "addonsNotice": "Extra devices and traffic packages do not carry over. Switching resets registered devices.",
       "totalNow": "Pay now",
       "balanceAfter": "Balance after switching: {{amount}}",
-      "confirm": "Confirm plan change"
+      "confirm": "Confirm plan change",
+      "limitsAfter": "Limits after the switch",
+      "keptTraffic": "including {{gb}} GB purchased",
+      "keptDevices": "including purchased: {{devices}}",
+      "fewerDevices": "Fewer devices: {{from}} now, {{to}} after the switch.",
+      "addonsKept": "Purchased traffic and devices move to the new plan; traffic stays valid until its own expiry. Switching resets registered devices.",
+      "extraDevicesLater": "Purchased devices are included in the price from the next renewal."
     },
     "switchTraffic": {
       "title": "Change Traffic",
@@ -10597,7 +10603,9 @@
     "auth043": "This email address cannot be used for a purchase",
     "auth044": "This email address cannot be used to receive a gift",
     "auth045": "Linking is temporarily unavailable. Try again later.",
-    "auth046": "The code is wrong or expired. Start linking again."
+    "auth046": "The code is wrong or expired. Start linking again.",
+    "purchaseRefunded": "The payment was refunded, so this purchase or gift can no longer be activated.",
+    "switchTermsChanged": "The switch terms have changed. Check the new amount and limits, then confirm again."
   },
   "apiResults": {
     "emptyNode": "Empty node",

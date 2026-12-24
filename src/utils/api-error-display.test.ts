@@ -176,3 +176,17 @@ it('uses fallback for empty detail or message while preserving nonempty unknown 
     '  Provider text  ',
   );
 });
+
+it('explains in every language that a refunded purchase cannot be activated', async () => {
+  const refunded = error({ code: 'purchase_refunded', message: 'raw backend text' });
+  const texts = await Promise.all(
+    ['en', 'ru', 'fa', 'zh'].map(async (language) => {
+      const translation = (await import(`../locales/${language}.json`)).default;
+      const i18n = createInstance();
+      await i18n.init({ lng: language, resources: { [language]: { translation } } });
+      return getLocalizedApiErrorMessage(refunded, '', i18n.t);
+    }),
+  );
+  expect(texts).not.toContain('raw backend text');
+  expect(new Set(texts).size).toBe(4);
+});

@@ -647,7 +647,13 @@
       "confirm": "确认更换套餐",
       "preview": "预览",
       "switched": "套餐已更换",
-      "notEnoughBalance": "余额不足"
+      "notEnoughBalance": "余额不足",
+      "limitsAfter": "更换后的限额",
+      "keptTraffic": "其中已购 {{gb}} GB",
+      "keptDevices": "其中已购：{{devices}}",
+      "fewerDevices": "设备数量将减少：当前 {{from}} 台，更换后 {{to}} 台。",
+      "addonsKept": "已购买的流量和设备名额会转到新套餐，流量在其自身有效期内继续有效。更换时将重置已绑定设备。",
+      "extraDevicesLater": "已购设备将从下次续订起计入价格。"
     },
     "promoGroup": {
       "yourGroup": "您的组：{{name}}",
@@ -10462,7 +10468,9 @@
     "auth043": "此邮箱地址不能用于购买",
     "auth044": "此邮箱地址不能用于接收礼物",
     "auth045": "绑定暂时不可用，请稍后再试。",
-    "auth046": "代码错误或已过期。请重新开始绑定。"
+    "auth046": "代码错误或已过期。请重新开始绑定。",
+    "purchaseRefunded": "付款已退还，此购买或礼物无法再激活。",
+    "switchTermsChanged": "更换条件已变化。请核对新的金额和限额后再次确认。"
   },
   "apiResults": {
     "emptyNode": "空节点",

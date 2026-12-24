@@ -928,6 +928,14 @@ export const subscriptionApi = {
     base_upgrade_cost_kopeks?: number;
     discount_percent?: number;
     discount_kopeks?: number;
+    /** Лимиты после смены с перенесёнными докупками; старый бэкенд их не присылает. */
+    new_traffic_limit_gb?: number;
+    kept_traffic_gb?: number;
+    current_device_limit?: number;
+    new_device_limit?: number;
+    extra_devices?: number;
+    /** Доля доп. устройств в доплате; 0 — войдут в цену со следующего продления. */
+    extra_devices_cost_kopeks?: number;
   }> => {
     const response = await apiClient.post(
       '/cabinet/subscription/tariff/switch/preview',
@@ -939,6 +947,8 @@ export const subscriptionApi = {
   switchTariff: async (
     tariffId: number,
     subscriptionId?: number,
+    /** Условия, которые человек видел: бот откажет, если они успели измениться. */
+    shown?: { upgradeCostKopeks: number; deviceLimit?: number },
   ): Promise<{
     success: boolean;
     message: string;
@@ -953,7 +963,13 @@ export const subscriptionApi = {
     const response = await apiClient.post(
       '/cabinet/subscription/tariff/switch',
       ...bodyWithSubId(
-        { tariff_id: tariffId, period_days: 30, yandex_cid: getYandexCid() || undefined },
+        {
+          tariff_id: tariffId,
+          period_days: 30,
+          yandex_cid: getYandexCid() || undefined,
+          expected_upgrade_cost_kopeks: shown?.upgradeCostKopeks,
+          expected_device_limit: shown?.deviceLimit,
+        },
         subscriptionId,
       ),
     );

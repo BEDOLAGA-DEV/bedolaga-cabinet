@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { subscriptionApi } from '../../../api/subscription';
+import { getApiErrorCode } from '../../../utils/api-error';
 import { getErrorMessage } from '../../../utils/subscriptionHelpers';
 import { useCurrency } from '../../../hooks/useCurrency';
 import { usePromoDiscount } from '../../../hooks/usePromoDiscount';
@@ -102,7 +103,15 @@ export function SwitchTariffSheet({
   });
 
   const switchMutation = useMutation({
-    mutationFn: (id: number) => subscriptionApi.switchTariff(id, subscriptionId),
+    mutationFn: (id: number) =>
+      subscriptionApi.switchTariff(
+        id,
+        subscriptionId,
+        switchPreview && {
+          upgradeCostKopeks: switchPreview.upgrade_cost_kopeks,
+          deviceLimit: switchPreview.new_device_limit,
+        },
+      ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['subscription', subscriptionId] });
       queryClient.invalidateQueries({ queryKey: ['purchase-options', subscriptionId] });
@@ -112,6 +121,11 @@ export function SwitchTariffSheet({
       navigate('/subscriptions', { replace: true });
     },
     onError: (error: unknown) => {
+      // Цена или лимиты изменились, пока экран был открыт: показываем новые.
+      if (getApiErrorCode(error) === 'switch_terms_changed') {
+        void refetch();
+        return;
+      }
       // Backend signal: this subscription can't be switched (it lapsed, or it's
       // a trial). Hand the selected tariff back to the parent so it opens the
       // regular purchase form instead.
@@ -135,6 +149,17 @@ export function SwitchTariffSheet({
   const dailyQuote = target ? dailyPriceQuote(target, applyPromoDiscount) : null;
   const targetIsDaily = Boolean(target?.is_daily);
   const periodicSwitch = subscription && !subscription.is_daily && !targetIsDaily;
+  // Точные лимиты считает бэкенд; без них (старый бот) — лимиты самого тарифа.
+  const keepsAddons = switchPreview?.new_device_limit !== undefined;
+  const trafficAfter = switchPreview?.new_traffic_limit_gb ?? target?.traffic_limit_gb;
+  const devicesAfter = switchPreview?.new_device_limit ?? target?.device_limit;
+  const keptTraffic = switchPreview?.kept_traffic_gb ?? 0;
+  const extraDevices = switchPreview?.extra_devices ?? 0;
+  const devicesShrink =
+    keepsAddons &&
+    devicesAfter !== undefined &&
+    devicesAfter > 0 &&
+    (switchPreview?.current_device_limit ?? 0) > devicesAfter;
 
   return (
     <section
@@ -192,18 +217,32 @@ export function SwitchTariffSheet({
                 {switchPreview.new_tariff_name}
               </dd>
             </div>
-            {target && (
+            {trafficAfter !== undefined && devicesAfter !== undefined && (
               <div className="flex justify-between gap-3">
                 <dt className="text-sm text-dark-400">
-                  {t('subscription.switchTariff.newLimits')}
+                  {t(
+                    keepsAddons
+                      ? 'subscription.switchTariff.limitsAfter'
+                      : 'subscription.switchTariff.newLimits',
+                  )}
                 </dt>
                 <dd className="min-w-0 space-y-1 text-end text-sm text-dark-100">
-                  <div>{tariffTrafficLabel(target.traffic_limit_gb, t)}</div>
+                  <div>{tariffTrafficLabel(trafficAfter, t)}</div>
+                  {keptTraffic > 0 && trafficAfter !== 0 && (
+                    <div className="text-xs text-dark-400">
+                      {t('subscription.switchTariff.keptTraffic', { gb: keptTraffic })}
+                    </div>
+                  )}
                   <div>
-                    {target.device_limit === 0
+                    {devicesAfter === 0
                       ? t('lite.tariff.unlimitedDevices')
-                      : t('subscription.devices', { count: target.device_limit })}
+                      : t('subscription.devices', { count: devicesAfter })}
                   </div>
+                  {extraDevices > 0 && (
+                    <div className="text-xs text-dark-400">
+                      {t('subscription.switchTariff.keptDevices', { devices: extraDevices })}
+                    </div>
+                  )}
                 </dd>
               </div>
             )}
@@ -242,8 +281,23 @@ export function SwitchTariffSheet({
               </strong>
             </p>
           )}
+          {devicesShrink && (
+            <p className="text-sm text-warning-400">
+              {t('subscription.switchTariff.fewerDevices', {
+                from: switchPreview.current_device_limit,
+                to: devicesAfter,
+              })}
+            </p>
+          )}
           <p className="text-xs leading-relaxed text-dark-400">
-            {t('subscription.switchTariff.addonsNotice')}
+            {t(
+              keepsAddons
+                ? 'subscription.switchTariff.addonsKept'
+                : 'subscription.switchTariff.addonsNotice',
+            )}
+            {extraDevices > 0 &&
+              switchPreview.extra_devices_cost_kopeks === 0 &&
+              ` ${t('subscription.switchTariff.extraDevicesLater')}`}
           </p>
 
           <div className="flex items-start justify-between gap-3 border-t border-dark-700/50 pt-3">
