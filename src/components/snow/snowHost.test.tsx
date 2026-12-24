@@ -133,3 +133,9 @@ it('ошибка сохранения видна, переключатель н�
   expect(await screen.findByRole('alert')).toBeTruthy();
   expect(toggle().getAttribute('aria-checked')).toBe('false');
 });
+
+it('настоящий слой без нужных API браузера ничего не рисует и не падает', async () => {
+  const { default: RealLayer } = await vi.importActual<typeof import('./SnowLayer')>('./SnowLayer');
+  render(<RealLayer falling />);
+  expect(document.querySelector('[data-snow-layer]')).toBeNull();
+});

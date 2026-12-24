@@ -35,9 +35,9 @@ export function flakeBudget(
   height: number,
   device: { compact: boolean; weak: boolean },
 ): number {
-  const perPixel = device.compact ? 1 / 6000 : 1 / 11000;
-  const count = Math.min(device.compact ? 64 : 150, width * height * perPixel);
-  return Math.max(14, Math.round(device.weak ? count * 0.55 : count));
+  const perPixel = device.compact ? 1 / 12000 : 1 / 22000;
+  const count = Math.min(device.compact ? 32 : 75, width * height * perPixel);
+  return Math.max(10, Math.round(device.weak ? count * 0.55 : count));
 }
 
 export function createFlake(

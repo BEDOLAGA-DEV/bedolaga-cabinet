@@ -14,8 +14,10 @@ const MAX_STEP = 1.9;
 const GROWTH_SECONDS = 24;
 /** Сколько секунд смахнутое место остаётся голым, прежде чем снова заметёт. */
 const BARE_SECONDS = 2.5;
-/** Сдвиг меньше этого не стоит перерисовки. */
-const VISIBLE_CHANGE = 0.02;
+/** Пока ни одна колонка не ушла от нарисованного дальше, перерисовывать нечего. */
+const VISIBLE_CHANGE = 0.15;
+/** Столько секунд без видимых перемен — сугроб полон, считать его больше не нужно. */
+const SETTLE_SECONDS = 8;
 
 export type RandomSource = () => number;
 
@@ -28,8 +30,21 @@ export interface SnowPile {
   capacity: Float32Array;
   /** Сколько секунд колонка ещё не принимает снег. */
   bare: Float32Array;
-  /** Форма изменилась — контур нужно построить заново. */
+  /** Высоты, которые сейчас нарисованы. */
+  drawn: Float32Array;
+  /** Форма заметно изменилась — нарисовать заново. */
   dirty: boolean;
+  /** Сколько секунд форма не меняется. */
+  quiet: number;
+  /** Полон: не растёт и не принимает снежинки, пока его не смахнут. */
+  settled: boolean;
+  waves: Wave[];
+}
+
+interface Wave {
+  length: number;
+  phase: number;
+  weight: number;
 }
 
 export interface FallenSnow {
@@ -53,19 +68,23 @@ export function cornerDrop(x: number, width: number, radius: number): number {
   return radius - Math.sqrt(Math.max(0, radius * radius - dx * dx));
 }
 
+function randomWaves(random: RandomSource): Wave[] {
+  return [
+    { length: 260 + random() * 220, phase: random() * Math.PI * 2, weight: 0.27 },
+    { length: 96 + random() * 60, phase: random() * Math.PI * 2, weight: 0.17 },
+    { length: 38 + random() * 18, phase: random() * Math.PI * 2, weight: 0.05 },
+  ];
+}
+
 export function createPile(
   width: number,
   radius: number,
   maxHeight: number,
   random: RandomSource = Math.random,
+  waves: Wave[] = randomWaves(random),
 ): SnowPile {
   const count = Math.max(2, Math.floor(width / COLUMN_WIDTH) + 1);
   const capacity = new Float32Array(count);
-  const wave = [
-    { length: 260 + random() * 220, phase: random() * Math.PI * 2, weight: 0.27 },
-    { length: 96 + random() * 60, phase: random() * Math.PI * 2, weight: 0.17 },
-    { length: 38 + random() * 18, phase: random() * Math.PI * 2, weight: 0.05 },
-  ];
   // На скруглении снег не держится: у прямого угла завал короткий, у круглого — по радиусу.
   const slideFrom = radius * 0.3;
   const slideTo = Math.max(10, radius * 1.4);
@@ -73,7 +92,7 @@ export function createPile(
   for (let i = 0; i < count; i++) {
     const x = i * COLUMN_WIDTH;
     let level = 0.55 + (random() - 0.5) * 0.03;
-    for (const { length, phase, weight } of wave) {
+    for (const { length, phase, weight } of waves) {
       level += Math.sin((x / length) * Math.PI * 2 + phase) * weight;
     }
     const fromEdge = Math.max(0, Math.min(x, width - x));
@@ -87,7 +106,11 @@ export function createPile(
     heights: new Float32Array(count),
     capacity,
     bare: new Float32Array(count),
+    drawn: new Float32Array(count),
     dirty: true,
+    quiet: 0,
+    settled: false,
+    waves,
   };
 }
 
@@ -99,7 +122,7 @@ export function resizePile(
   maxHeight: number,
   random: RandomSource = Math.random,
 ): SnowPile {
-  const next = createPile(width, radius, maxHeight, random);
+  const next = createPile(width, radius, maxHeight, random, pile.waves);
   for (let i = 0; i < next.heights.length; i++) {
     const x = (i * COLUMN_WIDTH * pile.width) / Math.max(1, width);
     next.heights[i] = Math.min(next.capacity[i], heightAt(pile, x));
@@ -125,7 +148,6 @@ function relax(pile: SnowPile): void {
       const moved = (difference - Math.sign(difference) * MAX_STEP) / 2;
       heights[i] -= moved;
       heights[i - 1] += moved;
-      pile.dirty = true;
     }
   }
   for (let i = 0; i < heights.length; i++) {
@@ -135,32 +157,49 @@ function relax(pile: SnowPile): void {
 
 /** Снег идёт `seconds` секунд: заметает до ёмкости и сползает с крутых мест. */
 export function growPile(pile: SnowPile, seconds: number): void {
-  const { heights, capacity, bare } = pile;
+  if (pile.settled) return;
+  const { heights, capacity, bare, drawn } = pile;
   const share = 1 - Math.exp(-seconds / GROWTH_SECONDS);
-  let change = 0;
+  let waiting = false;
   for (let i = 0; i < heights.length; i++) {
     if (bare[i] > 0) {
       bare[i] = Math.max(0, bare[i] - seconds);
+      waiting = true;
       continue;
     }
-    const added = (capacity[i] - heights[i]) * share;
-    heights[i] += added;
-    change = Math.max(change, Math.abs(added));
+    heights[i] += (capacity[i] - heights[i]) * share;
   }
-  if (change > VISIBLE_CHANGE) pile.dirty = true;
   relax(pile);
+
+  if (heights.some((height, i) => Math.abs(height - drawn[i]) > VISIBLE_CHANGE)) pile.dirty = true;
+  pile.quiet = waiting || pile.dirty ? 0 : pile.quiet + seconds;
+  if (pile.quiet >= SETTLE_SECONDS) pile.settled = true;
 }
 
-/** Снежинка легла в точку x: небольшой бугорок, но не выше чуть больше ёмкости. */
+/** Сразу наметённый сугроб — для устройств, где снег не анимируется. */
+export function fillPile(pile: SnowPile): void {
+  pile.heights.set(pile.capacity);
+  pile.bare.fill(0);
+  for (let pass = 0; pass < 4; pass++) relax(pile);
+  pile.settled = true;
+  pile.dirty = true;
+}
+
+/** Текущая форма нарисована. */
+export function markDrawn(pile: SnowPile): void {
+  pile.drawn.set(pile.heights);
+  pile.dirty = false;
+}
+
+/** Снежинка легла в точку x: небольшой бугорок, но не выше ёмкости. */
 export function landFlake(pile: SnowPile, x: number, size: number): void {
+  if (pile.settled) return;
   const center = Math.round(x / COLUMN_WIDTH);
   for (let i = center - 3; i <= center + 3; i++) {
     if (i < 0 || i >= pile.heights.length || pile.bare[i] > 0) continue;
     const added = size * 0.16 * (1 - Math.abs(i - center) / 4);
-    const limit = pile.capacity[i] * 1.15;
-    if (pile.heights[i] >= limit) continue;
-    pile.heights[i] = Math.min(limit, pile.heights[i] + added);
-    pile.dirty = true;
+    if (pile.heights[i] >= pile.capacity[i]) continue;
+    pile.heights[i] = Math.min(pile.capacity[i], pile.heights[i] + added);
   }
 }
 
@@ -187,6 +226,8 @@ export function brushPile(
     if (amount < 0.15) continue;
     pile.heights[i] = height - amount;
     pile.dirty = true;
+    pile.settled = false;
+    pile.quiet = 0;
     fallen.push({ x: columnX, height, amount });
   }
   return fallen;

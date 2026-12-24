@@ -8,7 +8,7 @@ describe('снежинки', () => {
     const weakPhone = flakeBudget(390, 844, { compact: true, weak: true });
     expect(phone).toBeLessThan(desktop);
     expect(weakPhone).toBeLessThan(phone);
-    expect(flakeBudget(7680, 4320, { compact: false, weak: false })).toBeLessThanOrEqual(150);
+    expect(flakeBudget(7680, 4320, { compact: false, weak: false })).toBeLessThanOrEqual(75);
   });
 
   it('падает вниз и не пропадает за боковым краем', () => {

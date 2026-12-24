@@ -5,10 +5,12 @@ import {
   COLUMN_WIDTH,
   cornerDrop,
   createPile,
+  fillPile,
   growPile,
   headroomAbove,
   heightAt,
   landFlake,
+  markDrawn,
   resizePile,
   type SnowPile,
 } from './snowPile';
@@ -74,7 +76,7 @@ describe('снег копится', () => {
   it('снежинки не растят сугроб без предела', () => {
     const pile = make();
     for (let i = 0; i < 5000; i++) landFlake(pile, 200, 4);
-    expect(Math.max(...pile.heights)).toBeLessThanOrEqual(MAX * 1.15 + 0.001);
+    expect(Math.max(...pile.heights)).toBeLessThanOrEqual(MAX + 0.001);
   });
 
   it('новая ширина карточки сохраняет наметённое', () => {
@@ -83,6 +85,57 @@ describe('снег копится', () => {
     const wider = resizePile(pile, 800, 16, MAX, seeded(3));
     expect(wider.heights.length).toBe(800 / COLUMN_WIDTH + 1);
     expect(total(wider)).toBeGreaterThan(total(pile));
+  });
+});
+
+describe('полный сугроб не требует работы', () => {
+  it('со временем замирает: не меняется и не просит перерисовки', () => {
+    const pile = make();
+    for (let i = 0; i < 3000 && !pile.settled; i++) {
+      growPile(pile, 0.1);
+      if (pile.dirty) markDrawn(pile);
+    }
+    expect(pile.settled).toBe(true);
+    expect(pile.dirty).toBe(false);
+    const before = [...pile.heights];
+    growPile(pile, 10);
+    landFlake(pile, 200, 4);
+    expect([...pile.heights]).toEqual(before);
+    expect(pile.dirty).toBe(false);
+  });
+
+  it('пока растёт, перерисовывается куда реже, чем пересчитывается', () => {
+    const pile = make();
+    markDrawn(pile);
+    let redraws = 0;
+    for (let i = 0; i < 1200; i++) {
+      growPile(pile, 0.1);
+      if (!pile.dirty) continue;
+      redraws++;
+      markDrawn(pile);
+    }
+    expect(redraws).toBeGreaterThan(10);
+    expect(redraws).toBeLessThan(120);
+  });
+
+  it('смахнули — снова растёт', () => {
+    const pile = make();
+    fillPile(pile);
+    markDrawn(pile);
+    expect(pile.settled).toBe(true);
+    brushPile(pile, 200, 20, seeded());
+    expect(pile.settled).toBe(false);
+    expect(pile.dirty).toBe(true);
+    snowFor(pile, 60);
+    expect(heightAt(pile, 200)).toBeGreaterThan(2);
+  });
+
+  it('готовый сугроб такой же высоты, как наметённый', () => {
+    const ready = make();
+    fillPile(ready);
+    const grown = make();
+    snowFor(grown, 200);
+    expect(Math.abs(total(ready) - total(grown)) / total(grown)).toBeLessThan(0.15);
   });
 });
 

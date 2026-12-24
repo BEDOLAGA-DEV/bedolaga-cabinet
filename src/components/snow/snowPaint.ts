@@ -72,13 +72,6 @@ export function createSprites(palette: SnowPalette): FlakeSprites {
   };
 }
 
-export interface PileShape {
-  scale: number;
-  snow: Path2D;
-  /** Две тонкие кромки, обе полупрозрачные: край снега мягкий, а не вырезанный. */
-  edges: Path2D[];
-}
-
 /** Контур сугроба: сверху — сглаженные колонки, снизу — край карточки с её скруглением. */
 function outline(pile: SnowPile, scale: number, grow: number): Path2D {
   const path = new Path2D();
@@ -111,10 +104,22 @@ function outline(pile: SnowPile, scale: number, grow: number): Path2D {
   return path;
 }
 
-export function shapePile(pile: SnowPile, scale: number): PileShape {
-  return {
-    scale,
-    snow: outline(pile, scale, 0),
-    edges: [outline(pile, scale, 1.6), outline(pile, scale, 0.7)],
-  };
+/** Рисует сугроб в координатах карточки: (0, 0) — её левый верхний угол. */
+export function drawPile(
+  ctx: CanvasRenderingContext2D,
+  pile: SnowPile,
+  scale: number,
+  maxHeight: number,
+  palette: SnowPalette,
+): void {
+  // Две тонкие полупрозрачные кромки: край снега мягкий, а не вырезанный.
+  ctx.fillStyle = palette.edge;
+  ctx.fill(outline(pile, scale, 1.6));
+  ctx.fill(outline(pile, scale, 0.7));
+  const gradient = ctx.createLinearGradient(0, -maxHeight, 0, 3);
+  gradient.addColorStop(0, palette.top);
+  gradient.addColorStop(0.35, palette.top);
+  gradient.addColorStop(1, palette.bottom);
+  ctx.fillStyle = gradient;
+  ctx.fill(outline(pile, scale, 0));
 }

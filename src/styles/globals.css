@@ -375,6 +375,8 @@
     @apply bg-champagne-200 font-sans text-champagne-900 antialiased;
     overscroll-behavior-y: contain;
     -webkit-overflow-scrolling: touch;
+    /* Как и в тёмной теме: слой сугробов растянут по body, а не по экрану. */
+    position: relative;
   }
 
   /* Light theme: swap dark palette → dynamic champagne palette from API.
