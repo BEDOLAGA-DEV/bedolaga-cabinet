@@ -460,7 +460,7 @@
       "WEEK": "بازنشانی هفتگی",
       "MONTH": "بازنشانی ماهانه",
       "MONTH_ROLLING": "بازنشانی هر ۳۰ روز",
-      "MONTH_PAID_PERIOD": "بازنشانی ماهانه از آغاز دورهٔ پرداخت"
+      "MONTH_PAID_PERIOD": "بازنشانی ماهانه از آغاز دورهٔ پرداخت‌شده"
     },
     "traffic": "ترافیک",
     "unlimited": "نامحدود",
@@ -4322,8 +4322,8 @@
       "resetModeMonthlyDesc": "بازنشانی هر ماه",
       "resetModeMonthRolling": "ماه متحرک",
       "resetModeMonthRollingDesc": "بازنشانی هر ۳۰ روز از اولین اتصال",
-      "resetModeMonthPaidPeriod": "ماه دوره پرداخت‌شده",
-      "resetModeMonthPaidPeriodDesc": "بازنشانی ماهانه از شروع دوره پرداخت‌شده",
+      "resetModeMonthPaidPeriod": "از آغاز دورهٔ پرداخت‌شده",
+      "resetModeMonthPaidPeriodDesc": "بازنشانی هر ماه در روز آغاز دورهٔ پرداخت‌شده",
       "resetModeNever": "هرگز",
       "resetModeNeverDesc": "ترافیک بازنشانی نمی‌شود",
       "cancelButton": "لغو",
@@ -5214,7 +5214,7 @@
           "deviceLimitHint": "حداکثر تعرفه: {{max}}",
           "removePackage": "حذف بسته",
           "purchasedExtra": "{{gb}} گیگ خریداری‌شده",
-          "panelCounter": "شمارنده پنل: {{gb}} گیگ",
+          "panelCounter": "شمارنده پنل: {{gb}} GB",
           "periodDays": "{{count}} روز",
           "noNodeUsage": "در این بازه ترافیکی روی نودها نبود",
           "deviceSince": "از {{date}}",

@@ -448,7 +448,7 @@
       "WEEK": "每周重置",
       "MONTH": "每月重置",
       "MONTH_ROLLING": "每30天重置",
-      "MONTH_PAID_PERIOD": "自付费周期开始每月重置"
+      "MONTH_PAID_PERIOD": "按付费周期起始日每月重置"
     },
     "traffic": "流量",
     "unlimited": "无限",
@@ -4347,8 +4347,8 @@
       "resetModeMonthlyDesc": "每月重置",
       "resetModeMonthRolling": "滚动月",
       "resetModeMonthRollingDesc": "从首次连接起每30天重置",
-      "resetModeMonthPaidPeriod": "付费周期月",
-      "resetModeMonthPaidPeriodDesc": "从付费周期开始起每月重置",
+      "resetModeMonthPaidPeriod": "按付费周期",
+      "resetModeMonthPaidPeriodDesc": "每月在付费周期开始的同一日期重置",
       "resetModeNever": "从不",
       "resetModeNeverDesc": "流量不重置",
       "cancelButton": "取消",
@@ -5158,7 +5158,7 @@
           "deviceLimitHint": "套餐上限：{{max}}",
           "removePackage": "移除流量包",
           "purchasedExtra": "已加购 {{gb}} GB",
-          "panelCounter": "面板计数器：{{gb}} GB",
+          "panelCounter": "面板已用流量：{{gb}} GB",
           "periodDays": "{{count}}天",
           "noNodeUsage": "该时段没有节点流量",
           "deviceSince": "自 {{date}}",
