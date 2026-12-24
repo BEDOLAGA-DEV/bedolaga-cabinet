@@ -5,6 +5,8 @@ import type { Surface } from './surfaceTracker';
 interface PileView {
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
+  /** Полоска, за которую снег берут рукой. */
+  hit: HTMLDivElement;
   pile: SnowPile;
   /** С чем нарисовано: другая ширина, запас по высоте или тема — рисовать заново. */
   look: string;
@@ -24,14 +26,23 @@ export class PileViews {
   private readonly views = new Map<SnowPile, PileView>();
   private readonly spare: PileView[] = [];
   private palette: SnowPalette;
+  private grabbable = true;
+  private readonly coarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
 
   constructor(
     private readonly pageLayer: HTMLElement,
     private readonly maxHeight: number,
     private readonly dpr: number,
     palette: SnowPalette,
+    private readonly onPress: (event: PointerEvent) => void,
   ) {
     this.palette = palette;
+  }
+
+  /** На слабом устройстве снег только лежит: полоски не должны перехватывать касания. */
+  setGrabbable(on: boolean): void {
+    this.grabbable = on;
+    for (const { hit } of this.views.values()) hit.style.pointerEvents = on ? 'auto' : 'none';
   }
 
   setPalette(palette: SnowPalette, surfaces: readonly Surface[]): void {
@@ -55,7 +66,10 @@ export class PileViews {
 
   dispose(): void {
     for (const [pile, view] of this.views) this.release(pile, view);
-    for (const { canvas } of this.spare) canvas.remove();
+    for (const { canvas, hit } of this.spare) {
+      canvas.remove();
+      hit.remove();
+    }
     this.spare.length = 0;
   }
 
@@ -70,13 +84,26 @@ export class PileViews {
       canvas.style.position = 'absolute';
       canvas.style.left = '0';
       canvas.style.top = '0';
-      view = { canvas, ctx, pile: surface.pile, look: '', place: '' };
+      const hit = document.createElement('div');
+      hit.dataset.snowGrab = '';
+      Object.assign(hit.style, {
+        position: 'absolute',
+        left: '0',
+        top: '0',
+        cursor: 'grab',
+        // Вверх-вниз палец листает страницу, вбок — катает снег.
+        touchAction: 'pan-y',
+      });
+      hit.addEventListener('pointerdown', this.onPress);
+      view = { canvas, ctx, hit, pile: surface.pile, look: '', place: '' };
     }
     view.pile = surface.pile;
     view.look = '';
     view.place = '';
-    if (!view.canvas.parentNode) this.pageLayer.appendChild(view.canvas);
+    if (!view.canvas.parentNode) this.pageLayer.append(view.canvas, view.hit);
     view.canvas.style.display = 'block';
+    view.hit.style.display = 'block';
+    view.hit.style.pointerEvents = this.grabbable ? 'auto' : 'none';
     this.views.set(surface.pile, view);
     return view;
   }
@@ -85,6 +112,7 @@ export class PileViews {
     this.views.delete(pile);
     if (this.spare.length < MAX_SPARE) {
       view.canvas.style.display = 'none';
+      view.hit.style.display = 'none';
       this.spare.push(view);
       return;
     }
@@ -92,6 +120,7 @@ export class PileViews {
     view.canvas.width = 0;
     view.canvas.height = 0;
     view.canvas.remove();
+    view.hit.remove();
   }
 
   private place(view: PileView, surface: Surface): void {
@@ -100,9 +129,16 @@ export class PileViews {
     const x = Math.round(surface.left);
     const y = Math.round(surface.top) - this.maxHeight - TOP_ROOM;
     const place = `translate(${x}px, ${y}px)`;
-    if (place === view.place) return;
-    view.place = place;
+    const reach = Math.max(4, Math.ceil(this.maxHeight * surface.scale));
+    const look = `${place}|${reach}|${Math.round(surface.pile.width)}`;
+    if (look === view.place) return;
+    view.place = look;
     view.canvas.style.transform = place;
+    // Полоска чуть заходит на карточку: под палец. Простое нажатие проходит сквозь неё.
+    const inside = this.coarse ? 10 : 2;
+    view.hit.style.transform = `translate(${x}px, ${Math.round(surface.top) - reach}px)`;
+    view.hit.style.width = `${Math.round(surface.pile.width)}px`;
+    view.hit.style.height = `${reach + inside}px`;
   }
 
   /** Насколько полоска заходит вниз: на скруглении угла снег лежит ниже края. */

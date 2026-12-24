@@ -6,14 +6,11 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 const api = vi.hoisted(() => ({
   getSnowEnabled: vi.fn(),
   updateSnowEnabled: vi.fn(),
-  getAnimationConfig: vi.fn(),
 }));
 vi.mock('@/api/branding', () => ({ brandingApi: api }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('./SnowLayer', () => ({
-  default: ({ falling }: { falling: boolean }) => (
-    <div data-testid="snow" data-falling={String(falling)} />
-  ),
+  default: () => <div data-testid="snow" />,
 }));
 
 import { SnowToggle } from '@/components/admin/SnowToggle';
@@ -60,9 +57,6 @@ beforeEach(() => {
   }));
   api.getSnowEnabled.mockReset().mockResolvedValue({ enabled: true });
   api.updateSnowEnabled.mockReset();
-  api.getAnimationConfig
-    .mockReset()
-    .mockResolvedValue({ enabled: true, type: 'aurora', settings: {}, opacity: 1, blur: 0 });
 });
 
 afterEach(() => {
@@ -80,7 +74,7 @@ it('по умолчанию снега нет', async () => {
 
 it('включённый снег идёт на страницах с фоном', async () => {
   show();
-  expect((await screen.findByTestId('snow')).dataset.falling).toBe('true');
+  expect(await screen.findByTestId('snow')).toBeTruthy();
 });
 
 it('на страницах без фона снега нет', async () => {
@@ -94,18 +88,6 @@ it('«меньше движения» убирает слой, в том чис�
   await screen.findByTestId('snow');
   act(() => setReducedMotion(true));
   expect(screen.queryByTestId('snow')).toBeNull();
-});
-
-it('при фоне «снегопад» второй снегопад не начинается, сугробы остаются', async () => {
-  api.getAnimationConfig.mockResolvedValue({
-    enabled: true,
-    type: 'snowfall',
-    settings: {},
-    opacity: 1,
-    blur: 0,
-  });
-  show();
-  await waitFor(() => expect(screen.getByTestId('snow').dataset.falling).toBe('false'));
 });
 
 it('переключатель сохраняет значение и сразу включает и выключает снег', async () => {
@@ -136,6 +118,6 @@ it('ошибка сохранения видна, переключатель н�
 
 it('настоящий слой без нужных API браузера ничего не рисует и не падает', async () => {
   const { default: RealLayer } = await vi.importActual<typeof import('./SnowLayer')>('./SnowLayer');
-  render(<RealLayer falling />);
+  render(<RealLayer />);
   expect(document.querySelector('[data-snow-layer]')).toBeNull();
 });

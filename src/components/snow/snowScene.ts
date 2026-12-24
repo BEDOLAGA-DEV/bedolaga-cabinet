@@ -3,7 +3,10 @@ import { canvasScale, lowerLevel, type SnowLevel } from './deviceLevel';
 import { FrameWatch, isSlowWindow } from './frameWatch';
 import { watchPageActivity } from './pageActivity';
 import { PileViews } from './pileViews';
+import { DARK_BALL, LIGHT_BALL } from './snowBallPaint';
+import type { Splash } from './snowBalls';
 import {
+  blowFlake,
   type Crumb,
   createCrumb,
   createFlake,
@@ -13,6 +16,7 @@ import {
   moveFlake,
 } from './snowFlakes';
 import { createSprites, DARK_PALETTE, type FlakeSprites, LIGHT_PALETTE } from './snowPaint';
+import { SnowHands } from './snowHands';
 import {
   brushPile,
   brushPoints,
@@ -29,9 +33,9 @@ const COMPACT_WIDTH = 768;
 const PILE_TICK_MS = 100;
 /** Доля снежинок, которая ложится на край; остальные пролетают дальше. */
 const LANDING_SHARE = 0.5;
-/** Видимость снежинок над карточкой: глубина остаётся, чтение не страдает. */
-const OVER_CARD = 0.4;
-const MAX_CRUMBS = 110;
+/** Медленнее мышь снег не сметает: иначе он осыпался бы раньше, чем его возьмут в руку. */
+const BRUSH_SPEED = 650;
+const MAX_CRUMBS = 140;
 /** Неподвижный снег проверяется один раз: спустя паузу, по стольким миллисекундам кадров. */
 const STATIC_CHECK_DELAY_MS = 3000;
 const STATIC_CHECK_MS = 2500;
@@ -51,10 +55,11 @@ export class SnowScene {
   private readonly ctx: CanvasRenderingContext2D;
   private readonly tracker: SurfaceTracker;
   private readonly piles: PileViews;
+  private readonly hands: SnowHands;
   private readonly activity: ReturnType<typeof watchPageActivity>;
   private readonly watch = new FrameWatch();
   private readonly compact = window.innerWidth < COMPACT_WIDTH;
-  private readonly maxHeight = this.compact ? 8 : 10;
+  private readonly maxHeight = this.compact ? 12 : 18;
   /** Телефону хватает 30 кадров; запас в 2 мс — на дрожание меток времени. */
   private readonly frameInterval = (this.compact ? 1000 / 30 : 1000 / 60) - 2;
   private readonly teardown: Array<() => void> = [];
@@ -67,7 +72,6 @@ export class SnowScene {
   private width = 0;
   private height = 0;
   private dpr = 1;
-  private frame = 0;
   private rafId = 0;
   private rafTime = 0;
   private stepTime = 0;
@@ -80,7 +84,6 @@ export class SnowScene {
 
   constructor(
     private readonly layers: SceneLayers,
-    private falling: boolean,
     private level: SnowLevel,
     private readonly onLevel: (level: SnowLevel) => void,
   ) {
@@ -89,7 +92,25 @@ export class SnowScene {
     this.ctx = ctx;
     const palette = isLight() ? LIGHT_PALETTE : DARK_PALETTE;
     this.sprites = createSprites(palette);
-    this.piles = new PileViews(layers.page, this.maxHeight, Math.min(2, getMobileDpr()), palette);
+    const dpr = Math.min(2, getMobileDpr());
+    this.piles = new PileViews(layers.page, this.maxHeight, dpr, palette, (event) =>
+      this.hands.pressPile(event),
+    );
+    this.hands = new SnowHands({
+      layer: layers.page,
+      dpr,
+      compact: this.compact,
+      maxHeight: this.maxHeight,
+      palette: isLight() ? LIGHT_BALL : DARK_BALL,
+      surfaces: () => this.tracker.surfaces,
+      onSplash: (splash) => this.splash(splash),
+      onChange: () => {
+        this.startLoop();
+        this.growSoon();
+        this.syncSoon();
+      },
+    });
+    this.piles.setGrabbable(isAnimated(level));
     this.activity = watchPageActivity((active) => (active ? this.wake() : this.sleep()));
     this.tracker = createSurfaceTracker({
       maxHeight: this.maxHeight,
@@ -110,6 +131,7 @@ export class SnowScene {
       const next = light ? LIGHT_PALETTE : DARK_PALETTE;
       this.sprites = createSprites(next);
       this.piles.setPalette(next, this.tracker.surfaces);
+      this.hands.setPalette(light ? LIGHT_BALL : DARK_BALL);
     });
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     this.teardown.push(
@@ -117,28 +139,23 @@ export class SnowScene {
       () => theme.disconnect(),
       () => this.activity.stop(),
       () => this.tracker.dispose(),
+      () => this.hands.dispose(),
       () => this.piles.dispose(),
     );
 
     this.listen('pointermove', (event) => {
-      if (event.pointerType !== 'touch') this.brush(event.clientX, event.clientY);
+      if (event.pointerType !== 'touch') this.brush(event.clientX, event.clientY, false);
     });
     // Касание — через touch-события: pointermove обрывается, как только страница поехала.
     const onTouch = (event: TouchEvent) => {
       const touch = event.touches[0];
-      if (touch) this.brush(touch.clientX, touch.clientY);
+      if (touch) this.brush(touch.clientX, touch.clientY, true);
     };
     this.listen('touchstart', (event) => {
       this.pointer = null;
       onTouch(event);
     });
     this.listen('touchmove', onTouch);
-    this.wake();
-  }
-
-  setFalling(falling: boolean) {
-    this.falling = falling;
-    this.fillFlakes();
     this.wake();
   }
 
@@ -187,6 +204,7 @@ export class SnowScene {
       this.crumbs = [];
       clearTimeout(this.pileTimer);
       this.pileTimer = undefined;
+      this.piles.setGrabbable(false);
       for (const { pile } of this.tracker.surfaces) fillPile(pile);
       this.piles.sync(this.tracker.surfaces);
       this.checkStatic();
@@ -200,13 +218,17 @@ export class SnowScene {
   /** Цикл кадров нужен, только пока есть чему двигаться. */
   private startLoop() {
     if (this.rafId || !this.activity.active || !isAnimated(this.level) || this.width === 0) return;
-    if (this.flakes.length === 0 && this.crumbs.length === 0) return;
+    if (this.idle()) return;
     this.allocate();
     this.layers.canvas.style.visibility = 'visible';
     this.watch.restart();
     this.rafTime = performance.now();
     this.stepTime = this.rafTime;
     this.rafId = requestAnimationFrame(this.onFrame);
+  }
+
+  private idle(): boolean {
+    return this.flakes.length === 0 && this.crumbs.length === 0 && !this.hands.moving;
   }
 
   private stopLoop() {
@@ -218,7 +240,10 @@ export class SnowScene {
 
   private readonly onFrame = (time: number) => {
     this.rafId = requestAnimationFrame(this.onFrame);
-    const verdict = this.watch.push(time - this.rafTime);
+    const elapsed = time - this.rafTime;
+    const verdict = this.watch.push(elapsed);
+    // Снежок летит на каждом кадре: на 30 кадрах бросок выглядит рваным.
+    this.hands.step(Math.min(0.04, elapsed / 1000));
     this.rafTime = time;
     if (verdict === 'slow') {
       this.degrade();
@@ -232,11 +257,12 @@ export class SnowScene {
     if (this.frozen) return;
     this.step(Math.min(0.05, delta / 1000));
     this.draw();
-    if (this.flakes.length === 0 && this.crumbs.length === 0) this.stopLoop();
+    if (this.idle()) this.stopLoop();
   };
 
   private onMeasure() {
     this.piles.sync(this.tracker.surfaces);
+    this.hands.onMeasure();
     this.growSoon();
   }
 
@@ -302,10 +328,9 @@ export class SnowScene {
       compact: this.compact,
       weak: this.level !== 'full',
     });
-    const count =
-      this.falling && isAnimated(this.level)
-        ? Math.round(this.level === 'sparse' ? budget / 2 : budget)
-        : 0;
+    const count = isAnimated(this.level)
+      ? Math.round(this.level === 'sparse' ? budget / 2 : budget)
+      : 0;
     this.flakes.length = Math.min(this.flakes.length, count);
     while (this.flakes.length < count) {
       this.flakes.push(createFlake(this.width, this.height, true));
@@ -313,24 +338,15 @@ export class SnowScene {
   }
 
   private step(seconds: number) {
-    this.frame++;
     const pageTop = this.tracker.pageTop();
     this.flakes.forEach((flake, index) => {
       const before = flake.y;
       moveFlake(flake, seconds, this.width);
       if (flake.y > this.height + 8 || this.settle(flake, before, pageTop)) {
         this.flakes[index] = createFlake(this.width, this.height, false);
-        return;
       }
-      // Что под снежинкой, проверяем через кадр: сама она за это время едва сдвинется.
-      if ((index + this.frame) % 2 !== 0) return;
-      flake.visibility += (this.visibilityAt(flake, pageTop) - flake.visibility) * 0.4;
     });
     this.crumbs = this.crumbs.filter((crumb) => moveCrumb(crumb, seconds));
-    // Осыпь падает поперёк карточки — над текстом и полями она тоже гаснет.
-    for (const crumb of this.crumbs) {
-      if (this.visibilityAt(crumb, pageTop) === 0) crumb.life = Math.min(crumb.life, 0.12);
-    }
   }
 
   /** Снежинка пересекла верх сугроба: легла (true) или пролетела дальше. */
@@ -351,24 +367,6 @@ export class SnowScene {
     return false;
   }
 
-  private visibilityAt({ x, y }: { x: number; y: number }, pageTop: number): number {
-    const pageY = y - pageTop;
-    for (const zone of this.tracker.zones) {
-      if (
-        x > zone.left - 4 &&
-        x < zone.right + 4 &&
-        pageY > zone.top - 14 &&
-        pageY < zone.bottom + 4
-      )
-        return 0;
-    }
-    for (const surface of this.tracker.surfaces) {
-      if (x > surface.left && x < surface.right && pageY > surface.top && pageY < surface.bottom)
-        return OVER_CARD;
-    }
-    return 1;
-  }
-
   /** Осыпь и снежинки занимают доли процента экрана — стирать его целиком дорого. */
   private clear() {
     const { ctx, painted, dpr } = this;
@@ -387,17 +385,13 @@ export class SnowScene {
       const alpha = flake.alpha * flake.visibility;
       if (alpha < 0.02) continue;
       ctx.globalAlpha = alpha;
-      const size = flake.size * (flake.crystal ? 1.35 : 1.5);
-      // Кристалл повёрнут: его угол выступает за квадрат в √2 раза.
+      const size = flake.size * 1.5;
+      // Рисунок повёрнут: его угол выступает за квадрат в √2 раза.
       painted.push(flake.x, flake.y, size * 1.5 + 1);
-      if (!flake.crystal) {
-        ctx.drawImage(this.sprites.dot, flake.x - size, flake.y - size, size * 2, size * 2);
-        continue;
-      }
       const cos = Math.cos(flake.angle) * dpr;
       const sin = Math.sin(flake.angle) * dpr;
       ctx.setTransform(cos, sin, -sin, cos, flake.x * dpr, flake.y * dpr);
-      ctx.drawImage(this.sprites.crystal, -size, -size, size * 2, size * 2);
+      ctx.drawImage(this.sprites.flakes[flake.sprite], -size, -size, size * 2, size * 2);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     for (const crumb of this.crumbs) {
@@ -411,13 +405,21 @@ export class SnowScene {
 
   // ── Смахивание ────────────────────────────────────────────────────────
 
-  private brush(x: number, y: number) {
+  private brush(x: number, y: number, touch: boolean) {
     if (!isAnimated(this.level)) return;
     const now = performance.now();
     const last = this.pointer;
     const to = { x, y, time: now };
     this.pointer = to;
     const from = last && now - last.time < 160 ? last : to;
+    const seconds = Math.max(0.004, (now - from.time) / 1000);
+    const speed = from === to ? 0 : Math.hypot(x - from.x, y - from.y) / seconds;
+    if (speed > 0) {
+      const vx = (x - from.x) / seconds;
+      const vy = (y - from.y) / seconds;
+      for (const flake of this.flakes) blowFlake(flake, x, y, vx, vy);
+    }
+    if (this.hands.holding || (!touch && speed < BRUSH_SPEED)) return;
     const push = Math.max(-140, Math.min(140, (x - from.x) * 5));
     const pageTop = this.tracker.pageTop();
     let touched = false;
@@ -428,11 +430,32 @@ export class SnowScene {
     if (!touched) return;
     this.startLoop();
     this.growSoon();
-    // Событий мыши бывает больше, чем кадров, — рисуем не чаще кадра.
+    this.syncSoon();
+  }
+
+  /** Событий мыши бывает больше, чем кадров, — рисуем не чаще кадра. */
+  private syncSoon() {
     this.syncRaf ||= requestAnimationFrame(() => {
       this.syncRaf = 0;
       this.piles.sync(this.tracker.surfaces);
     });
+  }
+
+  /** Снежок рассыпался: комочки в стороны, часть снега ложится на карточку. */
+  private splash({ x, y, r, vx }: Splash) {
+    const pageTop = this.tracker.pageTop();
+    const count = Math.min(26, Math.round(6 + r));
+    for (let i = 0; i < count && this.crumbs.length < MAX_CRUMBS; i++) {
+      const crumb = createCrumb(x + (Math.random() - 0.5) * r, y + pageTop, vx * 0.25);
+      crumb.vx += (Math.random() - 0.5) * 220;
+      crumb.vy -= Math.random() * 130;
+      crumb.size += Math.random() * r * 0.12;
+      this.crumbs.push(crumb);
+    }
+    for (const { left, right, top, pile } of this.tracker.surfaces) {
+      if (x < left || x > right || Math.abs(top - y) > r * 2 + 6) continue;
+      for (let i = -2; i <= 2; i++) landFlake(pile, x - left + i * 6, r * 0.8);
+    }
   }
 
   private brushSurface(

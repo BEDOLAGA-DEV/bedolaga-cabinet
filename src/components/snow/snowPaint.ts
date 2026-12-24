@@ -1,4 +1,5 @@
 /** Отрисовка снега: спрайты снежинок и контур сугроба. */
+import { CLUMPS } from './snowFlakes';
 import { COLUMN_WIDTH, cornerDrop, type SnowPile } from './snowPile';
 
 export interface SnowPalette {
@@ -11,7 +12,7 @@ export interface SnowPalette {
 
 export const DARK_PALETTE: SnowPalette = {
   flake: '255, 255, 255',
-  edge: 'rgba(226, 236, 250, 0.3)',
+  edge: 'rgba(226, 236, 250, 0.16)',
   top: 'rgba(255, 255, 255, 0.97)',
   bottom: 'rgba(222, 232, 246, 0.95)',
 };
@@ -24,8 +25,10 @@ export const LIGHT_PALETTE: SnowPalette = {
 };
 
 export interface FlakeSprites {
+  /** Мягкая точка осыпи. */
   dot: HTMLCanvasElement;
-  crystal: HTMLCanvasElement;
+  /** По номеру из `Flake.sprite`. */
+  flakes: HTMLCanvasElement[];
 }
 
 const SPRITE = 48;
@@ -42,33 +45,67 @@ function sprite(paint: (ctx: CanvasRenderingContext2D) => void): HTMLCanvasEleme
   return canvas;
 }
 
-export function createSprites(palette: SnowPalette): FlakeSprites {
+function softDot(ctx: CanvasRenderingContext2D, rgb: string, core: number, strength: number) {
   const half = SPRITE / 2;
+  const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, half);
+  glow.addColorStop(0, `rgba(${rgb}, ${strength})`);
+  glow.addColorStop(core, `rgba(${rgb}, ${strength * 0.9})`);
+  glow.addColorStop(1, `rgba(${rgb}, 0)`);
+  ctx.fillStyle = glow;
+  ctx.fillRect(-half, -half, SPRITE, SPRITE);
+}
+
+/** Хлопье — слипшиеся комочки: у каждого номера своя неправильная форма. */
+function clump(ctx: CanvasRenderingContext2D, rgb: string, seed: number, soft = 1) {
+  for (let i = 0; i < 9; i++) {
+    const angle = i * 2.4 + seed * 1.7;
+    const far = i === 0 ? 0 : 5 + ((i * 7 + seed * 5) % 9);
+    const radius = (5 + ((i * 5 + seed * 3) % 5)) * soft;
+    const x = Math.cos(angle) * far;
+    const y = Math.sin(angle) * far * (0.7 + seed * 0.08);
+    const puff = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    puff.addColorStop(0, `rgba(${rgb}, ${0.95 / soft})`);
+    puff.addColorStop(0.5, `rgba(${rgb}, ${0.7 / soft})`);
+    puff.addColorStop(1, `rgba(${rgb}, 0)`);
+    ctx.fillStyle = puff;
+    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  }
+}
+
+function crystal(ctx: CanvasRenderingContext2D, rgb: string) {
+  ctx.strokeStyle = `rgba(${rgb}, 1)`;
+  ctx.lineCap = 'round';
+  // Шесть лучей с двумя парами веточек — обычный ледяной кристалл.
+  for (let arm = 0; arm < 6; arm++) {
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -21);
+    ctx.stroke();
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-6, -19);
+    ctx.lineTo(0, -13);
+    ctx.lineTo(6, -19);
+    ctx.moveTo(-4, -11);
+    ctx.lineTo(0, -7);
+    ctx.lineTo(4, -11);
+    ctx.stroke();
+    ctx.rotate(Math.PI / 3);
+  }
+}
+
+export function createSprites(palette: SnowPalette): FlakeSprites {
+  const rgb = palette.flake;
+  const clumps = Array.from({ length: CLUMPS }, (_, i) => sprite((ctx) => clump(ctx, rgb, i)));
   return {
-    dot: sprite((ctx) => {
-      const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, half);
-      glow.addColorStop(0, `rgba(${palette.flake}, 1)`);
-      glow.addColorStop(0.45, `rgba(${palette.flake}, 0.9)`);
-      glow.addColorStop(1, `rgba(${palette.flake}, 0)`);
-      ctx.fillStyle = glow;
-      ctx.fillRect(-half, -half, SPRITE, SPRITE);
-    }),
-    crystal: sprite((ctx) => {
-      ctx.strokeStyle = `rgba(${palette.flake}, 1)`;
-      ctx.lineCap = 'round';
-      ctx.lineWidth = 3;
-      // Шесть лучей с парой веточек на каждом — обычный ледяной кристалл.
-      for (let arm = 0; arm < 6; arm++) {
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(0, -21);
-        ctx.moveTo(-6, -18);
-        ctx.lineTo(0, -12);
-        ctx.lineTo(6, -18);
-        ctx.stroke();
-        ctx.rotate(Math.PI / 3);
-      }
-    }),
+    dot: sprite((ctx) => softDot(ctx, rgb, 0.45, 1)),
+    flakes: [
+      ...clumps,
+      // Ближние хлопья не в фокусе: та же форма, но расплывшаяся.
+      sprite((ctx) => clump(ctx, rgb, 2, 1.5)),
+      sprite((ctx) => crystal(ctx, rgb)),
+    ],
   };
 }
 
