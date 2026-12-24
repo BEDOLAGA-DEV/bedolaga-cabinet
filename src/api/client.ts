@@ -74,9 +74,36 @@ const AUTH_ENDPOINTS = [
   '/cabinet/landing/',
 ];
 
-function isAuthEndpoint(url: string | undefined): boolean {
+// Landing routes of the signed-in owner live under the public /cabinet/landing/ prefix
+// but require the session.
+const OWNER_LANDING_ENDPOINTS = [
+  /^\/cabinet\/landing\/purchases\/pending$/,
+  /^\/cabinet\/landing\/purchase\/[^/?]+\/activate$/,
+];
+
+// Public routes that also accept the session when there is one: email confirmation
+// of an account with Telegram or a social login works only from its own session.
+const OPTIONAL_AUTH_ENDPOINTS = ['/cabinet/auth/email/verify'];
+
+export function isAuthEndpoint(url: string | undefined): boolean {
   if (!url) return false;
+  const path = url.split('?')[0];
+  if (OWNER_LANDING_ENDPOINTS.some((pattern) => pattern.test(path))) return false;
   return AUTH_ENDPOINTS.some((endpoint) => url.startsWith(endpoint));
+}
+
+export function isOptionalAuthEndpoint(url: string | undefined): boolean {
+  if (!url) return false;
+  const path = url.split('?')[0];
+  return OPTIONAL_AUTH_ENDPOINTS.includes(path);
+}
+
+/** Session token for a public route, if there is a usable one. Never signs out. */
+async function optionalAccessToken(): Promise<string | null> {
+  const token = tokenStorage.getAccessToken();
+  if (token && !isTokenExpired(token)) return token;
+  if (!tokenStorage.getRefreshToken()) return null;
+  return tokenRefreshManager.refreshAccessToken();
 }
 
 apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
@@ -85,7 +112,12 @@ apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) =>
     delete config.headers['Content-Type'];
   }
 
-  if (!isAuthEndpoint(config.url)) {
+  if (isOptionalAuthEndpoint(config.url)) {
+    const token = await optionalAccessToken();
+    if (token && config.headers) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+  } else if (!isAuthEndpoint(config.url)) {
     let token = tokenStorage.getAccessToken();
 
     if (token && isTokenExpired(token)) {

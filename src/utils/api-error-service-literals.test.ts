@@ -34,7 +34,7 @@ function error(detail: unknown, status = 400) {
   });
 }
 it('has 57 service literals unique across all categories', () => {
-  expect(SERVICE_ERROR_LITERAL_KEYS).toHaveLength(57);
+  expect(SERVICE_ERROR_LITERAL_KEYS).toHaveLength(58);
   const entries = [
     ...SERVICE_ERROR_LITERAL_KEYS,
     ...PURCHASE_ERROR_LITERAL_KEYS,

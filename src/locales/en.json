@@ -310,7 +310,9 @@
     "continueWithDiscord": "Continue with Discord",
     "continueWithVk": "Continue with VK",
     "oauthError": "Authorization was denied or failed",
-    "oauthExpired": "OAuth session expired. Please try again."
+    "oauthExpired": "OAuth session expired. Please try again.",
+    "emailConfirmedSetPassword": "Email confirmed. The password set earlier no longer works: set a new one via \"Forgot password\".",
+    "passwordResetSessionsClosed": "Password changed. All sessions of the account were closed: sign in again on every device."
   },
   "emailVerification": {
     "title": "Email Verification",
@@ -320,7 +322,8 @@
     "successMessage": "Your email has been successfully verified. You can now log in with your email and password.",
     "redirecting": "Redirecting to dashboard...",
     "failed": "Verification Failed",
-    "goToLogin": "Go to Login"
+    "goToLogin": "Go to Login",
+    "signInAgain": "Sign in with Telegram or a social login"
   },
   "resetPassword": {
     "title": "Set new password",
@@ -1210,6 +1213,7 @@
         "trial_subscription_exists": "You already have a subscription, so this trial code can't be applied",
         "trial_provisioning_failed": "Couldn't provision the trial right now, please try again later",
         "user_not_found": "User not found",
+        "too_many_attempts": "Too many promo code attempts. Please try again later",
         "server_error": "Server error"
       },
       "daysLeft": "Days left: {{count}}",
@@ -1449,7 +1453,14 @@
         "completed": "Completed",
         "rejected": "Rejected",
         "cancelled": "Cancelled"
-      }
+      },
+      "holdNotice": "The amount will be held from your balance until a decision is made. If the request is rejected or cancelled, it returns to your balance.",
+      "heldToast": "The amount is held until the request is decided",
+      "pendingHeld": "Held for the request: {{amount}}",
+      "maturing": "Maturing: {{amount}} — becomes available {{days}} days after accrual",
+      "amountHeld": "amount held",
+      "holdReleased": "amount returned to balance",
+      "cancelError": "Could not cancel the request"
     },
     "levelBadge": "level {{count}}",
     "days": "{{count}} days",
@@ -4225,6 +4236,7 @@
         "Yookassa Recurrent Required": "YooKassa — Require recurring payments",
         "Yookassa Test Mode": "YooKassa — Test mode",
         "Nalogo Enabled": "Nalogo integration",
+        "Nalogo Send Receipt To User": "Send the receipt to the buyer",
         "Nalogo Inn": "Taxpayer ID for Nalogo",
         "Nalogo Password": "Nalogo password",
         "Nalogo Device Id": "Nalogo device ID",
@@ -4681,7 +4693,10 @@
         "midnight": "Midnight",
         "turquoise": "Turquoise"
       },
-      "logoAlt": "Logo"
+      "logoAlt": "Logo",
+      "badgeCritical": "Critical",
+      "criticalHint": "This setting controls infrastructure or trust. Owners listed in ADMIN_IDS/ADMIN_EMAILS are notified of changes.",
+      "criticalOwnerOnlyHint": "This setting controls infrastructure or trust: only an owner listed in ADMIN_IDS/ADMIN_EMAILS can change it."
     },
     "graceAccess": {
       "title": "Grace access",
@@ -5593,7 +5608,14 @@
           "recentTitle": "Last 7 days",
           "times_one": "· {{count}} time",
           "times_other": "· {{count}} times"
-        }
+        },
+        "riskConfirm": "Risk {{score}}/100 is at or above the threshold {{threshold}}. Approve despite the risk?"
+      },
+      "hold": {
+        "held": "Amount held",
+        "heldHint": "The amount has already been taken from the user's balance. Pay out only after approval.",
+        "legacy": "Not held: debited on approval",
+        "riskConfirmation": "Risk confirmation needed"
       }
     },
     "partners": {
@@ -5656,7 +5678,11 @@
         "cooldownDaysDesc": "How many days must pass between withdrawal requests",
         "requisitesText": "Requisites field prompt",
         "requisitesTextDesc": "Custom text shown to users to describe what payment details to provide",
-        "requisitesTextPlaceholder": "E.g.: Provide your bank card number or USDT TRC-20 address"
+        "requisitesTextPlaceholder": "E.g.: Provide your bank card number or USDT TRC-20 address",
+        "earningHoldDays": "Commission maturing, days",
+        "earningHoldDaysDesc": "Earnings younger than this can be spent but not withdrawn. 0 means available at once.",
+        "riskConfirmThreshold": "Risk threshold for approval confirmation",
+        "riskConfirmThresholdDesc": "A request with a risk score at or above the threshold can only be approved with explicit confirmation. 0 turns it off."
       }
     },
     "partnerDetail": {
@@ -6655,6 +6681,17 @@
             "deposit": "Top-ups",
             "withdrawal": "Withdrawals",
             "subscription_payment": "Purchases"
+          },
+          "dispute": {
+            "action": "Dispute payment",
+            "title": "Dispute payment",
+            "warning": "Referral commissions paid from this payment will be reversed. The user's own balance does not change.",
+            "reason": "Reason (optional)",
+            "reasonPlaceholder": "For example: the bank opened a dispute",
+            "confirm": "Dispute",
+            "result": "Earnings reversed: {{n}} for {{reversed}}, debited {{debited}}",
+            "shortfall": "Not enough on the balance: {{amount}}",
+            "badge": "Disputed {{date}}"
           }
         },
         "messages_one": "{{count}} message",
@@ -6816,7 +6853,13 @@
         "promoGroupNotFound": "Promo group not found",
         "subscriptionNotFound": "Subscription not found",
         "userNotFound": "User not found",
-        "trialBlockedBySubscription": "The trial is still unavailable: this person has another subscription. Remove it first."
+        "trialBlockedBySubscription": "The trial is still unavailable: this person has another subscription. Remove it first.",
+        "ownerProtected": "This is an owner listed in ADMIN_IDS/ADMIN_EMAILS and cannot be changed here",
+        "roleLevel": "This user's role is at or above your level and cannot be changed",
+        "trafficPanelUnavailable": "Traffic was not added: the panel is unavailable. Try again later",
+        "trafficAccountingConflict": "Traffic was not added: the subscription's traffic accounting does not match the panel. Sync the subscription with the panel and try again",
+        "subscriptionChanged": "The subscription changed while it was being extended. Reload the card and try again",
+        "panelMatchedByUnconfirmedEmail": "The panel account was found only by an email the user has not confirmed: it may belong to someone else."
       },
       "moreTariffs": "{{count}} more"
     },
@@ -7174,9 +7217,7 @@
         "ipCount_one": "{{count}} IP",
         "ipCount_other": "{{count}} IPs",
         "rateLimit": "Rate limit",
-        "rateLimitValue": "Rate limit value",
         "rateValue": "{{count}}/hr",
-        "perHour": "actions per hour",
         "weekdays": "Days of week",
         "day0": "Sun",
         "day1": "Mon",
@@ -7185,7 +7226,8 @@
         "day4": "Thu",
         "day5": "Fri",
         "day6": "Sat",
-        "ipCount": "IP count"
+        "ipCount": "IP count",
+        "unsupportedDropped": "This policy has conditions that are no longer supported and were not enforced: {{keys}}. Saving removes them."
       },
       "confirm": {
         "title": "Delete policy?",
@@ -8088,7 +8130,9 @@
     "dashboard": {
       "nodeUptime": "Uptime: {{uptime}}"
     },
-    "tariffSummary": "{{name}} ({{traffic}} GB, devices: {{devices}})"
+    "tariffSummary": "{{name}} ({{traffic}} GB, devices: {{devices}})",
+    "syncUnconfirmedEmailWarning": "The panel account was found only by an email the user has not confirmed: it may belong to someone else.",
+    "syncBindAnyway": "Bind anyway"
   },
   "adminUpdates": {
     "title": "Updates",
@@ -8573,7 +8617,7 @@
       "returnToTelegram": "Return to Telegram to continue",
       "openTelegram": "Open Telegram",
       "continueInBrowser": "Continue authorization in the opened browser",
-      "pollingTimeout": "Authorization check timed out. Refresh the page if you completed linking.",
+      "pollingTimeout": "The time to confirm the link has run out. Start linking again.",
       "providers": {
         "telegram": "Telegram",
         "email": "Email",
@@ -8582,14 +8626,30 @@
         "discord": "Discord",
         "vk": "VK"
       },
-      "backToAccounts": "Back to accounts"
+      "backToAccounts": "Back to accounts",
+      "linkConfirmCodeTitle": "Link confirmation code",
+      "linkConfirmCodeText": "Go back to the app where you started linking and enter this code. If you did not start linking {{email}}, close this page and do not share the code with anyone.",
+      "linkConfirmCodeTextNoEmail": "Go back to the app where you started linking and enter this code. If you did not start linking, close this page and do not share the code with anyone.",
+      "linkConfirmEnterCode": "Enter the code from the browser",
+      "linkConfirm": "Confirm",
+      "linkConfirmInvalid": "The code is wrong or expired. Start linking again."
     },
     "emailMergePasswordRequired": "This email already belongs to another account. To merge the accounts, enter that account's password.",
     "emailMergeCodeSent": "A confirmation code was sent to that email.",
     "emailMergeCodeDescription": "This email already belongs to another account. We sent a code to it — enter it to confirm ownership and merge the accounts.",
     "emailMergeCodeLabel": "Code from the email",
     "emailMergeConfirm": "Confirm and merge",
-    "emailMergeCodeInvalid": "Invalid or expired code"
+    "emailMergeCodeInvalid": "Invalid or expired code",
+    "sessions": {
+      "title": "Sessions",
+      "logoutAll": "Sign out of all sessions",
+      "logoutAllDescription": "Ends the cabinet sign-in on every device, this one included. You can sign in again afterwards.",
+      "logoutAllConfirm": "Sign out of the cabinet on every device, this one included?"
+    },
+    "confirmEmail": "Confirm email",
+    "emailNotProven": "Not confirmed",
+    "emailNotProvenHint": "You can sign in with this address, but it is not confirmed yet. Confirm it with the link from the email.",
+    "resendTooOften": "The email has already been sent several times. Try again later."
   },
   "theme": {
     "colors": "Theme Colors",
@@ -8634,7 +8694,10 @@
     "alreadyPlayed": "Already played",
     "enterAnswer": "Enter your answer",
     "submit": "Submit",
-    "imHere": "I'm here!"
+    "imHere": "I'm here!",
+    "gameError": "Could not open the game",
+    "answerError": "Could not send the answer",
+    "sendAgain": "Send again"
   },
   "polls": {
     "title": "Polls",
@@ -8965,7 +9028,17 @@
       "nMonths_other": "{{count}} months",
       "nDays": "{{count}} days",
       "nMonths": "{{count}} months"
-    }
+    },
+    "accountLoginRequiredTitle": "Sign in to the cabinet",
+    "accountLoginRequiredText": "The purchase has been credited to an existing account. Sign in to the cabinet to see the subscription.",
+    "accountLoginRequiredPendingText": "The purchase has been credited to an existing account and is waiting for activation. Sign in to the cabinet to activate it.",
+    "separateAccountText": "The purchase is on a separate account. Sign in with the button below and link Telegram or a social login in your profile to keep access to it.",
+    "signIn": "Sign in",
+    "signInToActivate": "Activate the purchase",
+    "pendingPurchasesTitle": "Purchases waiting for activation",
+    "pendingPurchasePeriod": "Period: {{days}} days",
+    "activate": "Activate",
+    "purchaseActivated": "The purchase is activated"
   },
   "coupon": {
     "title": "Subscription coupon",
@@ -9106,7 +9179,9 @@
     "scanDescription": "Point the camera at the gift QR code",
     "scanNotRecognized": "No gift code in this QR",
     "scanError": "Could not scan",
-    "scanNoCamera": "Camera unavailable — enter the code manually"
+    "scanNoCamera": "Camera unavailable — enter the code manually",
+    "accountLoginRequired": "This email is already registered. Sign in to the cabinet or the bot and activate the gift there.",
+    "activateSignedIn": "Activate the gift"
   },
   "news": {
     "title": "News & Updates",
@@ -9303,7 +9378,7 @@
     "registrationUnavailable": "Registration availability could not be checked. Please try again later.",
     "legalConsent": "Consent to the legal documents is required",
     "channelSubscription": "Subscribe to the required channels to continue",
-    "emailUnverifiedLocal": "An account with this email exists, but the email is not verified. Finish verification or use the Telegram bot before linking a social login.",
+    "emailUnverifiedLocal": "An account with this email already exists and signs in another way (Telegram or another social login). If it is yours, sign in to it that way and link this social login in your profile. If it is not, contact support.",
     "checkoutProcessed": "This purchase has already been accepted. Check your subscriptions before making another purchase.",
     "tariffMismatch": "This subscription requires a plan change. Refresh the page and choose Change plan.",
     "subscriptionSelection": "Select a subscription",
@@ -9906,6 +9981,7 @@
     "service055": "Full synchronization is already running",
     "service056": "Remnawave API not configured",
     "service057": "RemnaWave API is not configured",
+    "service058": "The selected subscription is no longer available. Choose again.",
     "accountDeleted": "Account was deactivated for inactivity. Open the bot and press /start to restore access.",
     "noTelegramId": "User is registered by email only and cannot receive Telegram messages",
     "botNotConfigured": "Bot token is not configured",
@@ -10121,7 +10197,24 @@
     "plategaSubscriptionCreateFailed": "Could not create Platega subscription",
     "cartUnavailable": "Cart is unavailable",
     "tariffServersUnavailable": "Servers for this tariff are currently unavailable. Choose another tariff or contact support.",
-    "subscriptionNotActive": "Subscription is not active (status: {{status}}). Cannot switch tariff."
+    "subscriptionNotActive": "Subscription is not active (status: {{status}}). Cannot switch tariff.",
+    "user091": "Invalid answer format",
+    "user092": "Could not process the answer, please try again",
+    "auth042": "Administrator accounts cannot sign in via a bot link. Please sign in via Telegram.",
+    "template095": "Setting '{{param1}}' controls infrastructure or trust and can only be changed by an owner listed in ADMIN_IDS/ADMIN_EMAILS.",
+    "admin206": "Only owners listed in ADMIN_IDS/ADMIN_EMAILS can manage global policies",
+    "admin207": "Cannot manage policies of a role at or above your own level",
+    "user093": "Subscription was disabled by an administrator and cannot be resumed",
+    "user094": "Attachment not found, upload it again",
+    "user095": "Attachments are temporarily unavailable, try again later",
+    "accountLoginRequired": "This purchase is credited to an existing account. Sign in to the cabinet to activate it.",
+    "emailInUseLinkInProfile": "An account with this email already exists. Sign in another way and link this social login in your profile.",
+    "loginRequiredToVerify": "This account also signs in with Telegram or a social login. Sign in to it that way, then open the confirmation link again.",
+    "loginRequiredToChangeEmail": "Sign in with Telegram or a linked social login to change the email of this account.",
+    "auth043": "This email address cannot be used for a purchase",
+    "auth044": "This email address cannot be used to receive a gift",
+    "auth045": "Linking is temporarily unavailable. Try again later.",
+    "auth046": "The code is wrong or expired. Start linking again."
   },
   "apiResults": {
     "emptyNode": "Empty node",
@@ -10159,6 +10252,8 @@
     "testUnlimited": "Test access activated without an expiry",
     "testUntil": "Test access activated until {{until}}",
     "discount": "Discount of {{percent}}% activated!",
-    "discountUntil": "Discount of {{percent}}% activated! Valid until {{until}}"
+    "discountUntil": "Discount of {{percent}}% activated! Valid until {{until}}",
+    "prizeAutopayBlocked": "Prize not credited: autopay is enabled on your subscription. Please contact support.",
+    "prizeNotCredited": "Prize not credited. Please contact support."
   }
 }

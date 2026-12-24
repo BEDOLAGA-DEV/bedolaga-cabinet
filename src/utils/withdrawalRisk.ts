@@ -178,3 +178,33 @@ export function parseRiskAnalysis(raw: unknown): ParsedRisk {
   ].filter((section): section is RiskSection => section !== null);
   return { flags, sections };
 }
+
+/** 409 from approve: the request's risk must be confirmed explicitly. */
+export interface RiskConfirmationRequest {
+  riskScore: number;
+  threshold: number;
+}
+
+export function getRiskConfirmationRequired(err: unknown): RiskConfirmationRequest | null {
+  if (typeof err !== 'object' || err === null) return null;
+  const response = (err as { response?: { status?: number; data?: { detail?: unknown } } })
+    .response;
+  if (response?.status !== 409) return null;
+  const detail = response.data?.detail;
+  if (typeof detail !== 'object' || detail === null || Array.isArray(detail)) return null;
+  const record = detail as Record<string, unknown>;
+  if (record.code !== 'risk_confirmation_required') return null;
+  return {
+    riskScore: typeof record.risk_score === 'number' ? record.risk_score : 0,
+    threshold: typeof record.threshold === 'number' ? record.threshold : 0,
+  };
+}
+
+/** Badge for a pending request: held at creation, or a legacy one debited on approval. */
+export function withdrawalHoldState(item: {
+  status: string;
+  is_amount_held?: boolean;
+}): 'held' | 'legacy' | null {
+  if (item.status !== 'pending' || item.is_amount_held === undefined) return null;
+  return item.is_amount_held ? 'held' : 'legacy';
+}

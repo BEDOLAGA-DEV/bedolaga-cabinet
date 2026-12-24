@@ -97,4 +97,9 @@ export const USER_ERROR_LITERAL_KEYS: ReadonlyArray<readonly [string, string]> =
   ['Призы не настроены', 'user088'],
   ['Ошибка создания инвойса', 'user089'],
   ['Failed to load tab replacements', 'user090'],
+  ['Invalid answer format', 'user091'],
+  ['Could not process the answer, please try again', 'user092'],
+  ['Subscription was disabled by an administrator and cannot be resumed', 'user093'],
+  ['Attachment not found, upload it again', 'user094'],
+  ['Attachments are temporarily unavailable, try again later', 'user095'],
 ];

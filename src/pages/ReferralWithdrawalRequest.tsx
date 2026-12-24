@@ -4,12 +4,16 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { withdrawalApi } from '../api/withdrawals';
 import { useCurrency } from '../hooks/useCurrency';
+import { useToast } from '../components/Toast';
+import { getLocalizedApiErrorMessage } from '../utils/api-error-display';
+import { refreshAfterWithdrawalChange } from '../utils/withdrawalRefresh';
 
 export default function ReferralWithdrawalRequest() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { formatWithCurrency, currencySymbol } = useCurrency();
+  const { showToast } = useToast();
 
   const [form, setForm] = useState({
     amount_rubles: 0,
@@ -31,8 +35,9 @@ export default function ReferralWithdrawalRequest() {
   const withdrawMutation = useMutation({
     mutationFn: withdrawalApi.create,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['withdrawal-balance'] });
-      queryClient.invalidateQueries({ queryKey: ['withdrawal-history'] });
+      // The amount is already held from the balance.
+      refreshAfterWithdrawalChange(queryClient);
+      showToast({ type: 'success', message: t('referral.withdrawal.heldToast') });
       navigate('/referral');
     },
   });
@@ -105,9 +110,15 @@ export default function ReferralWithdrawalRequest() {
           </div>
         </div>
 
+        <p className="text-sm text-dark-400">{t('referral.withdrawal.holdNotice')}</p>
+
         {withdrawMutation.isError && (
-          <div className="rounded-lg bg-error-500/10 p-3 text-sm text-error-400">
-            {t('referral.withdrawal.requestError')}
+          <div role="alert" className="rounded-lg bg-error-500/10 p-3 text-sm text-error-400">
+            {getLocalizedApiErrorMessage(
+              withdrawMutation.error,
+              t('referral.withdrawal.requestError'),
+              t,
+            )}
           </div>
         )}
 

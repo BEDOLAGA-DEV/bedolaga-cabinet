@@ -20,7 +20,7 @@ describe.each(Object.keys(resources) as (keyof typeof resources)[])(
         fallbackLng: false,
         resources: { [language]: { translation: resources[language] } },
       });
-      expect(AUTH_ERROR_LITERAL_KEYS).toHaveLength(41);
+      expect(AUTH_ERROR_LITERAL_KEYS).toHaveLength(46);
       for (const [literal, key] of AUTH_ERROR_LITERAL_KEYS) {
         const response = Object.freeze({ status: 401, data: Object.freeze({ detail: literal }) });
         const error = Object.freeze({ isAxiosError: true, response });

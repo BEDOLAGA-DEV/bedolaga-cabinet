@@ -138,12 +138,19 @@ export function useUserDetailActions(userId: number, data: UserDetailData) {
         after: refreshCard,
       }),
 
-    syncFromPanel: () =>
-      run(
+    // allowUnconfirmedEmail: админ решил привязать аккаунт панели, найденный только
+    // по неподтверждённой почте. Отказ сервера в этом случае перечитывает сверку —
+    // карточка покажет предупреждение и «Всё равно привязать».
+    syncFromPanel: async (allowUnconfirmedEmail = false) => {
+      const done = await run(
         () =>
           adminUsersApi.syncFromPanel(
             userId,
-            { update_subscription: true, update_traffic: true },
+            {
+              update_subscription: true,
+              update_traffic: true,
+              ...(allowUnconfirmedEmail ? { allow_unconfirmed_email: true } : {}),
+            },
             subscriptionId,
           ),
         {
@@ -152,7 +159,10 @@ export function useUserDetailActions(userId: number, data: UserDetailData) {
           warning: (response) => (response.errors?.length ? t(`${ns}.pulledWithWarning`) : null),
           after: refreshCard,
         },
-      ),
+      );
+      if (!done) await refreshCard();
+      return done;
+    },
     syncToPanel: () =>
       run(() => adminUsersApi.syncToPanel(userId, { create_if_missing: true }, subscriptionId), {
         success: t(`${ns}.pushed`),
