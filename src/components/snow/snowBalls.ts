@@ -285,14 +285,17 @@ export class SnowBalls {
     if (ball.vy > 0) ball.vy = 0;
 
     const rolling = Math.abs(ball.vx) > ROLLING;
-    const fits = Math.max(0, 1 - ball.mass / (this.limits.heaviest * 1.12));
     let gained = 0;
     field.around(x, r, (i) => {
       const under = line - ball.y - Math.sqrt(Math.max(0, r * r - (i - x) ** 2));
       if (rolling) gained += field.cut(i, Math.max(0.25, under), 0.45);
       else field.press(i, Math.max(0, under + 1));
     });
-    gained *= fits;
+    // Пока ком катят, на него налипает и то, чего не видно: он растёт на любом следу.
+    if (ball === this.pushed) {
+      const ahead = clamp(field.depthAt(x + this.pushWay * (r + 2)) / 7, 0, 1);
+      gained += moved * (3 - 2.2 * ahead) * Math.max(0, 1 - (2 * ball.mass) / this.limits.heaviest);
+    }
     ball.vx *= ball.mass / (ball.mass + gained);
     ball.mass += gained;
     return true;

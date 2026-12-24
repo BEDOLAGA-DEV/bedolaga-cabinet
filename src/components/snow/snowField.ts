@@ -16,15 +16,14 @@ export interface Rect {
 
 /** Тонкий слой ложится быстро, большой сугроб поверх него — заметно дольше. */
 const THIN_LAYER = 9;
-const THIN_SECONDS = 24;
-const DEEP_SECONDS = 150;
-/** Страница открывается уже припорошенной: играть можно сразу. */
-const FIRST_SNOW = 0.55;
+const THIN_SECONDS = 38;
+const DEEP_SECONDS = 360;
 /** К боковым краям сугроб сходит на нет на такой ширине. */
 const TAPER = 26;
 /** Утоптанный снег ниже этой доли прежней высоты не проминается. */
 const PACKED = 0.3;
-const CALM_SECONDS = 6;
+/** Осталось дорасти меньше этого — сугроб готов. */
+const NEARLY = 0.3;
 const VISIBLE_CHANGE = 0.12;
 
 export const clamp = (value: number, from: number, to: number) =>
@@ -72,7 +71,6 @@ export class SnowField {
   private readonly seen: Float32Array;
   private looseFrom = Number.POSITIVE_INFINITY;
   private looseTo = -1;
-  private calm = 0;
 
   constructor(
     width: number,
@@ -122,13 +120,11 @@ export class SnowField {
   }
 
   setRoom(room: number): void {
-    const first = this.room === 0 && this.depth.every((height) => height === 0);
-    if (Math.abs(room - this.room) < 0.5 && !first) return;
+    if (Math.abs(room - this.room) < 0.5) return;
     this.room = room;
     for (let x = 0; x < this.width; x++) {
       this.full[x] = this.shape[x] * room;
-      if (first) this.depth[x] = this.thin(x) * FIRST_SNOW;
-      else this.depth[x] = Math.min(this.depth[x], room);
+      this.depth[x] = Math.min(this.depth[x], room);
     }
     this.wake();
     this.touch(0, this.width - 1);
@@ -230,7 +226,6 @@ export class SnowField {
 
   private wake(): void {
     this.settled = false;
-    this.calm = 0;
   }
 
   get crumbling(): boolean {
@@ -279,6 +274,7 @@ export class SnowField {
     const deepShare = 1 - Math.exp(-seconds / DEEP_SECONDS);
     let from = this.width;
     let to = -1;
+    let growing = false;
     for (let x = 0; x < this.width; x++) {
       const thin = this.thin(x);
       const before = this.depth[x];
@@ -289,16 +285,17 @@ export class SnowField {
         const outside = Math.max(0, Math.abs(x - center) - halfWidth);
         if (outside < 40) next = Math.min(next, Math.max(before, height + outside * 0.9));
       }
+      // Под комом снег не прибывает — ждать там нечего.
+      if (next > before && this.full[x] - next > NEARLY) growing = true;
       this.depth[x] = next;
       if (Math.abs(next - this.seen[x]) < VISIBLE_CHANGE) continue;
       from = Math.min(from, x);
       to = Math.max(to, x);
     }
-    if (to >= 0) {
-      this.touch(from, to);
-      this.calm = 0;
-    } else this.calm += seconds;
-    if (this.calm > CALM_SECONDS) this.settled = true;
+    this.settled = !growing;
+    // Последние доли пикселя дорисовываем сразу: дальше сюда не вернёмся.
+    if (this.settled) this.touch(0, this.width - 1);
+    else if (to >= 0) this.touch(from, to);
   }
 
   /** Наметено полностью — там, где снег не анимируется. */

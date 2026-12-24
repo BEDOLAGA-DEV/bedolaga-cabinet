@@ -7,6 +7,8 @@ const MOST = 1100;
 const FLYING_SPEED = 450;
 const REACH = 12;
 const PALM = 7;
+/** Снег глубже этого рыхлый: сорванный верх летит за рукой, а не ложится в вал. */
+const FIRM = 10;
 
 /** Сорванный снег: сколько, откуда (координаты карточки, высота вверх) и куда летит. */
 export interface Spray {
@@ -22,6 +24,8 @@ export interface Spray {
 export class SnowRidge {
   amount = 0;
   way: 1 | -1 = 1;
+  /** Сколько рука прошла с этим валом. */
+  travelled = 0;
   private back = 0;
   private halfWidth = 0;
   private shown: [number, number] | null = null;
@@ -44,16 +48,26 @@ export class SnowRidge {
     if (this.amount > 0 && way !== this.way) this.letGo();
     if (this.amount === 0) this.way = way;
 
+    // Чем тяжелее вал, тем ниже он гребёт: высота руки уже не важна.
+    const level = clamp(Math.min(height - PALM, 30 - this.amount * 0.4), 0, 30);
     let taken = 0;
-    const level = Math.max(0.8, height - PALM);
+    let blown = 0;
     field.around(x, REACH, (i) => {
-      taken += field.cut(i, level + ((i - x) / REACH) ** 2 * 26, 0.35);
+      const deep = field.depth[i];
+      const cut = field.cut(i, Math.max(0.9, level + (i - x) ** 2 * 0.22), 0.35);
+      const loose = Math.min(cut, Math.max(0, deep - FIRM)) * 0.45;
+      taken += cut - loose;
+      blown += loose;
     });
     this.back = x;
     this.amount += taken * Math.max(0, 1 - this.amount / MOST);
-    if (this.amount < 0.5) return [];
+    this.travelled += Math.abs(dx);
 
     const sprays: Spray[] = [];
+    if (blown > 0) {
+      sprays.push(this.spray(blown, Math.max(4, height), speed * 0.8, 60 + speed * 0.35, 70));
+    }
+    if (this.amount < 0.5) return sprays;
     const height0 = this.height();
     const windy = clamp((speed - FLYING_SPEED) / 650, 0, 1) ** 2;
     const torn = Math.min(this.amount, this.amount * Math.abs(dx) * 0.035 * windy);
@@ -62,11 +76,12 @@ export class SnowRidge {
     }
     // У края карточки сгребать некуда: вал ссыпается вниз.
     const beyond = this.way > 0 ? this.front - field.width : -this.front;
+    let spilled = 0;
     if (beyond > 0) {
-      const spilled = Math.min(this.amount, Math.abs(dx) * (4 + this.amount / 14));
+      spilled = Math.min(this.amount, Math.abs(dx) * (4 + this.amount / 14));
       sprays.push(this.spray(spilled, height0 * 0.4, Math.min(150, 30 + speed / 2), 0, 14));
     }
-    for (const { amount } of sprays) this.amount -= amount;
+    this.amount -= torn + spilled;
 
     this.sinceClod += taken + (Math.abs(dx) * this.amount) / 250;
     if (this.sinceClod > 80) {
@@ -131,6 +146,7 @@ export class SnowRidge {
   clear(): void {
     this.hide();
     this.amount = 0;
+    this.travelled = 0;
     this.halfWidth = 0;
   }
 }
