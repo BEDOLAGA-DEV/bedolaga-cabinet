@@ -137,7 +137,11 @@ it.each([false, true].flatMap((lite) => [11, 12].map((id) => ({ lite, id }))))(
       within(sheet).getByRole('button', { name: 'subscription.switchTariff.confirm' }),
     );
     await screen.findByText('Subscriptions');
-    expect(state.switch).toHaveBeenCalledWith(2, id);
+    expect(state.switch).toHaveBeenCalledWith(
+      2,
+      id,
+      expect.objectContaining({ upgradeCostKopeks: expect.any(Number) }),
+    );
     expect(state.purchase).not.toHaveBeenCalled();
     await waitFor(() =>
       expect(

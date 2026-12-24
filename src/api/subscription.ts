@@ -947,6 +947,8 @@ export const subscriptionApi = {
   switchTariff: async (
     tariffId: number,
     subscriptionId?: number,
+    /** Условия, которые человек видел: бот откажет, если они успели измениться. */
+    shown?: { upgradeCostKopeks: number; deviceLimit?: number },
   ): Promise<{
     success: boolean;
     message: string;
@@ -961,7 +963,13 @@ export const subscriptionApi = {
     const response = await apiClient.post(
       '/cabinet/subscription/tariff/switch',
       ...bodyWithSubId(
-        { tariff_id: tariffId, period_days: 30, yandex_cid: getYandexCid() || undefined },
+        {
+          tariff_id: tariffId,
+          period_days: 30,
+          yandex_cid: getYandexCid() || undefined,
+          expected_upgrade_cost_kopeks: shown?.upgradeCostKopeks,
+          expected_device_limit: shown?.deviceLimit,
+        },
         subscriptionId,
       ),
     );

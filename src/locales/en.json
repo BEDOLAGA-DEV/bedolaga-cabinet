@@ -10604,7 +10604,8 @@
     "auth044": "This email address cannot be used to receive a gift",
     "auth045": "Linking is temporarily unavailable. Try again later.",
     "auth046": "The code is wrong or expired. Start linking again.",
-    "purchaseRefunded": "The payment was refunded, so this purchase or gift can no longer be activated."
+    "purchaseRefunded": "The payment was refunded, so this purchase or gift can no longer be activated.",
+    "switchTermsChanged": "The switch terms have changed. Check the new amount and limits, then confirm again."
   },
   "apiResults": {
     "emptyNode": "Empty node",

@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { AxiosError, AxiosHeaders } from 'axios';
 import { MemoryRouter } from 'react-router';
 import { afterEach, expect, it, vi } from 'vitest';
 import { SwitchTariffSheet } from './SwitchTariffSheet';
 
 let limits: Record<string, number> = {};
+const switchTariff = vi.hoisted(() => vi.fn());
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -21,6 +23,7 @@ vi.mock('../../../hooks/usePromoDiscount', () => ({
 }));
 vi.mock('../../../api/subscription', () => ({
   subscriptionApi: {
+    switchTariff,
     previewTariffSwitch: (_tariff: number, subscription: number) =>
       Promise.resolve({
         can_switch: true,
@@ -116,4 +119,28 @@ it('keeps the old notice when the bot does not report the resulting limits', asy
   renderSheet();
   expect(await screen.findByText('subscription.switchTariff.addonsNotice')).toBeTruthy();
   expect(screen.queryByText(/addonsKept/)).toBeNull();
+});
+
+it('confirms the terms on screen and shows new ones when they have changed', async () => {
+  limits = { upgrade_cost_kopeks: 30000, current_device_limit: 4, new_device_limit: 4 };
+  switchTariff.mockImplementationOnce(() => {
+    limits = { upgrade_cost_kopeks: 57000, current_device_limit: 4, new_device_limit: 4 };
+    const config = { headers: new AxiosHeaders() };
+    return Promise.reject(
+      new AxiosError('conflict', 'ERR_BAD_REQUEST', config, null, {
+        status: 409,
+        statusText: '',
+        headers: {},
+        config,
+        data: { detail: { code: 'switch_terms_changed', message: 'changed' } },
+      }),
+    );
+  });
+  renderSheet();
+  expect(await screen.findByText(/^300\s₽$/)).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'subscription.switchTariff.confirm' }));
+  expect(await screen.findByText(/^570\s₽$/)).toBeTruthy();
+  expect(switchTariff).toHaveBeenCalledTimes(1);
+  expect(switchTariff).toHaveBeenCalledWith(9, 5, { upgradeCostKopeks: 30000, deviceLimit: 4 });
+  expect(screen.getByRole('alert')).toBeTruthy();
 });

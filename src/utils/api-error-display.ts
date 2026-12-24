@@ -74,6 +74,7 @@ const codeKeys = new Map<string, string>([
   ['login_required_to_verify', 'loginRequiredToVerify'],
   ['checkout_already_processed', 'checkoutProcessed'],
   ['purchase_refunded', 'purchaseRefunded'],
+  ['switch_terms_changed', 'switchTermsChanged'],
   ['subscription_tariff_mismatch', 'tariffMismatch'],
   ['subscription_selection_required', 'subscriptionSelection'],
   ['tariff_required', 'tariffRequired'],

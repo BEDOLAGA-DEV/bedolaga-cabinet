@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { subscriptionApi } from '../../../api/subscription';
+import { getApiErrorCode } from '../../../utils/api-error';
 import { getErrorMessage } from '../../../utils/subscriptionHelpers';
 import { useCurrency } from '../../../hooks/useCurrency';
 import { usePromoDiscount } from '../../../hooks/usePromoDiscount';
@@ -102,7 +103,15 @@ export function SwitchTariffSheet({
   });
 
   const switchMutation = useMutation({
-    mutationFn: (id: number) => subscriptionApi.switchTariff(id, subscriptionId),
+    mutationFn: (id: number) =>
+      subscriptionApi.switchTariff(
+        id,
+        subscriptionId,
+        switchPreview && {
+          upgradeCostKopeks: switchPreview.upgrade_cost_kopeks,
+          deviceLimit: switchPreview.new_device_limit,
+        },
+      ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['subscription', subscriptionId] });
       queryClient.invalidateQueries({ queryKey: ['purchase-options', subscriptionId] });
@@ -112,6 +121,11 @@ export function SwitchTariffSheet({
       navigate('/subscriptions', { replace: true });
     },
     onError: (error: unknown) => {
+      // Цена или лимиты изменились, пока экран был открыт: показываем новые.
+      if (getApiErrorCode(error) === 'switch_terms_changed') {
+        void refetch();
+        return;
+      }
       // Backend signal: this subscription can't be switched (it lapsed, or it's
       // a trial). Hand the selected tariff back to the parent so it opens the
       // regular purchase form instead.
