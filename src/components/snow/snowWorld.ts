@@ -13,6 +13,9 @@ import { type Spray, SnowRidge } from './snowRidge';
 
 /** Столько снега в валу хватает на ком. */
 const CURL_FROM = 300;
+/** В глубоком снегу ком лепится уже после такого пути, сколько бы ни набралось. */
+const CURL_AFTER = 44;
+const DEEP = 14;
 /** Быстрый взмах снег сметает, а не скатывает. */
 const CURL_SPEED = 600;
 const STEP = 2;
@@ -31,6 +34,7 @@ export class SnowWorld {
   private pointer: Point | null = null;
   private hand: Point = { x: 0, y: -1e4 };
   private speed = 0;
+  private last: Point = { x: 0, y: -1e4 };
   /** Горсть, которую взяли этим нажатием. */
   private handful: Ball | null = null;
 
@@ -71,6 +75,7 @@ export class SnowWorld {
       this.leaveRidge();
       this.balls.pushed = null;
       this.hand = at;
+      this.last = at;
     }
     this.pointer = at;
   }
@@ -124,16 +129,21 @@ export class SnowWorld {
   // ── Шаг ───────────────────────────────────────────────────────────────
 
   step(seconds: number, width: number, bottom: number): void {
-    const { balls, hand } = this;
-    const to = this.pointer ?? hand;
+    const { balls, hand, last } = this;
+    const at = this.pointer ?? hand;
+    // Полный вал тяжёлый: он догоняет руку, а не приклеен к ней.
+    const load = this.ridge && (at.x - hand.x) * this.ridge.way > 0 ? this.ridge.amount : 0;
+    const share = load > 0 ? 1 - Math.exp(-seconds / (0.008 + load / 16000)) : 1;
+    const to = { x: hand.x + (at.x - hand.x) * share, y: at.y };
     const move = { x: to.x - hand.x, y: to.y - hand.y };
-    const now = Math.min(1500, Math.hypot(move.x, move.y) / seconds);
+    const now = Math.min(1500, Math.hypot(at.x - last.x, at.y - last.y) / seconds);
+    this.last = at;
     this.speed += (now - this.speed) * Math.min(1, 20 * seconds);
 
     if (this.pointer) this.sweep(hand, to, move);
     this.hand = to;
     this.curl();
-    balls.step(seconds, to, this.shelves, width, bottom);
+    balls.step(seconds, at, this.shelves, width, bottom);
     this.crumbs.step(seconds, this.shelves, {
       ...to,
       vx: clamp(move.x / seconds, -900, 900),
@@ -188,12 +198,16 @@ export class SnowWorld {
 
   /** Указатель сдвинулся на пару пикселей: вдоль снега — сгребает, поперёк — мнёт. */
   private touch(at: Point, move: Point): void {
+    const gathering = this.ridge !== null && this.ridge.amount > 40;
     const shelf = this.shelves.find((one) => {
+      if (gathering && one.field !== this.ridge?.field) return false;
       const x = at.x - one.left;
       if (!one.field.has(x) || one.field.room === 0) return false;
       const height = one.top + one.field.drop[Math.floor(x)] - at.y;
-      const heaped = this.ridge?.field === one.field ? 24 : 6;
-      return height > -9 && height < one.field.peak(x - 8, x + 8) + heaped;
+      const peak = one.field.peak(x - 8, x + 8);
+      // С полной горстью рука может дрогнуть: вал её не теряет.
+      if (gathering) return height > -20 && height < Math.max(38, peak + 12);
+      return height > -9 && height < peak + 7;
     });
     if (!shelf) {
       this.leaveRidge();
@@ -237,7 +251,9 @@ export class SnowWorld {
   /** Нагребли достаточно — вал сворачивается в ком и катится дальше. */
   private curl(): void {
     const { ridge, balls } = this;
-    if (!ridge || ridge.amount < CURL_FROM || this.speed > CURL_SPEED) return;
+    if (!ridge || this.speed > CURL_SPEED || ridge.travelled < CURL_AFTER) return;
+    const ahead = ridge.field.depthAt(ridge.front + ridge.way * 12);
+    if (ridge.amount < CURL_FROM && ahead < DEEP) return;
     const shelf = this.shelves.find(({ field }) => field === ridge.field);
     if (!shelf) return;
     const { field, left, top } = shelf;
@@ -245,7 +261,7 @@ export class SnowWorld {
     ridge.clear();
     this.ridge = null;
     if (!field.has(front)) return;
-    const mass = amount + 90;
+    const mass = Math.max(amount + 90, 90 + Math.min(110, ahead * 10));
     const y = top + field.drop[Math.floor(front)] - radiusOf({ mass }) - 1;
     balls.push(balls.make({ x: left + front, y }, mass, way * this.speed * 0.8), way);
   }

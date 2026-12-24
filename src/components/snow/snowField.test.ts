@@ -11,20 +11,27 @@ const field = (room = 30) => {
 };
 
 describe('SnowField', () => {
-  it('страница открывается припорошенной, дальше снег растёт, но не выше свободного места', () => {
+  it('карточка сначала голая, снег наметает постепенно и не выше свободного места', () => {
     const snow = new SnowField(300, 16, half);
+    const wait = (seconds: number) => {
+      for (let i = 0; i < seconds * 10; i++) {
+        snow.grow(0.1);
+        snow.markDrawn();
+      }
+      return snow.peak();
+    };
     snow.setRoom(30);
-    const first = snow.peak();
-    expect(first).toBeGreaterThan(2);
-    expect(first).toBeLessThan(12);
-    for (let i = 0; i < 9000; i++) snow.grow(0.1);
-    expect(snow.peak()).toBeGreaterThan(20);
-    expect(snow.peak()).toBeLessThanOrEqual(30);
-    for (let i = 0; i < 3000; i++) {
-      snow.grow(1);
-      snow.markDrawn();
-    }
+    expect(snow.peak()).toBe(0);
+    expect(wait(2)).toBeLessThan(1);
+    const minute = wait(58);
+    expect(minute).toBeGreaterThan(5);
+    expect(minute).toBeLessThan(15);
+    const tenMinutes = wait(540);
+    expect(tenMinutes).toBeGreaterThan(minute + 5);
+    expect(tenMinutes).toBeLessThanOrEqual(30);
+    wait(3000);
     expect(snow.settled).toBe(true);
+    expect(snow.peak()).toBeGreaterThan(24);
   });
 
   it('к краям карточки сугроб сходит на нет', () => {

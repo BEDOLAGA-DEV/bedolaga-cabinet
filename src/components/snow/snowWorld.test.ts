@@ -60,6 +60,34 @@ describe('рука без нажатия', () => {
     expect(shelf.field.depth[750]).toBeGreaterThan(5);
   });
 
+  it('рука дрогнула вверх и вниз — вал не теряется и дорастает до кома', () => {
+    world.point({ x: 150, y: TOP - 4 }, true);
+    drag([150, TOP - 4], [185, TOP - 4], 240);
+    drag([185, TOP - 4], [200, TOP - 26], 300);
+    drag([200, TOP - 26], [330, TOP + 10], 300);
+    expect(world.balls.all).toHaveLength(1);
+  });
+
+  it('ком прибавляет и на голом следу', () => {
+    for (let x = 0; x < shelf.field.width; x++) shelf.field.cut(x, 0);
+    const ball = place(200, 12);
+    run(0.3);
+    world.point({ x: 170, y: TOP - 10 }, true);
+    const { mass } = ball;
+    drag([170, TOP - 10], [500, TOP - 10], 300);
+    expect(ball.x).toBeGreaterThan(490);
+    expect(ball.mass).toBeGreaterThan(mass * 1.5);
+  });
+
+  it('в глубоком сугробе ком лепится уже через пару сантиметров, снег летит за рукой', () => {
+    shelf.field.setRoom(40);
+    shelf.field.fill();
+    world.point({ x: 300, y: TOP - 14 }, true);
+    drag([300, TOP - 14], [370, TOP - 14], 300);
+    expect(world.balls.all).toHaveLength(1);
+    expect(world.crumbs.all.length).toBeGreaterThan(8);
+  });
+
   it('пересекает снег поперёк — ком не появляется', () => {
     world.point({ x: 400, y: TOP - 80 }, true);
     drag([400, TOP - 80], [405, TOP + 60]);
