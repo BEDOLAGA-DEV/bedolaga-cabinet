@@ -57,6 +57,7 @@ export default function SubscriptionCardActive({
 
   return (
     <div
+      data-snow-surface=""
       className="relative overflow-hidden rounded-3xl lg:backdrop-blur-xl"
       style={{
         background: g.cardBg,

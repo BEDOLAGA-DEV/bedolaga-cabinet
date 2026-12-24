@@ -36,6 +36,7 @@ import {
 } from './components/blocking';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { BackgroundHost } from './components/backgrounds/BackgroundHost';
+import { SnowHost } from './components/snow/SnowHost';
 import { PermissionRoute } from '@/components/auth/PermissionRoute';
 import { RemountOnParam } from '@/components/RemountOnParam';
 import { saveReturnUrl } from './utils/token';
@@ -309,6 +310,7 @@ function App() {
     <>
       {/* Живёт над <Routes>: анимация фона не перезапускается при навигации */}
       <BackgroundHost />
+      <SnowHost />
       <BlockingOverlay />
       <Routes>
         {/* Public routes */}

@@ -1596,6 +1596,8 @@
   },
   "admin": {
     "backgrounds": {
+      "snow": "Snow",
+      "snowDesc": "Snowflakes fall over any background and settle on cards. Visitors can brush the snow off.",
       "title": "Animated Background",
       "description": "Choose a type and configure animation settings",
       "selectType": "Background Type",
