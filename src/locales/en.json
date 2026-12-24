@@ -8165,7 +8165,7 @@
       "loadFailed": "Could not load data",
       "create": "Create raffle",
       "createSubmit": "Create draft",
-      "createHint": "Thresholds, prizes and notifications are set up after the draft is created.",
+      "createHint": "First the draft, then tickets for top-ups, prizes and launch",
       "saved": "Saved",
       "published": "Published",
       "unpublished": "Hidden",
@@ -8187,7 +8187,7 @@
       },
       "editTabs": {
         "settings": "General",
-        "thresholds": "Thresholds",
+        "thresholds": "Tickets",
         "prizes": "Prizes",
         "notifications": "Notifications"
       },
@@ -8250,7 +8250,6 @@
         "autoFreeze": "Auto-freeze before the broadcast",
         "autoFreezeMinutes": "Minutes before the broadcast",
         "excludedMethods": "Payment methods without tickets",
-        "methodsAfterCreate": "The method list appears after creation. Excluded now: {{methods}}",
         "consentPageHint": "The personal data consent text is shared by all raffles.",
         "consentPageLink": "Edit in system pages",
         "accrual": "Ticket accrual",
@@ -8259,7 +8258,10 @@
         "maxTicketsPerUser": "Ticket limit per participant",
         "maxTicketsUnlimited": "No limit",
         "maxTicketsPerUserHint": "Empty — no limit. From 1 to 1,000,000. Lowering the limit does not revoke tickets already issued.",
-        "publishNumbersHint": "After completion the \"number → ticket code\" list opens by link without signing in."
+        "publishNumbersHint": "After completion the \"number → ticket code\" list opens by link without signing in.",
+        "pickDate": "Date",
+        "time": "time",
+        "excludedMethodsHint": "Top-ups made with the selected methods give no tickets."
       },
       "formError": {
         "title_required": "Enter a title in at least one language",
@@ -8297,7 +8299,8 @@
           "invalid": "Amount and tickets must be above zero",
           "duplicate": "This amount already exists",
           "too_many": "At most 10,000 tickets"
-        }
+        },
+        "title": "Tickets for a top-up"
       },
       "prizes": {
         "empty": "No prizes",
@@ -8530,7 +8533,12 @@
         "piiKeyFailed": "The bot could not read the form keys from the database — participant forms cannot be saved or opened right now. Check the database connection and the bot log."
       },
       "completedOverCap_one": "Of them, {{count}} ticket burned: it did not fit the ticket limit of the next raffle.",
-      "completedOverCap_other": "Of them, {{count}} tickets burned: they did not fit the ticket limit of the next raffle."
+      "completedOverCap_other": "Of them, {{count}} tickets burned: they did not fit the ticket limit of the next raffle.",
+      "subtitle": "Tickets for top-ups, prizes and the live draw",
+      "createShort": "Create",
+      "filter": "Raffle status",
+      "emptyFilter": "No raffles with this status",
+      "historySubtitle": "Finished raffles and their winners"
     }
   },
   "adminUpdates": {

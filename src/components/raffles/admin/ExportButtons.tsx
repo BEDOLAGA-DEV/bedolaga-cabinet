@@ -50,16 +50,16 @@ export function ExportButtons({
   return (
     <PermissionGate permission="raffle:pii">
       <div className="space-y-1">
-        <div className="flex flex-wrap gap-2">
+        <div className="grid gap-2 sm:flex sm:flex-wrap">
           {kinds.map((kind) => (
             <div
               key={kind}
               role="group"
               aria-label={t(`admin.raffles.export.kind.${kind}`)}
-              className="flex items-center gap-1 rounded-xl bg-dark-800/60 py-1 pe-1 ps-3"
+              className="flex items-center gap-1 rounded-xl bg-dark-700/40 py-1 pe-1 ps-3"
             >
               <DownloadIcon className="h-4 w-4 text-dark-400" />
-              <span className="me-1 text-sm text-dark-200">
+              <span className="me-1 flex-1 text-sm text-dark-300">
                 {t(`admin.raffles.export.kind.${kind}`)}
               </span>
               {FORMATS.map((format) => (

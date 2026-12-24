@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate, useParams } from 'react-router';
+import { useLocation, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import {
   adminRafflesApi,
@@ -9,8 +9,16 @@ import {
   type NotificationRule,
   type RaffleCreate,
 } from '@/api/raffles';
-import { AdminBackButton } from '@/components/admin/AdminBackButton';
+import { IconTabs } from '@/components/admin/IconTabs';
 import { PermissionGate } from '@/components/auth/PermissionGate';
+import {
+  BellIcon,
+  ClockIcon,
+  SettingsIcon,
+  TicketIcon,
+  TrophyIcon,
+  UsersIcon,
+} from '@/components/icons';
 import { NotificationsEditor } from '@/components/raffles/admin/NotificationsEditor';
 import { PrizesEditor } from '@/components/raffles/admin/PrizesEditor';
 import { RaffleAdminNotices } from '@/components/raffles/admin/RaffleAdminNotices';
@@ -25,6 +33,8 @@ import {
   type RaffleFormState,
 } from '@/components/raffles/admin/raffleForm';
 import { newThresholdRow, ThresholdsEditor } from '@/components/raffles/ThresholdsEditor';
+import { LoadError, Message, PageHeader, Section } from '@/components/raffles/admin/ui';
+import { StatCard } from '@/components/stats';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 import { useNativeDialog } from '@/platform/hooks/useNativeDialog';
 import { usePermissionStore } from '@/store/permissions';
@@ -38,24 +48,18 @@ import {
   type ThresholdError,
   type ThresholdRow,
 } from '@/utils/raffle';
-import { cn } from '@/lib/utils';
 
 type Tab = 'settings' | 'thresholds' | 'prizes' | 'notifications';
-const TABS: Tab[] = ['settings', 'thresholds', 'prizes', 'notifications'];
+const TABS: { value: Tab; icon: typeof TicketIcon }[] = [
+  { value: 'settings', icon: SettingsIcon },
+  { value: 'thresholds', icon: TicketIcon },
+  { value: 'prizes', icon: TrophyIcon },
+  { value: 'notifications', icon: BellIcon },
+];
 
 function Feedback({ error, ok }: { error: string | null; ok: string | null }) {
-  if (error)
-    return (
-      <p role="alert" className="text-sm text-error-400">
-        {error}
-      </p>
-    );
-  if (ok)
-    return (
-      <p role="status" className="text-sm text-success-400">
-        {ok}
-      </p>
-    );
+  if (error) return <Message ok={false}>{error}</Message>;
+  if (ok) return <Message ok>{ok}</Message>;
   return null;
 }
 
@@ -70,7 +74,8 @@ function CreateRaffle() {
     onSuccess: (detail) => {
       queryClient.invalidateQueries({ queryKey: ['admin-raffles'] });
       queryClient.setQueryData(['admin-raffle', detail.id], detail);
-      navigate(`/admin/raffles/${detail.id}`, { replace: true });
+      // Без порогов билеты не начисляются: ведём сразу к ним.
+      navigate(`/admin/raffles/${detail.id}`, { replace: true, state: { tab: 'thresholds' } });
     },
     onError: (err) => setError(raffleErrorMessage(err, t)),
   });
@@ -82,17 +87,31 @@ function CreateRaffle() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <AdminBackButton to="/admin/raffles" />
-        <h1 className="text-xl font-bold text-dark-100">{t('admin.raffles.create')}</h1>
-      </div>
+    <div className="mx-auto max-w-3xl animate-fade-in space-y-6">
+      <PageHeader
+        title={t('admin.raffles.create')}
+        subtitle={t('admin.raffles.createHint')}
+        backTo="/admin/raffles"
+      />
       <RaffleSettingsForm form={form} onChange={setForm} status="draft" realPaymentMethods={[]} />
-      <p className="text-xs text-dark-400">{t('admin.raffles.createHint')}</p>
       <Feedback error={error} ok={null} />
-      <button type="button" className="btn-primary" disabled={create.isPending} onClick={submit}>
-        {t('admin.raffles.createSubmit')}
-      </button>
+      <div className="flex gap-3">
+        <button
+          type="button"
+          className="btn-secondary flex-1"
+          onClick={() => navigate('/admin/raffles')}
+        >
+          {t('common.cancel')}
+        </button>
+        <button
+          type="button"
+          className="btn-primary flex-1"
+          disabled={create.isPending}
+          onClick={submit}
+        >
+          {t('admin.raffles.createSubmit')}
+        </button>
+      </div>
     </div>
   );
 }
@@ -107,8 +126,12 @@ function EditRaffle({ id }: { id: number }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const dialog = useNativeDialog();
+  const location = useLocation();
   const canEdit = usePermissionStore((s) => s.hasPermission('raffle:edit'));
-  const [tab, setTab] = useState<Tab>('settings');
+  const [tab, setTab] = useState<Tab>(() => {
+    const wanted = (location.state as { tab?: Tab } | null)?.tab;
+    return wanted && TABS.some((tab) => tab.value === wanted) ? wanted : 'settings';
+  });
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
 
@@ -211,14 +234,7 @@ function EditRaffle({ id }: { id: number }) {
     );
   }
   if (isError || !detail || !form) {
-    return (
-      <div role="alert" className="space-y-3">
-        <p className="text-error-400">{t('admin.raffles.loadFailed')}</p>
-        <button type="button" className="btn-secondary" onClick={() => refetch()}>
-          {t('common.retry')}
-        </button>
-      </div>
-    );
+    return <LoadError onRetry={() => refetch()} />;
   }
 
   const status = detail.status;
@@ -241,7 +257,7 @@ function EditRaffle({ id }: { id: number }) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="animate-fade-in space-y-6">
       <RaffleAdminHeader
         raffleId={id}
         title={detail.title}
@@ -250,7 +266,7 @@ function EditRaffle({ id }: { id: number }) {
       />
 
       <PermissionGate permission="raffle:edit">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-3 [&>button]:flex-1 sm:[&>button]:flex-none [&>.btn-danger]:basis-full sm:[&>.btn-danger]:basis-auto">
           {status !== 'cancelled' && (
             <RafflePublishButton
               raffle={detail}
@@ -296,41 +312,46 @@ function EditRaffle({ id }: { id: number }) {
 
       <RaffleAdminNotices raffle={detail} />
 
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {[
-          [t('admin.raffles.counters.participants'), detail.counters.participants],
-          [t('admin.raffles.counters.tickets'), detail.counters.tickets_total],
-          [t('admin.raffles.counters.late'), detail.counters.late_awards],
-          [t('admin.raffles.counters.redraw'), detail.counters.needs_redraw],
-        ].map(([label, value]) => (
-          <div key={String(label)} className="rounded-2xl bg-dark-800/60 p-3">
-            <div className="text-xs text-dark-400">{label}</div>
-            <div className="text-lg font-semibold text-dark-50">{value}</div>
-          </div>
-        ))}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <StatCard
+          label={t('admin.raffles.counters.participants')}
+          value={detail.counters.participants}
+          icon={<UsersIcon className="h-5 w-5" />}
+        />
+        <StatCard
+          label={t('admin.raffles.counters.tickets')}
+          value={detail.counters.tickets_total}
+          icon={<TicketIcon className="h-5 w-5" />}
+          tone="accent"
+        />
+        <StatCard
+          label={t('admin.raffles.counters.late')}
+          value={detail.counters.late_awards}
+          icon={<ClockIcon className="h-5 w-5" />}
+          tone={detail.counters.late_awards > 0 ? 'warning' : 'neutral'}
+        />
+        <StatCard
+          label={t('admin.raffles.counters.redraw')}
+          value={detail.counters.needs_redraw}
+          icon={<TrophyIcon className="h-5 w-5" />}
+          tone={detail.counters.needs_redraw > 0 ? 'error' : 'neutral'}
+        />
       </div>
 
-      <div className="flex gap-1 overflow-x-auto" role="tablist">
-        {TABS.map((key) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={tab === key}
-            onClick={() => {
-              setTab(key);
-              setError(null);
-              setOk(null);
-            }}
-            className={cn(
-              'whitespace-nowrap rounded-xl px-3 py-1.5 text-sm',
-              tab === key ? 'bg-dark-600 text-dark-50' : 'bg-dark-800 text-dark-300',
-            )}
-          >
-            {t(`admin.raffles.editTabs.${key}`)}
-          </button>
-        ))}
-      </div>
+      <IconTabs
+        label={t('admin.raffles.tabs.settings')}
+        value={tab}
+        tabs={TABS.map(({ value, icon }) => ({
+          value,
+          icon,
+          label: t(`admin.raffles.editTabs.${value}`),
+        }))}
+        onChange={(key) => {
+          setTab(key);
+          setError(null);
+          setOk(null);
+        }}
+      />
 
       {tab === 'settings' && (
         <>
@@ -346,7 +367,7 @@ function EditRaffle({ id }: { id: number }) {
           {canEdit && (
             <button
               type="button"
-              className="btn-primary"
+              className="btn-primary w-full sm:w-auto"
               disabled={saveSettings.isPending}
               onClick={submitSettings}
             >
@@ -357,8 +378,8 @@ function EditRaffle({ id }: { id: number }) {
       )}
 
       {tab === 'thresholds' && (
-        <section className="space-y-3">
-          <p className="text-sm text-dark-300">{t('admin.raffles.thresholds.hint')}</p>
+        <Section title={t('admin.raffles.thresholds.title')}>
+          <p className="text-sm text-dark-400">{t('admin.raffles.thresholds.hint')}</p>
           <ThresholdsEditor
             rows={rows}
             onChange={setRows}
@@ -368,14 +389,14 @@ function EditRaffle({ id }: { id: number }) {
           {canEdit && earlyStage && (
             <button
               type="button"
-              className="btn-primary"
+              className="btn-primary w-full sm:w-auto"
               disabled={saveThresholds.isPending}
               onClick={submitThresholds}
             >
               {t('common.save')}
             </button>
           )}
-        </section>
+        </Section>
       )}
 
       {tab === 'prizes' && (
@@ -389,7 +410,7 @@ function EditRaffle({ id }: { id: number }) {
           {canEdit && (
             <button
               type="button"
-              className="btn-primary"
+              className="btn-primary w-full sm:w-auto"
               disabled={savePrizes.isPending}
               onClick={() => savePrizes.mutate()}
             >
@@ -410,7 +431,7 @@ function EditRaffle({ id }: { id: number }) {
           {canEdit && (
             <button
               type="button"
-              className="btn-primary"
+              className="btn-primary w-full sm:w-auto"
               disabled={saveRules.isPending}
               onClick={() => saveRules.mutate()}
             >

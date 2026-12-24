@@ -11,10 +11,14 @@ import {
 } from '@/api/raffles';
 import { resolveNewsMediaUrl } from '@/api/newsMedia';
 import { Toggle } from '@/components/admin/Toggle';
+import { DateTimeField } from '@/components/DateTimeField';
 import { UploadIcon } from '@/components/icons';
+import { cn } from '@/lib/utils';
 import { isFieldEditable, raffleErrorMessage } from '@/utils/raffle';
+import { getPaymentMethodLabel } from '@/constants/paymentMethods';
 import { I18nTextField } from '../I18nTextField';
 import type { RaffleFormState } from './raffleForm';
+import { Field, Section, SwitchRow } from './ui';
 
 interface Props {
   form: RaffleFormState;
@@ -26,34 +30,11 @@ interface Props {
   readOnly?: boolean;
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="space-y-4 rounded-2xl border border-dark-700 bg-dark-800/40 p-4">
-      <h2 className="text-lg font-semibold text-dark-100">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-function Row({
-  label,
-  hint,
-  children,
-}: {
-  label: string;
-  hint?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <span className="min-w-0">
-        <span className="block text-sm text-dark-200">{label}</span>
-        {hint && <span className="mt-0.5 block text-xs text-dark-400">{hint}</span>}
-      </span>
-      {children}
-    </div>
-  );
-}
+const DATE_FIELDS = [
+  { field: 'accrual_starts_at', defaultTime: '00:00' },
+  { field: 'accrual_ends_at', defaultTime: '23:59' },
+  { field: 'draw_at', defaultTime: '20:00' },
+] as const;
 
 export function RaffleSettingsForm({
   form,
@@ -137,14 +118,14 @@ export function RaffleSettingsForm({
           disabled={locked('rules_i18n')}
         />
         <div className="space-y-2">
-          <span className="text-sm font-medium text-dark-200">
+          <span className="block text-sm font-medium text-dark-300">
             {t('admin.raffles.form.banner')}
           </span>
           {bannerPreview && (
             <img
               src={resolveNewsMediaUrl(bannerPreview, true)}
               alt=""
-              className="aspect-[3/1] w-full max-w-md rounded-2xl object-cover"
+              className="aspect-[3/1] w-full max-w-md rounded-xl object-cover"
             />
           )}
           {!locked('banner_media_path') && (
@@ -184,10 +165,7 @@ export function RaffleSettingsForm({
             </p>
           )}
         </div>
-        <label className="block">
-          <span className="mb-1 block text-sm text-dark-200">
-            {t('admin.raffles.form.streamUrl')}
-          </span>
+        <Field label={t('admin.raffles.form.streamUrl')}>
           <input
             className="input"
             type="url"
@@ -196,14 +174,11 @@ export function RaffleSettingsForm({
             disabled={locked('stream_url')}
             onChange={(e) => set('stream_url', e.target.value)}
           />
-        </label>
+        </Field>
       </Section>
 
       <Section title={t('admin.raffles.form.dates')}>
-        <label className="block">
-          <span className="mb-1 block text-sm text-dark-200">
-            {t('admin.raffles.form.timezone')}
-          </span>
+        <Field label={t('admin.raffles.form.timezone')} hint={t('admin.raffles.form.timezoneHint')}>
           <input
             className="input"
             value={form.timezone}
@@ -211,36 +186,32 @@ export function RaffleSettingsForm({
             placeholder="Europe/Moscow"
             onChange={(e) => set('timezone', e.target.value)}
           />
-          <span className="mt-1 block text-xs text-dark-400">
-            {t('admin.raffles.form.timezoneHint')}
-          </span>
-        </label>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {(['accrual_starts_at', 'accrual_ends_at', 'draw_at'] as const).map((field) => (
-            <label key={field} className="block">
-              <span className="mb-1 block text-sm text-dark-200">
-                {t(`admin.raffles.form.${field}`)}
-              </span>
-              <input
-                className="input"
-                type="datetime-local"
+        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {DATE_FIELDS.map(({ field, defaultTime }) => (
+            <Field key={field} group label={t(`admin.raffles.form.${field}`)}>
+              <DateTimeField
                 value={form[field]}
+                onChange={(v) => set(field, v)}
                 disabled={locked(field)}
-                onChange={(e) => set(field, e.target.value)}
+                defaultTime={defaultTime}
+                label={t(`admin.raffles.form.${field}`)}
+                placeholder={t('admin.raffles.form.pickDate')}
+                timeLabel={t('admin.raffles.form.time')}
               />
-            </label>
+            </Field>
           ))}
         </div>
-        <p className="text-xs text-dark-400">
+        <p className="text-xs text-dark-500">
           {t('admin.raffles.form.datesInZone', { tz: form.timezone || '—' })}
         </p>
       </Section>
 
       <Section title={t('admin.raffles.form.profile')}>
-        <label className="block">
-          <span className="mb-1 block text-sm text-dark-200">
-            {t('admin.raffles.form.profileMode')}
-          </span>
+        <Field
+          label={t('admin.raffles.form.profileMode')}
+          hint={t(`admin.raffles.profileModeHint.${form.profile_mode}`)}
+        >
           <select
             className="input"
             value={form.profile_mode}
@@ -253,14 +224,11 @@ export function RaffleSettingsForm({
               </option>
             ))}
           </select>
-          <span className="mt-1 block text-xs text-dark-400">
-            {t(`admin.raffles.profileModeHint.${form.profile_mode}`)}
-          </span>
-        </label>
+        </Field>
         {form.profile_mode !== 'none' && (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="text-dark-400">
+              <thead className="text-xs text-dark-500">
                 <tr>
                   <th className="py-1 text-start font-medium">{t('admin.raffles.form.field')}</th>
                   <th className="py-1 text-center font-medium">
@@ -306,7 +274,7 @@ export function RaffleSettingsForm({
           </div>
         )}
         {form.profile_mode !== 'none' && (
-          <p className="text-xs text-dark-400">
+          <p className="text-xs text-dark-500">
             {t('admin.raffles.form.consentPageHint')}{' '}
             <Link
               to="/admin/legal-pages?tab=raffleConsent"
@@ -319,7 +287,7 @@ export function RaffleSettingsForm({
       </Section>
 
       <Section title={t('admin.raffles.form.accrual')}>
-        <Row
+        <SwitchRow
           label={t('admin.raffles.form.countRecurrent')}
           hint={t('admin.raffles.form.countRecurrentHint')}
         >
@@ -329,31 +297,25 @@ export function RaffleSettingsForm({
             aria-label={t('admin.raffles.form.countRecurrent')}
             onChange={() => set('count_recurrent_payments', !form.count_recurrent_payments)}
           />
-        </Row>
-        <label className="block">
-          <span className="mb-1 block text-sm text-dark-200">
-            {t('admin.raffles.form.maxTicketsPerUser')}
-          </span>
+        </SwitchRow>
+        <Field
+          label={t('admin.raffles.form.maxTicketsPerUser')}
+          hint={t('admin.raffles.form.maxTicketsPerUserHint')}
+        >
           <input
-            className="input w-40"
+            className="input"
             inputMode="numeric"
             value={form.max_tickets_per_user}
             disabled={locked('max_tickets_per_user')}
             placeholder={t('admin.raffles.form.maxTicketsUnlimited')}
             onChange={(e) => set('max_tickets_per_user', e.target.value.replace(/\D/g, ''))}
           />
-          <span className="mt-1 block text-xs text-dark-400">
-            {t('admin.raffles.form.maxTicketsPerUserHint')}
-          </span>
-        </label>
+        </Field>
       </Section>
 
       <Section title={t('admin.raffles.form.carry')}>
         {(['carry_over_mode', 'winner_carry_over_mode'] as const).map((field) => (
-          <label key={field} className="block">
-            <span className="mb-1 block text-sm text-dark-200">
-              {t(`admin.raffles.form.${field}`)}
-            </span>
+          <Field key={field} label={t(`admin.raffles.form.${field}`)}>
             <select
               className="input"
               value={form[field]}
@@ -363,12 +325,12 @@ export function RaffleSettingsForm({
               <option value="burn">{t('admin.raffles.carryMode.burn')}</option>
               <option value="carry">{t('admin.raffles.carryMode.carry')}</option>
             </select>
-          </label>
+          </Field>
         ))}
-        <label className="block">
-          <span className="mb-1 block text-sm text-dark-200">
-            {t('admin.raffles.form.carryTarget')}
-          </span>
+        <Field
+          label={t('admin.raffles.form.carryTarget')}
+          hint={t('admin.raffles.form.carryTargetHint')}
+        >
           <select
             className="input"
             value={form.carry_over_target_id}
@@ -386,30 +348,27 @@ export function RaffleSettingsForm({
               </option>
             ))}
           </select>
-          <span className="mt-1 block text-xs text-dark-400">
-            {t('admin.raffles.form.carryTargetHint')}
-          </span>
-        </label>
-        <Row label={t('admin.raffles.form.onePrizePerUser')}>
+        </Field>
+        <SwitchRow label={t('admin.raffles.form.onePrizePerUser')}>
           <Toggle
             checked={form.one_prize_per_user}
             disabled={locked('one_prize_per_user')}
             aria-label={t('admin.raffles.form.onePrizePerUser')}
             onChange={() => set('one_prize_per_user', !form.one_prize_per_user)}
           />
-        </Row>
+        </SwitchRow>
       </Section>
 
       <Section title={t('admin.raffles.form.other')}>
-        <Row label={t('admin.raffles.form.excludeAdmins')}>
+        <SwitchRow label={t('admin.raffles.form.excludeAdmins')}>
           <Toggle
             checked={form.exclude_admins}
             disabled={locked('exclude_admins')}
             aria-label={t('admin.raffles.form.excludeAdmins')}
             onChange={() => set('exclude_admins', !form.exclude_admins)}
           />
-        </Row>
-        <Row
+        </SwitchRow>
+        <SwitchRow
           label={t('admin.raffles.form.publishNumbers')}
           hint={t('admin.raffles.form.publishNumbersHint')}
         >
@@ -419,51 +378,43 @@ export function RaffleSettingsForm({
             aria-label={t('admin.raffles.form.publishNumbers')}
             onChange={() => set('publish_numbers_after_draw', !form.publish_numbers_after_draw)}
           />
-        </Row>
-        <Row label={t('admin.raffles.form.autoFreeze')}>
+        </SwitchRow>
+        <SwitchRow label={t('admin.raffles.form.autoFreeze')}>
           <Toggle
             checked={form.auto_freeze_enabled}
             disabled={locked('auto_freeze_minutes_before_draw')}
             aria-label={t('admin.raffles.form.autoFreeze')}
             onChange={() => set('auto_freeze_enabled', !form.auto_freeze_enabled)}
           />
-        </Row>
+        </SwitchRow>
         {form.auto_freeze_enabled && (
-          <label className="block">
-            <span className="mb-1 block text-sm text-dark-200">
-              {t('admin.raffles.form.autoFreezeMinutes')}
-            </span>
+          <Field label={t('admin.raffles.form.autoFreezeMinutes')}>
             <input
-              className="input w-32"
+              className="input"
               inputMode="numeric"
               value={form.auto_freeze_minutes}
               disabled={locked('auto_freeze_minutes_before_draw')}
               onChange={(e) => set('auto_freeze_minutes', e.target.value)}
             />
-          </label>
+          </Field>
         )}
-        <div className="space-y-2">
-          <span className="text-sm text-dark-200">{t('admin.raffles.form.excludedMethods')}</span>
-          {realPaymentMethods.length === 0 && (
-            <p className="text-xs text-dark-400">
-              {t('admin.raffles.form.methodsAfterCreate', {
-                methods: form.excluded_payment_methods.join(', ') || '—',
-              })}
-            </p>
-          )}
-          <div className="flex flex-wrap gap-2">
-            {realPaymentMethods.map((method) => {
-              const checked = form.excluded_payment_methods.includes(method);
-              return (
-                <label
-                  key={method}
-                  className="flex items-center gap-1.5 rounded-lg bg-dark-800 px-2 py-1 text-xs text-dark-200"
-                >
-                  <input
-                    type="checkbox"
-                    checked={checked}
+        {/* Способы оплаты известны только у созданного розыгрыша. */}
+        {realPaymentMethods.length > 0 && (
+          <Field
+            group
+            label={t('admin.raffles.form.excludedMethods')}
+            hint={t('admin.raffles.form.excludedMethodsHint')}
+          >
+            <div className="flex flex-wrap gap-2">
+              {realPaymentMethods.map((method) => {
+                const checked = form.excluded_payment_methods.includes(method);
+                return (
+                  <button
+                    key={method}
+                    type="button"
+                    aria-pressed={checked}
                     disabled={locked('excluded_payment_methods')}
-                    onChange={() =>
+                    onClick={() =>
                       set(
                         'excluded_payment_methods',
                         checked
@@ -471,13 +422,20 @@ export function RaffleSettingsForm({
                           : [...form.excluded_payment_methods, method],
                       )
                     }
-                  />
-                  {method}
-                </label>
-              );
-            })}
-          </div>
-        </div>
+                    className={cn(
+                      'rounded-lg border px-3 py-1.5 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+                      checked
+                        ? 'border-accent-500/40 bg-accent-500/15 text-accent-400'
+                        : 'border-dark-700 bg-dark-900/40 text-dark-300 hover:border-dark-600',
+                    )}
+                  >
+                    {getPaymentMethodLabel(method, t) ?? method}
+                  </button>
+                );
+              })}
+            </div>
+          </Field>
+        )}
       </Section>
     </div>
   );

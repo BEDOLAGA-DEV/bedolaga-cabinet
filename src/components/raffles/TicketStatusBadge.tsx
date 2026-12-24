@@ -9,7 +9,7 @@ export function TicketStatusBadge({ status }: { status: TicketStatus | string })
   return (
     <span
       data-status={status}
-      className={cn('inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium', tone)}
+      className={cn('inline-flex rounded px-2.5 py-0.5 text-xs font-medium', tone)}
     >
       {t(ticketStatusKey(status))}
     </span>

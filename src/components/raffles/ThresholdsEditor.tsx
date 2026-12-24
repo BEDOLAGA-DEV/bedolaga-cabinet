@@ -29,8 +29,8 @@ export function ThresholdsEditor({ rows, onChange, errors = {}, disabled }: Thre
       {rows.map((row, index) => (
         <div key={row.key} className="space-y-1">
           <div className="flex items-end gap-2">
-            <label className="flex-1">
-              <span className="mb-1 block text-xs text-dark-400">
+            <label className="min-w-0 flex-1">
+              <span className="mb-1.5 block text-sm font-medium text-dark-300">
                 {t('admin.raffles.thresholds.amount')}
               </span>
               <input
@@ -42,8 +42,8 @@ export function ThresholdsEditor({ rows, onChange, errors = {}, disabled }: Thre
                 onChange={(e) => update(row.key, { amount: e.target.value })}
               />
             </label>
-            <label className="w-32">
-              <span className="mb-1 block text-xs text-dark-400">
+            <label className="w-24 shrink-0 sm:w-32">
+              <span className="mb-1.5 block text-sm font-medium text-dark-300">
                 {t('admin.raffles.thresholds.tickets')}
               </span>
               <input
@@ -58,7 +58,7 @@ export function ThresholdsEditor({ rows, onChange, errors = {}, disabled }: Thre
             {!disabled && (
               <button
                 type="button"
-                className="btn-ghost"
+                className="btn-icon shrink-0 text-error-400"
                 aria-label={t('admin.raffles.thresholds.remove', { n: index + 1 })}
                 onClick={() => onChange(rows.filter((r) => r.key !== row.key))}
               >
@@ -76,7 +76,7 @@ export function ThresholdsEditor({ rows, onChange, errors = {}, disabled }: Thre
       {!disabled && rows.length < MAX_THRESHOLDS && (
         <button
           type="button"
-          className="btn-secondary"
+          className="btn-secondary w-full sm:w-auto"
           onClick={() => onChange([...rows, newThresholdRow()])}
         >
           <PlusIcon className="h-4 w-4" /> {t('admin.raffles.thresholds.add')}
