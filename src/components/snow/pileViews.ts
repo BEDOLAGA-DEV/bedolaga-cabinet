@@ -1,5 +1,5 @@
-import { drawPile, type SnowPalette } from './snowPaint';
-import { markDrawn, type SnowPile } from './snowPile';
+import { drawField, LIP, type SnowPalette } from './snowPaint';
+import type { SnowField } from './snowField';
 import type { Surface } from './surfaceTracker';
 
 interface PileView {
@@ -7,37 +7,32 @@ interface PileView {
   ctx: CanvasRenderingContext2D;
   /** Полоска, за которую снег берут рукой. */
   hit: HTMLDivElement;
-  pile: SnowPile;
-  /** С чем нарисовано: другая ширина, запас по высоте или тема — рисовать заново. */
-  look: string;
+  above: number;
   place: string;
+  band: string;
 }
 
-/** Мягкая кромка выступает над сугробом на пару пикселей. */
-const TOP_ROOM = 3;
-const BOTTOM_ROOM = 4;
+const TOP_ROOM = 4;
 const MAX_SPARE = 6;
+/** Тень зависит от соседних столбцов: рисуем с запасом. */
+const MARGIN = 15;
 
 /**
- * Холсты сугробов: узкая полоска на карточку, лежащая в самом документе.
+ * Холсты сугробов: полоска на карточку, лежащая в самом документе.
  * Прокручивает их браузер вместе со страницей — ни одного кадра из JS.
  */
 export class PileViews {
-  private readonly views = new Map<SnowPile, PileView>();
+  private readonly views = new Map<SnowField, PileView>();
   private readonly spare: PileView[] = [];
-  private palette: SnowPalette;
   private grabbable = true;
   private readonly coarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
 
   constructor(
     private readonly pageLayer: HTMLElement,
-    private readonly maxHeight: number,
     private readonly dpr: number,
-    palette: SnowPalette,
+    private palette: SnowPalette,
     private readonly onPress: (event: PointerEvent) => void,
-  ) {
-    this.palette = palette;
-  }
+  ) {}
 
   /** На слабом устройстве снег только лежит: полоски не должны перехватывать касания. */
   setGrabbable(on: boolean): void {
@@ -47,33 +42,48 @@ export class PileViews {
 
   setPalette(palette: SnowPalette, surfaces: readonly Surface[]): void {
     this.palette = palette;
-    for (const view of this.views.values()) view.look = '';
-    this.sync(surfaces);
+    for (const field of this.views.keys()) field.touch(0, field.width - 1);
+    this.paint(surfaces);
   }
 
-  /** Расставляет холсты по карточкам и рисует те, чья форма изменилась. */
+  /** Карточки появились, ушли или сдвинулись. */
   sync(surfaces: readonly Surface[]): void {
-    const shown = surfaces.filter((surface) => surface.scale > 0);
-    const piles = new Set(shown.map((surface) => surface.pile));
-    for (const [pile, view] of this.views) if (!piles.has(pile)) this.release(pile, view);
+    const shown = surfaces.filter(({ field }) => field.room > 0);
+    const fields = new Set(shown.map(({ field }) => field));
+    for (const [field, view] of this.views) if (!fields.has(field)) this.release(field, view);
     for (const surface of shown) {
-      const view = this.views.get(surface.pile) ?? this.acquire(surface);
-      if (!view) continue;
-      this.place(view, surface);
-      this.paint(view, surface);
+      const view = this.views.get(surface.field) ?? this.acquire(surface.field);
+      if (view) this.place(view, surface);
+    }
+    this.paint(shown);
+  }
+
+  /** Перерисовывает только изменившиеся столбцы. */
+  paint(surfaces: readonly Surface[]): void {
+    for (const surface of surfaces) {
+      const { field } = surface;
+      const view = this.views.get(field);
+      if (!view || !field.dirty) continue;
+      this.resize(view, surface);
+      const from = field.dirtyFrom - MARGIN;
+      const to = Math.min(field.width - 1, field.dirtyTo + MARGIN);
+      drawField(view.ctx, field, { dpr: this.dpr, above: view.above, from, to }, this.palette);
+      field.markDrawn();
+      this.placeBand(view, surface);
     }
   }
 
   dispose(): void {
-    for (const [pile, view] of this.views) this.release(pile, view);
+    for (const [field, view] of this.views) this.release(field, view);
     for (const { canvas, hit } of this.spare) {
+      canvas.width = 0;
       canvas.remove();
       hit.remove();
     }
     this.spare.length = 0;
   }
 
-  private acquire(surface: Surface): PileView | null {
+  private acquire(field: SnowField): PileView | null {
     let view = this.spare.pop();
     if (!view) {
       const canvas = document.createElement('canvas');
@@ -81,35 +91,35 @@ export class PileViews {
       // страницей, а не отдельным слоем, и на слабых Android кадров теряется меньше.
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
       if (!ctx) return null;
-      canvas.style.position = 'absolute';
-      canvas.style.left = '0';
-      canvas.style.top = '0';
+      Object.assign(canvas.style, { position: 'absolute', left: '0', top: '0', zIndex: '2' });
       const hit = document.createElement('div');
       hit.dataset.snowGrab = '';
       Object.assign(hit.style, {
         position: 'absolute',
         left: '0',
         top: '0',
+        zIndex: '2',
         cursor: 'grab',
         // Вверх-вниз палец листает страницу, вбок — катает снег.
         touchAction: 'pan-y',
       });
       hit.addEventListener('pointerdown', this.onPress);
-      view = { canvas, ctx, hit, pile: surface.pile, look: '', place: '' };
+      view = { canvas, ctx, hit, above: 0, place: '', band: '' };
     }
-    view.pile = surface.pile;
-    view.look = '';
+    view.above = 0;
     view.place = '';
+    view.band = '';
     if (!view.canvas.parentNode) this.pageLayer.append(view.canvas, view.hit);
     view.canvas.style.display = 'block';
     view.hit.style.display = 'block';
     view.hit.style.pointerEvents = this.grabbable ? 'auto' : 'none';
-    this.views.set(surface.pile, view);
+    this.views.set(field, view);
+    field.touch(0, field.width - 1);
     return view;
   }
 
-  private release(pile: SnowPile, view: PileView): void {
-    this.views.delete(pile);
+  private release(field: SnowField, view: PileView): void {
+    this.views.delete(field);
     if (this.spare.length < MAX_SPARE) {
       view.canvas.style.display = 'none';
       view.hit.style.display = 'none';
@@ -123,51 +133,45 @@ export class PileViews {
     view.hit.remove();
   }
 
+  /** Холст под нынешнюю высоту сугроба; растёт ступенями, чтобы не пересоздаваться. */
+  private resize(view: PileView, surface: Surface): void {
+    const { field } = surface;
+    const needed = field.peak() + TOP_ROOM;
+    const cssHeight = (above: number) => above + Math.ceil(field.radius) + LIP + 2;
+    const width = Math.round(field.width * this.dpr);
+    if (needed > view.above || view.canvas.width !== width) {
+      view.above = Math.max(view.above, Math.ceil(needed / 12) * 12);
+      const css = cssHeight(view.above);
+      view.canvas.width = width;
+      view.canvas.height = Math.round(css * this.dpr);
+      view.canvas.style.width = `${field.width}px`;
+      view.canvas.style.height = `${css}px`;
+      field.touch(0, field.width - 1);
+      this.place(view, surface);
+    }
+  }
+
   private place(view: PileView, surface: Surface): void {
     // Целые CSS-пиксели: дробный сдвиг слоя браузер при прокрутке округляет то в
     // одну сторону, то в другую, и снег подрагивал бы относительно карточки.
     const x = Math.round(surface.left);
-    const y = Math.round(surface.top) - this.maxHeight - TOP_ROOM;
-    const place = `translate(${x}px, ${y}px)`;
-    const reach = Math.max(4, Math.ceil(this.maxHeight * surface.scale));
-    const look = `${place}|${reach}|${Math.round(surface.pile.width)}`;
-    if (look === view.place) return;
-    view.place = look;
-    view.canvas.style.transform = place;
+    const place = `translate(${x}px, ${Math.round(surface.top) - view.above}px)`;
+    if (place !== view.place) {
+      view.place = place;
+      view.canvas.style.transform = place;
+    }
+    this.placeBand(view, surface);
+  }
+
+  private placeBand(view: PileView, { field, left, top }: Surface): void {
+    const height = Math.ceil(field.peak() / 3) * 3 + 3;
     // Полоска чуть заходит на карточку: под палец. Простое нажатие проходит сквозь неё.
     const inside = this.coarse ? 10 : 2;
-    view.hit.style.transform = `translate(${x}px, ${Math.round(surface.top) - reach}px)`;
-    view.hit.style.width = `${Math.round(surface.pile.width)}px`;
-    view.hit.style.height = `${reach + inside}px`;
-  }
-
-  /** Насколько полоска заходит вниз: на скруглении угла снег лежит ниже края. */
-  private depth(surface: Surface): number {
-    return Math.ceil(surface.radius) + BOTTOM_ROOM;
-  }
-
-  private paint(view: PileView, surface: Surface): void {
-    const { pile } = surface;
-    const look = `${pile.width}|${surface.radius}|${surface.scale.toFixed(2)}`;
-    if (!pile.dirty && look === view.look) return;
-    view.look = look;
-
-    const { canvas, ctx } = view;
-    const above = this.maxHeight + TOP_ROOM;
-    const cssWidth = Math.ceil(pile.width);
-    const cssHeight = above + this.depth(surface);
-    const width = Math.round(cssWidth * this.dpr);
-    const height = Math.round(cssHeight * this.dpr);
-    if (canvas.width !== width || canvas.height !== height) {
-      canvas.width = width;
-      canvas.height = height;
-      canvas.style.width = `${cssWidth}px`;
-      canvas.style.height = `${cssHeight}px`;
-    }
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, width, height);
-    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, above * this.dpr);
-    drawPile(ctx, pile, surface.scale, this.maxHeight, this.palette);
-    markDrawn(pile);
+    const band = `${Math.round(left)}|${Math.round(top)}|${height}|${field.width}`;
+    if (band === view.band) return;
+    view.band = band;
+    view.hit.style.transform = `translate(${Math.round(left)}px, ${Math.round(top) - height}px)`;
+    view.hit.style.width = `${field.width}px`;
+    view.hit.style.height = `${height + inside}px`;
   }
 }

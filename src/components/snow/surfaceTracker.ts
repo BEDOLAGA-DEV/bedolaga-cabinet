@@ -1,11 +1,5 @@
-import {
-  createPile,
-  fillPile,
-  headroomAbove,
-  type Rect,
-  resizePile,
-  type SnowPile,
-} from './snowPile';
+import type { Shelf } from './snowBalls';
+import { headroomAbove, type Rect, SnowField } from './snowField';
 
 /**
  * Поверхности, на которые ложится снег, и зоны, над которыми он не виден.
@@ -49,16 +43,10 @@ const MIN_ROOM = 2.5;
 /** Без сведений о тексте над карточкой сугроб держится ниже обычных отступов. */
 const CROWDED_ROOM = 5;
 
-export interface Surface {
+export interface Surface extends Shelf {
   element: Element;
   radius: number;
-  left: number;
-  top: number;
-  right: number;
   bottom: number;
-  /** Доля полной высоты, которая помещается под соседом сверху. */
-  scale: number;
-  pile: SnowPile;
 }
 
 /** Поле ввода, таблица или текст: снежинки здесь не рисуются. */
@@ -132,7 +120,7 @@ export function createSurfaceTracker(options: {
   let zoneElements = new Set<Element>();
   const near = new Set<Element>();
   /** Сугробы помнятся по элементу, чтобы уехавшая за экран карточка не оголялась. */
-  const pilesByElement = new WeakMap<Element, SnowPile>();
+  const fieldsByElement = new WeakMap<Element, SnowField>();
   const textRange = document.createRange();
 
   let surfaces: Surface[] = [];
@@ -159,17 +147,14 @@ export function createSurfaceTracker(options: {
     return radius;
   };
 
-  const pileFor = (element: Element, radius: number, width: number): SnowPile => {
-    let pile = pilesByElement.get(element);
-    if (!pile) {
-      pile = createPile(width, radius, maxHeight);
-      if (prefilled()) fillPile(pile);
-    } else if (Math.abs(pile.width - width) > 1.5) {
-      pile = resizePile(pile, width, radius, maxHeight);
-      if (prefilled()) fillPile(pile);
+  const fieldFor = (element: Element, radius: number, width: number): SnowField => {
+    let field = fieldsByElement.get(element);
+    if (!field || Math.abs(field.width - width) > 1.5) {
+      field = new SnowField(width, radius, Math.random, field);
+      fieldsByElement.set(element, field);
+      if (prefilled()) field.fill();
     }
-    pilesByElement.set(element, pile);
-    return pile;
+    return field;
   };
 
   const measureZones = (origin: DOMRect) => {
@@ -228,8 +213,7 @@ export function createSurfaceTracker(options: {
         top: box.top - origin.top,
         right: box.right - origin.left,
         bottom: box.bottom - origin.top,
-        scale: 1,
-        pile: pileFor(element, radius, box.width),
+        field: fieldFor(element, radius, box.width),
       });
     }
 
@@ -244,7 +228,9 @@ export function createSurfaceTracker(options: {
     const limit = crowded ? CROWDED_ROOM : maxHeight;
     for (const surface of next) {
       const room = headroomAbove(surface, above, limit);
-      surface.scale = room < MIN_ROOM ? 0 : room / maxHeight;
+      const before = surface.field.room;
+      surface.field.setRoom(room < MIN_ROOM ? 0 : room);
+      if (prefilled() && surface.field.room !== before) surface.field.fill();
     }
     surfaces = next;
     onMeasure();

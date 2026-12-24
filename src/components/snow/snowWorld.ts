@@ -1,0 +1,268 @@
+/** Весь снег страницы и рука над ним: что происходит, когда указатель идёт по снегу. */
+import {
+  type Ball,
+  type BallLimits,
+  type Point,
+  radiusOf,
+  type Shelf,
+  SnowBalls,
+} from './snowBalls';
+import { clamp, type SnowField } from './snowField';
+import { Crumbs } from './snowFlakes';
+import { type Spray, SnowRidge } from './snowRidge';
+
+/** Столько снега в валу хватает на ком. */
+const CURL_FROM = 300;
+/** Быстрый взмах снег сметает, а не скатывает. */
+const CURL_SPEED = 600;
+const STEP = 2;
+/** Дальше за одно событие рука не двигается. */
+const LEAP = 260;
+
+export interface WorldOptions extends BallLimits {
+  crumbs: number;
+}
+
+export class SnowWorld {
+  readonly balls: SnowBalls;
+  readonly crumbs: Crumbs;
+  private shelves: readonly Shelf[] = [];
+  private ridge: SnowRidge | null = null;
+  private pointer: Point | null = null;
+  private hand: Point = { x: 0, y: -1e4 };
+  private speed = 0;
+  /** Горсть, которую взяли этим нажатием. */
+  private handful: Ball | null = null;
+
+  constructor(options: WorldOptions) {
+    this.crumbs = new Crumbs(options.crumbs);
+    this.balls = new SnowBalls(
+      options,
+      (burst) => this.crumbs.throw(burst),
+      (bits) => this.crumbs.scatter(bits),
+    );
+  }
+
+  setShelves(shelves: readonly Shelf[], isGone: (element: object) => boolean): void {
+    this.shelves = shelves;
+    this.balls.follow(shelves, isGone);
+    if (this.ridge && !shelves.some(({ field }) => field === this.ridge?.field)) this.ridge = null;
+  }
+
+  /** Есть чему двигаться, кроме снежинок. */
+  get moving(): boolean {
+    return (
+      this.balls.all.length > 0 ||
+      this.crumbs.all.length > 0 ||
+      this.ridge !== null ||
+      this.shelves.some(({ field }) => field.crumbling)
+    );
+  }
+
+  // ── Указатель ─────────────────────────────────────────────────────────
+
+  /** Указатель здесь; `fresh` — появился заново, а не пришёл сюда. */
+  point(at: Point, fresh = false): void {
+    const last = this.pointer;
+    // Курсор вернулся из другого окна: по снегу между точками он не проходил.
+    const leapt =
+      last !== null && !this.balls.busy && Math.hypot(at.x - last.x, at.y - last.y) > LEAP;
+    if (fresh || leapt || !last) {
+      this.leaveRidge();
+      this.balls.pushed = null;
+      this.hand = at;
+    }
+    this.pointer = at;
+  }
+
+  leave(): void {
+    this.leaveRidge();
+    this.balls.pushed = null;
+    this.pointer = null;
+  }
+
+  /** Есть ли под указателем снег, за который можно взяться. */
+  graspable(at: Point): boolean {
+    return this.balls.near(at, 5) !== undefined || this.snowAt(at) !== null;
+  }
+
+  private snowAt(at: Point): Shelf | null {
+    for (const shelf of this.shelves) {
+      const x = at.x - shelf.left;
+      if (!shelf.field.has(x)) continue;
+      const height = shelf.top + shelf.field.drop[Math.floor(x)] - at.y;
+      const deep = [-14, 0, 14].some(
+        (dx) => shelf.field.depthAt(x + dx) > Math.max(1.5, height - 12),
+      );
+      if (height > -6 && deep) return shelf;
+    }
+    return null;
+  }
+
+  /** Нажали: берём ком под рукой или горсть снега. */
+  grab(at: Point, ball: Ball | undefined = this.balls.near(at, 5)): boolean {
+    this.pointer = at;
+    const target =
+      ball ?? this.balls.pushed ?? (this.snowAt(at) ? this.balls.make(at, 0.01) : null);
+    if (!target) return false;
+    this.handful = target.mass < 1 ? target : null;
+    this.leaveRidge();
+    this.balls.hold(target, at);
+    return true;
+  }
+
+  /** Отпустили. `tapped` — просто нажали: слепленная за миг горсть рассыпается. */
+  release(tapped = false): void {
+    const { held } = this.balls;
+    this.balls.drop();
+    if (tapped && held === this.handful && held && this.balls.all.includes(held)) {
+      this.balls.burst(held, 0);
+    }
+    this.handful = null;
+  }
+
+  // ── Шаг ───────────────────────────────────────────────────────────────
+
+  step(seconds: number, width: number, bottom: number): void {
+    const { balls, hand } = this;
+    const to = this.pointer ?? hand;
+    const move = { x: to.x - hand.x, y: to.y - hand.y };
+    const now = Math.min(1500, Math.hypot(move.x, move.y) / seconds);
+    this.speed += (now - this.speed) * Math.min(1, 20 * seconds);
+
+    if (this.pointer) this.sweep(hand, to, move);
+    this.hand = to;
+    this.curl();
+    balls.step(seconds, to, this.shelves, width, bottom);
+    this.crumbs.step(seconds, this.shelves, {
+      ...to,
+      vx: clamp(move.x / seconds, -900, 900),
+      vy: clamp(move.y / seconds, -900, 900),
+    });
+    this.ridge?.shape(seconds);
+    for (const { field } of this.shelves) field.crumble(seconds);
+  }
+
+  private sweep(from: Point, to: Point, move: Point): void {
+    const { balls } = this;
+    if (balls.busy) {
+      this.leaveRidge();
+      return;
+    }
+    this.followBall(from, to, move);
+    if (balls.pushed) {
+      this.leaveRidge();
+      return;
+    }
+    if (balls.near(to, 8)) return;
+    const steps = Math.ceil(Math.hypot(move.x, move.y) / STEP);
+    for (let i = 1; i <= steps; i++) {
+      const x = from.x + (move.x * i) / steps;
+      const y = from.y + (move.y * i) / steps;
+      this.touch({ x, y }, { x: move.x / steps, y: move.y / steps });
+    }
+  }
+
+  /** Ком на пути указателя катится перед ним, пока тот идёт следом. */
+  private followBall(from: Point, to: Point, move: Point): void {
+    const { balls } = this;
+    const { pushed } = balls;
+    if (pushed) {
+      const r = radiusOf(pushed);
+      const level = to.y > pushed.y - r - 40 && to.y < pushed.y + r + 20;
+      const close = Math.abs((pushed.x - to.x) * balls.pushWay + 10) < r + 32;
+      if (level && close) return;
+      balls.pushed = null;
+    }
+    if (Math.abs(move.x) <= Math.abs(move.y)) return;
+    const way = move.x < 0 ? -1 : 1;
+    const next = balls.all.find((ball) => {
+      const r = radiusOf(ball);
+      const ahead = (ball.x - from.x) * way;
+      if (ball.on || ball.melt > 0 || !ball.grounded || balls.carried(ball)) return false;
+      if (to.y < ball.y - r || to.y > ball.y + r + 20) return false;
+      return ahead > 0 && ahead < r + 3 + Math.abs(move.x);
+    });
+    if (next) balls.push(next, way);
+  }
+
+  /** Указатель сдвинулся на пару пикселей: вдоль снега — сгребает, поперёк — мнёт. */
+  private touch(at: Point, move: Point): void {
+    const shelf = this.shelves.find((one) => {
+      const x = at.x - one.left;
+      if (!one.field.has(x) || one.field.room === 0) return false;
+      const height = one.top + one.field.drop[Math.floor(x)] - at.y;
+      const heaped = this.ridge?.field === one.field ? 24 : 6;
+      return height > -9 && height < one.field.peak(x - 8, x + 8) + heaped;
+    });
+    if (!shelf) {
+      this.leaveRidge();
+      return;
+    }
+    const { field, left, top } = shelf;
+    const x = at.x - left;
+    const height = top + field.drop[Math.floor(x)] - at.y;
+    if (this.ridge && this.ridge.field !== field) this.leaveRidge();
+    const across = Math.abs(move.y) > Math.abs(move.x) * 1.5;
+    if (across && (this.ridge?.amount ?? 0) < 40) {
+      this.dent(shelf, x, height);
+      return;
+    }
+    if (move.x === 0) return;
+    this.ridge ??= new SnowRidge(field);
+    for (const spray of this.ridge.plow(x, move.x, height, this.speed)) this.fling(shelf, spray);
+  }
+
+  private dent({ field, left, top }: Shelf, x: number, height: number): void {
+    let pressed = 0;
+    field.around(x, 11, (i) => {
+      pressed += field.press(i, height + ((i - x) / 5.6) ** 4);
+    });
+    if (pressed < 14) return;
+    this.crumbs.throw({
+      ...{ x: left + x, y: top - height - 7, amount: 14 },
+      ...{ vx: 0, vy: -70, spread: 6, scatter: 40 },
+    });
+  }
+
+  private fling({ left, top }: Shelf, spray: Spray): void {
+    this.crumbs.throw({ ...spray, x: left + spray.x, y: top - spray.height });
+  }
+
+  private leaveRidge(): void {
+    this.ridge?.letGo();
+    this.ridge = null;
+  }
+
+  /** Нагребли достаточно — вал сворачивается в ком и катится дальше. */
+  private curl(): void {
+    const { ridge, balls } = this;
+    if (!ridge || ridge.amount < CURL_FROM || this.speed > CURL_SPEED) return;
+    const shelf = this.shelves.find(({ field }) => field === ridge.field);
+    if (!shelf) return;
+    const { field, left, top } = shelf;
+    const { front, way, amount } = ridge;
+    ridge.clear();
+    this.ridge = null;
+    if (!field.has(front)) return;
+    const mass = amount + 90;
+    const y = top + field.drop[Math.floor(front)] - radiusOf({ mass }) - 1;
+    balls.push(balls.make({ x: left + front, y }, mass, way * this.speed * 0.8), way);
+  }
+
+  // ── Снегопад ──────────────────────────────────────────────────────────
+
+  grow(seconds: number): void {
+    for (const { field } of this.shelves) {
+      if (!field.settled) field.grow(seconds, this.balls.hollows(field));
+    }
+  }
+
+  get grown(): boolean {
+    return this.shelves.every(({ field }) => field.settled || field.room === 0);
+  }
+
+  fields(): SnowField[] {
+    return this.shelves.map(({ field }) => field);
+  }
+}

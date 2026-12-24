@@ -1,50 +1,46 @@
-/** Падающие снежинки и осыпь: движение и бюджет, без canvas. */
-import type { RandomSource } from './snowPile';
+/** Летящий снег: снежинки, порывы за указателем и комочки. Без canvas. */
+import type { Bit, Burst, Shelf } from './snowBalls';
+import { clamp, type RandomSource } from './snowField';
+
+/** Сколько разных крошек нарисовано. */
+export const CHIPS = 8;
 
 export interface Flake {
   x: number;
   y: number;
-  size: number;
-  speed: number;
-  swayWidth: number;
-  swaySpeed: number;
+  /** 0 — далёкая и мелкая, 1 — ближняя. */
+  near: number;
   phase: number;
-  alpha: number;
-  /** Проявляется плавно, 0…1: первые снежинки не выскакивают посреди экрана. */
-  visibility: number;
-  /** Номер рисунка: хлопья разной формы, ближние — размытые, редкие — кристаллы. */
+  vx: number;
+  vy: number;
   sprite: number;
-  /** Чем снежинку сдуло: указатель разгоняет воздух, порыв быстро стихает. */
-  windX: number;
-  windY: number;
-  angle: number;
-  spin: number;
 }
 
-export interface Crumb {
+/** Порыв: указатель закрутил воздух, вихрь стихает за секунду. */
+export interface Gust {
   x: number;
   y: number;
   vx: number;
   vy: number;
-  size: number;
-  /** Остаток жизни, секунды. */
-  life: number;
+  strength: number;
 }
 
-const GRAVITY = 260;
-/** Рисунки 0…CLUMPS-1 — хлопья, затем размытое ближнее, затем кристалл. */
-export const CLUMPS = 4;
-export const BLURRED = CLUMPS;
-export const CRYSTAL = CLUMPS + 1;
+export interface FlakeLook {
+  size: number;
+  speed: number;
+}
 
 export function flakeBudget(
   width: number,
   height: number,
-  device: { compact: boolean; weak: boolean },
+  device: { compact: boolean; weak: boolean; amount?: number },
 ): number {
-  const perPixel = device.compact ? 1 / 8000 : 1 / 14000;
-  const count = Math.min(device.compact ? 42 : 105, width * height * perPixel);
-  return Math.max(10, Math.round(device.weak ? count * 0.55 : count));
+  const { compact, weak, amount = 1 } = device;
+  const count = Math.min(
+    compact ? 60 : 260,
+    ((width * height) / (compact ? 7000 : 11000)) * amount,
+  );
+  return Math.max(12, Math.round(weak ? count * 0.55 : count));
 }
 
 export function createFlake(
@@ -53,78 +49,163 @@ export function createFlake(
   anywhere: boolean,
   random: RandomSource = Math.random,
 ): Flake {
-  // Мелких много, крупных единицы — так снег читается как глубина, а не как сетка точек.
-  const depth = random() ** 1.9;
-  const size = 2.2 + depth * 5.6;
-  const kind = random();
-  let sprite = Math.min(CLUMPS - 1, Math.floor(random() * CLUMPS));
-  if (size > 5.6) sprite = BLURRED;
-  else if (size > 2.8 && kind > 0.72) sprite = CRYSTAL;
   return {
     x: random() * width,
-    y: anywhere ? random() * height : -8 - random() * 24,
-    size,
-    speed: 24 + depth * 46 + random() * 12,
-    swayWidth: 8 + random() * 18,
-    swaySpeed: 0.35 + random() * 0.5,
-    phase: random() * Math.PI * 2,
-    alpha: sprite === BLURRED ? 0.85 : 0.72 + random() * 0.26,
-    visibility: anywhere ? 0 : 1,
-    sprite,
-    windX: 0,
-    windY: 0,
-    angle: random() * Math.PI,
-    spin: (random() - 0.5) * 0.5,
+    y: anywhere ? random() * height : -6 - random() * 20,
+    // Мелких много, крупных единицы: так снег читается как глубина.
+    near: random() ** 1.6,
+    phase: random() * 7,
+    vx: 0,
+    vy: 0,
+    sprite: Math.min(CHIPS - 1, Math.floor(random() * CHIPS)),
   };
 }
 
-/** Сдвигает снежинку. Боковой снос — производная качания, без накопления ошибки. */
-export function moveFlake(flake: Flake, seconds: number, width: number): void {
-  flake.phase += flake.swaySpeed * seconds;
-  const calm = Math.exp(-2.4 * seconds);
-  flake.windX *= calm;
-  flake.windY *= calm;
-  flake.x += (Math.cos(flake.phase) * flake.swayWidth * flake.swaySpeed + flake.windX) * seconds;
-  flake.y += (flake.speed + flake.windY) * seconds;
-  flake.visibility = Math.min(1, flake.visibility + seconds * 1.5);
-  flake.angle += flake.spin * seconds;
-  if (flake.x < -8) flake.x += width + 16;
-  else if (flake.x > width + 8) flake.x -= width + 16;
+const GUST_REACH = 105;
+
+function gustAt(gusts: readonly Gust[], x: number, y: number): [number, number] {
+  let ax = 0;
+  let ay = 0;
+  for (const gust of gusts) {
+    const dx = x - gust.x;
+    const dy = y - gust.y;
+    if (Math.abs(dx) > GUST_REACH * 3 || Math.abs(dy) > GUST_REACH * 3) continue;
+    const pull = gust.strength * Math.exp(-(dx * dx + dy * dy) / (2 * GUST_REACH ** 2));
+    // Воздух не только летит следом, но и закручивается по бокам.
+    const curl = (gust.vx * dy - gust.vy * dx) / GUST_REACH ** 2;
+    ax += pull * (gust.vx - curl * dy);
+    ay += pull * (gust.vy + curl * dx);
+  }
+  const calm = 0.4 / Math.hypot(1, Math.hypot(ax, ay) / 340);
+  return [ax * calm, ay * calm];
 }
 
-const GUST_REACH = 90;
-
-/** Указатель пронёсся рядом: снежинки увлекает следом, ближние — сильнее. */
-export function blowFlake(flake: Flake, x: number, y: number, vx: number, vy: number): void {
-  const distance = Math.hypot(flake.x - x, flake.y - y);
-  if (distance > GUST_REACH) return;
-  const share = (1 - distance / GUST_REACH) * 0.3;
-  flake.windX = Math.max(-260, Math.min(260, flake.windX + vx * share));
-  flake.windY = Math.max(-200, Math.min(200, flake.windY + vy * share));
+export function moveFlake(
+  flake: Flake,
+  seconds: number,
+  time: number,
+  width: number,
+  gusts: readonly Gust[],
+  look: FlakeLook,
+): void {
+  const { near, phase } = flake;
+  const [ax, ay] = gustAt(gusts, flake.x, flake.y);
+  const catchUp = Math.min(1, (3.5 + near * 2.5) * seconds);
+  flake.vx += (ax - flake.vx) * catchUp;
+  flake.vy += (ay - flake.vy) * catchUp;
+  const pace = 0.3 + phase * 0.04;
+  const sway = Math.cos(time * pace + phase) * pace * (7 + near * 12);
+  flake.x += (flake.vx + sway) * seconds;
+  flake.y = Math.max(-24, flake.y + ((28 + near * 24) * look.speed + flake.vy) * seconds);
+  if (flake.x < -6) flake.x += width + 12;
+  else if (flake.x > width + 6) flake.x -= width + 12;
 }
 
-export function createCrumb(
-  x: number,
-  y: number,
-  push: number,
-  random: RandomSource = Math.random,
-): Crumb {
-  return {
-    x: x + (random() - 0.5) * 5,
-    y,
-    vx: push * (0.4 + random() * 0.6) + (random() - 0.5) * 36,
-    vy: -random() * 38,
-    size: 0.8 + random() * 1.7,
-    life: 0.55 + random() * 0.45,
-  };
+export const flakeSize = (flake: Flake, look: FlakeLook) => (0.92 + flake.near * 0.63) * look.size;
+
+/** Указатель пролетел из `from` в `to`: добавляет порыв, если движение заметное. */
+export function blow(
+  gusts: Gust[],
+  from: { x: number; y: number; time: number },
+  to: { x: number; y: number; time: number },
+  most: number,
+): boolean {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const length = Math.hypot(dx, dy);
+  if (length < 14) return false;
+  const speed = length / (to.time - from.time + 1);
+  const power = Math.min(1.25, 0.45 + 0.6 * speed) * Math.min(1, 90 / length) * 3;
+  gusts.push({ x: to.x, y: to.y, vx: dx * power, vy: dy * power, strength: 1 });
+  if (gusts.length > most) gusts.splice(0, gusts.length - most);
+  return true;
 }
 
-/** Возвращает false, когда комок растаял. */
-export function moveCrumb(crumb: Crumb, seconds: number): boolean {
-  crumb.life -= seconds;
-  crumb.vy += GRAVITY * seconds;
-  crumb.vx *= Math.exp(-2.2 * seconds);
-  crumb.x += crumb.vx * seconds;
-  crumb.y += crumb.vy * seconds;
-  return crumb.life > 0;
+/** Комочек сорванного снега; bit — глаз, нос или веточка снеговика. */
+export interface Crumb {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  sprite: number;
+  angle: number;
+  /** Сколько снега в нём: столько и ляжет на карточку. */
+  amount: number;
+  bit?: Bit['kind'];
+  life: number;
+}
+
+/** Сорванный снег копится и отрывается комочками: крупных мало, мелких много. */
+export class Crumbs {
+  all: Crumb[] = [];
+  private waiting = 0;
+
+  constructor(
+    private readonly most: number,
+    private readonly random: RandomSource = Math.random,
+  ) {}
+
+  throw({ amount, x, y, vx, vy, spread, scatter }: Burst): void {
+    const { random } = this;
+    this.waiting += amount * 0.16;
+    while (this.waiting > 0 && this.all.length < this.most) {
+      const piece = 2 + random() ** 2 * 13;
+      this.waiting -= piece * 1.3;
+      const angle = random() * Math.PI * 2;
+      const far = Math.sqrt(random());
+      const [ox, oy] = [Math.cos(angle) * far, Math.sin(angle) * far];
+      this.all.push({
+        x: x + ox * spread,
+        y: y + oy * spread,
+        vx: (vx * (0.5 + random() * 0.6) + ox * scatter) * 0.5,
+        vy: (vy * (0.4 + random() * 0.8) + oy * scatter) * 0.5,
+        size: Math.sqrt(piece) * 0.75 * (0.8 + random() * 0.45),
+        sprite: Math.min(CHIPS - 1, Math.floor(random() * CHIPS)),
+        angle,
+        amount: piece,
+        life: 4,
+      });
+    }
+    this.waiting = Math.min(this.waiting, 0);
+  }
+
+  scatter(bits: readonly Bit[]): void {
+    for (const { x, y, kind, size } of bits) {
+      const push = (this.random() - 0.5) * 160;
+      this.all.push({
+        ...{ x, y, size, vx: push, vy: -120 - this.random() * 120, bit: kind },
+        ...{ sprite: 0, angle: this.random() * 6, amount: 0, life: 1.1 },
+      });
+    }
+  }
+
+  /** Комочки падают и ложатся на карточки; мимо — пролетают вниз. */
+  step(
+    seconds: number,
+    shelves: readonly Shelf[],
+    hand: { x: number; y: number; vx: number; vy: number },
+  ) {
+    this.all = this.all.filter((crumb) => {
+      const before = crumb.y;
+      const close = Math.max(0, 1 - ((crumb.x - hand.x) ** 2 + (crumb.y - hand.y) ** 2) / 3600) / 2;
+      crumb.vx += (hand.vx * close - crumb.vx) * Math.min(1, 1.6 * seconds);
+      crumb.vy += ((hand.vy * close - crumb.vy) * 1.6 + 780) * seconds;
+      crumb.x += crumb.vx * seconds;
+      crumb.y += crumb.vy * seconds;
+      crumb.angle += crumb.vx * seconds * 0.02;
+      crumb.life -= seconds;
+      if (crumb.life <= 0) return false;
+      if (crumb.vy <= 0 || crumb.bit) return true;
+      for (const { left, top, field } of shelves) {
+        const x = crumb.x - left;
+        if (!field.has(x)) continue;
+        const line = top + field.drop[Math.floor(x)] - field.depthAt(x);
+        if (before > line + 1 || crumb.y < line) continue;
+        if (field.room > 0) field.heap(crumb.amount * 0.6, clamp(x, 11, field.width - 12), 9);
+        return false;
+      }
+      return true;
+    });
+  }
 }

@@ -1,48 +1,60 @@
 import { describe, expect, it } from 'vitest';
-import {
-  blowFlake,
-  createCrumb,
-  createFlake,
-  flakeBudget,
-  moveCrumb,
-  moveFlake,
-} from './snowFlakes';
+import { blow, createFlake, Crumbs, flakeBudget, type Gust, moveFlake } from './snowFlakes';
+import { SnowField } from './snowField';
 
-describe('снежинки', () => {
-  it('на телефоне и слабом устройстве их меньше', () => {
-    const desktop = flakeBudget(1440, 900, { compact: false, weak: false });
-    const phone = flakeBudget(390, 844, { compact: true, weak: false });
-    const weakPhone = flakeBudget(390, 844, { compact: true, weak: true });
-    expect(phone).toBeLessThan(desktop);
-    expect(weakPhone).toBeLessThan(phone);
-    expect(flakeBudget(7680, 4320, { compact: false, weak: false })).toBeLessThanOrEqual(105);
+const half = () => 0.5;
+const look = { size: 1, speed: 1 };
+
+it('на телефоне и слабом устройстве снежинок меньше', () => {
+  const desktop = flakeBudget(1440, 900, { compact: false, weak: false });
+  expect(desktop).toBeGreaterThan(100);
+  expect(flakeBudget(1440, 900, { compact: false, weak: true })).toBeLessThan(desktop);
+  expect(flakeBudget(390, 844, { compact: true, weak: false })).toBeLessThanOrEqual(60);
+});
+
+it('снежинка падает и возвращается с другой стороны экрана', () => {
+  const flake = createFlake(400, 800, true, half);
+  const { y } = flake;
+  moveFlake(flake, 0.5, 0, 400, [], look);
+  expect(flake.y).toBeGreaterThan(y);
+  flake.x = 420;
+  moveFlake(flake, 0.016, 0, 400, [], look);
+  expect(flake.x).toBeLessThan(20);
+});
+
+it('порыв за указателем увлекает ближние снежинки, дальние не трогает', () => {
+  const gusts: Gust[] = [];
+  expect(blow(gusts, { x: 0, y: 300, time: 0 }, { x: 5, y: 300, time: 16 }, 9)).toBe(false);
+  blow(gusts, { x: 60, y: 300, time: 0 }, { x: 140, y: 300, time: 16 }, 9);
+  const near = { ...createFlake(900, 800, true, half), x: 150, y: 300 };
+  const far = { ...near, x: 800 };
+  for (let i = 0; i < 20; i++) {
+    moveFlake(near, 0.016, 0, 900, gusts, look);
+    moveFlake(far, 0.016, 0, 900, gusts, look);
+  }
+  expect(near.vx).toBeGreaterThan(10);
+  expect(Math.abs(far.vx)).toBeLessThan(1);
+});
+
+describe('Crumbs', () => {
+  const calm = { x: -1e4, y: 0, vx: 0, vy: 0 };
+
+  it('сорванный снег падает на карточку и остаётся на ней', () => {
+    const field = new SnowField(300, 0, half);
+    field.setRoom(20);
+    const before = field.total();
+    const crumbs = new Crumbs(100);
+    crumbs.throw({ x: 150, y: 60, amount: 300, vx: 0, vy: -80, spread: 5, scatter: 60 });
+    expect(crumbs.all.length).toBeGreaterThan(3);
+    const shelf = { element: {}, left: 0, right: 300, top: 100, field };
+    for (let i = 0; i < 180; i++) crumbs.step(1 / 60, [shelf], calm);
+    expect(crumbs.all).toHaveLength(0);
+    expect(field.total()).toBeGreaterThan(before + 10);
   });
 
-  it('падает вниз и не пропадает за боковым краем', () => {
-    const flake = createFlake(400, 800, false, () => 0.5);
-    const start = flake.y;
-    flake.x = -9;
-    moveFlake(flake, 0.016, 400);
-    expect(flake.y).toBeGreaterThan(start);
-    expect(flake.x).toBeGreaterThan(390);
-  });
-
-  it('взмах увлекает ближние снежинки, дальние не трогает, порыв стихает', () => {
-    const near = createFlake(400, 800, true, () => 0.5);
-    const far = { ...near, x: near.x + 200 };
-    blowFlake(near, near.x, near.y, 600, 0);
-    blowFlake(far, near.x, near.y, 600, 0);
-    expect(near.windX).toBeGreaterThan(50);
-    expect(far.windX).toBe(0);
-    for (let i = 0; i < 60; i++) moveFlake(near, 0.05, 4000);
-    expect(Math.abs(near.windX)).toBeLessThan(1);
-  });
-
-  it('осыпь ускоряется вниз и гаснет', () => {
-    const crumb = createCrumb(10, 10, 50, () => 0.5);
-    let steps = 0;
-    while (moveCrumb(crumb, 0.05) && steps < 100) steps++;
-    expect(crumb.y).toBeGreaterThan(10);
-    expect(steps).toBeLessThan(25);
+  it('их не бывает больше отведённого', () => {
+    const crumbs = new Crumbs(20);
+    crumbs.throw({ x: 0, y: 0, amount: 1e5, vx: 0, vy: 0, spread: 5, scatter: 60 });
+    expect(crumbs.all).toHaveLength(20);
   });
 });
