@@ -1,5 +1,5 @@
 /** Вал снега, который указатель сгребает перед собой, пока ведёт вдоль карточки. */
-import { clamp, type SnowField } from './snowField';
+import { clamp, type SnowField, THIN_LAYER } from './snowField';
 
 /** Столько снега вал уносит с собой, остальное просыпается по бокам. */
 const MOST = 1100;
@@ -7,8 +7,9 @@ const MOST = 1100;
 const FLYING_SPEED = 450;
 const REACH = 12;
 const PALM = 7;
-/** Снег глубже этого рыхлый: сорванный верх летит за рукой, а не ложится в вал. */
-const FIRM = 10;
+/** В глубоком снегу рука вырывает яму с откосами, а не соскребает всё до карточки. */
+const PIT = 10;
+const BELOW_HAND = 26;
 
 /** Сорванный снег: сколько, откуда (координаты карточки, высота вверх) и куда летит. */
 export interface Spray {
@@ -45,28 +46,27 @@ export class SnowRidge {
   plow(x: number, dx: number, height: number, speed: number): Spray[] {
     const { field } = this;
     const way = dx < 0 ? -1 : 1;
-    if (this.amount > 0 && way !== this.way) this.letGo();
+    if (way !== this.way) this.letGo();
     if (this.amount === 0) this.way = way;
 
     // Чем тяжелее вал, тем ниже он гребёт: высота руки уже не важна.
     const level = clamp(Math.min(height - PALM, 30 - this.amount * 0.4), 0, 30);
     let taken = 0;
-    let blown = 0;
-    field.around(x, REACH, (i) => {
-      const deep = field.depth[i];
-      const cut = field.cut(i, Math.max(0.9, level + (i - x) ** 2 * 0.22), 0.35);
-      const loose = Math.min(cut, Math.max(0, deep - FIRM)) * 0.45;
-      taken += cut - loose;
-      blown += loose;
+    field.around(x, PIT + 44, (i) => {
+      const depth = field.depth[i];
+      if (depth <= THIN_LAYER * 1.4) {
+        if (Math.abs(i - x) > REACH) return;
+        taken += field.cut(i, Math.max(0.9, level + (i - x) ** 2 * 0.22), 0.35);
+        return;
+      }
+      const aside = Math.max(0, Math.abs(i - x) - PIT);
+      field.undermine(i, Math.max(0.9, height - BELOW_HAND, 0) + aside * 1.5);
     });
     this.back = x;
     this.amount += taken * Math.max(0, 1 - this.amount / MOST);
     this.travelled += Math.abs(dx);
 
     const sprays: Spray[] = [];
-    if (blown > 0) {
-      sprays.push(this.spray(blown, Math.max(4, height), speed * 0.8, 60 + speed * 0.35, 70));
-    }
     if (this.amount < 0.5) return sprays;
     const height0 = this.height();
     const windy = clamp((speed - FLYING_SPEED) / 650, 0, 1) ** 2;

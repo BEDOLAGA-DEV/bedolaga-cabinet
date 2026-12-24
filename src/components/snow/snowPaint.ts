@@ -136,14 +136,30 @@ export function createSprites(palette: SnowPalette): ChipSprites {
 
 // ── Сугроб ──────────────────────────────────────────────────────────────
 
+/** Насколько толстая шапка выступает за бока карточки. */
+export const OVERHANG = 6;
 /** Насколько снег свешивается через край карточки. */
 export const LIP = 9;
 
-function lipAt(x: number, height: number, width: number): number {
+function lipAt(x: number, height: number): number {
   const heavy = smoothstep(3, 26, height);
   const wave = 0.6 + 0.24 * Math.sin(x / 19 + 1.3 * Math.sin(x / 61)) + 0.16 * Math.sin(x / 7.3);
-  const edge = Math.min(1, Math.min(x, width - x) / 16);
-  return Math.min(1.4, height * 0.6) + heavy * wave * (LIP - 2) * edge;
+  return Math.min(1.4, height * 0.6) + heavy * wave * (LIP - 2);
+}
+
+/** Край толстой шапки растянут наружу: какому месту сугроба отвечает точка холста. */
+function overhang(field: SnowField): (x: number) => number {
+  const { width, depth } = field;
+  const span = Math.min(60, width / 3);
+  const inner = Math.min(width - 1, Math.round(span * 0.6));
+  const left = OVERHANG * smoothstep(5, 22, depth[inner]);
+  const right = OVERHANG * smoothstep(5, 22, depth[width - 1 - inner]);
+  return (x) => {
+    if (x < span) return span - (span - x) * (span / (span + left));
+    const fromRight = width - x;
+    if (fromRight < span) return width - span + (span - fromRight) * (span / (span + right));
+    return x;
+  };
 }
 
 /**
@@ -158,9 +174,10 @@ export function drawField(
 ): void {
   const { dpr, above } = view;
   const { depth, ridge, drop, width } = field;
+  const caps = overhang(field);
   const rows = ctx.canvas.height;
   const first = Math.max(0, Math.floor(view.from * dpr));
-  const last = Math.min(ctx.canvas.width, Math.ceil((view.to + 1) * dpr));
+  const last = Math.min(ctx.canvas.width, Math.ceil((view.to + 1 + OVERHANG * 2) * dpr));
   if (last <= first || rows === 0) return;
   const image = ctx.createImageData(last - first, rows);
   const { data } = image;
@@ -172,19 +189,27 @@ export function drawField(
     return a + (Math.max(depth[j], ridge[j]) - a) * clamp(x - i, 0, 1);
   };
 
+  const dropAt = (x: number) => {
+    const at = clamp(x, 0, width - 1);
+    const i = Math.floor(at);
+    return drop[i] + (drop[Math.min(width - 1, i + 1)] - drop[i]) * (at - i);
+  };
+
   for (let px = first; px < last; px++) {
-    const x = (px + 0.5) / dpr;
+    const outer = (px + 0.5) / dpr - OVERHANG;
+    const x = caps(outer);
+    if (x < 0 || x > width) continue;
     let height = heightAt(x);
     if (height < 0.2) continue;
     // Верх чуть шершавый: идеально гладкая линия выглядела бы пластиком.
     const rough = noise[(px >> 2) & 255] + noise[TILE * 9 + ((px >> 1) & 255)] - 1;
-    height += rough * 0.45 * Math.min(1, height / 5);
-    const column = clamp(Math.floor(x), 0, width - 1);
-    const next = Math.min(width - 1, column + 1);
-    const edge = drop[column] + (drop[next] - drop[column]) * (x - column);
-    const lip = lipAt(x, height, width);
+    const lump = Math.abs(Math.sin(x / 12.5 + 1.1 * Math.sin(x / 47))) ** 0.8 - 0.5;
+    height += rough * 0.4 * Math.min(1, height / 5) + lump * 1.5 * smoothstep(6, 24, height);
+    const edge = dropAt(x);
+    const lip = lipAt(x, height);
+    const base = dropAt(outer);
     const top = (above + edge - height) * dpr;
-    const bottom = (above + edge + lip) * dpr;
+    const bottom = (above + base + lip) * dpr;
     const near = (heightAt(x - 4) - heightAt(x + 4)) / 8;
     const wide = (heightAt(x - 13) - heightAt(x + 13)) / 26;
     // Свет слева сверху: правые склоны темнее.

@@ -88,6 +88,31 @@ describe('рука без нажатия', () => {
     expect(world.crumbs.all.length).toBeGreaterThan(8);
   });
 
+  it('ком взбирается на глубокий сугроб и не пропахивает его до карточки', () => {
+    shelf.field.setRoom(40);
+    shelf.field.fill();
+    const ball = place(400, 12);
+    ball.y = TOP - 60;
+    run(0.6);
+    world.point({ x: ball.x - 25, y: ball.y }, true);
+    drag([ball.x - 25, ball.y], [ball.x + 150, ball.y - 6], 250);
+    expect(world.balls.all).toContain(ball);
+    expect(shelf.top - ball.y - radiusOf(ball)).toBeGreaterThan(8);
+    expect(shelf.field.depthAt(ball.x - shelf.left - 60)).toBeGreaterThan(8);
+  });
+
+  it('глубокий снег под рукой обваливается не сразу, а следом', () => {
+    shelf.field.setRoom(40);
+    shelf.field.fill();
+    const before = shelf.field.depthAt(250);
+    shelf.field.undermine(250, 2);
+    shelf.field.cave(1 / 60, () => {});
+    expect(shelf.field.depthAt(250)).toBeGreaterThan(before * 0.6);
+    for (let i = 0; i < 30; i++) shelf.field.cave(1 / 60, () => {});
+    expect(shelf.field.depthAt(250)).toBeCloseTo(2);
+    expect(shelf.field.sinking).toBe(false);
+  });
+
   it('пересекает снег поперёк — ком не появляется', () => {
     world.point({ x: 400, y: TOP - 80 }, true);
     drag([400, TOP - 80], [405, TOP + 60]);
