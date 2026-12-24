@@ -13,6 +13,8 @@ import { AdminBackButton } from '@/components/admin/AdminBackButton';
 import { PermissionGate } from '@/components/auth/PermissionGate';
 import { NotificationsEditor } from '@/components/raffles/admin/NotificationsEditor';
 import { PrizesEditor } from '@/components/raffles/admin/PrizesEditor';
+import { RaffleAdminNotices } from '@/components/raffles/admin/RaffleAdminNotices';
+import { RafflePublishButton } from '@/components/raffles/admin/RafflePublishButton';
 import { RaffleAdminHeader } from '@/components/raffles/admin/RaffleAdminHeader';
 import { RaffleSettingsForm } from '@/components/raffles/admin/RaffleSettingsForm';
 import {
@@ -184,8 +186,7 @@ function EditRaffle({ id }: { id: number }) {
     onError: fail,
   });
   const transition = useMutation({
-    mutationFn: (action: 'publish' | 'unpublish' | 'activate' | 'cancel') =>
-      adminRafflesApi.transition(id, action),
+    mutationFn: (action: 'activate' | 'cancel') => adminRafflesApi.transition(id, action),
     onSuccess: (next) => apply(next, t('admin.raffles.saved')),
     onError: fail,
   });
@@ -250,18 +251,12 @@ function EditRaffle({ id }: { id: number }) {
       <PermissionGate permission="raffle:edit">
         <div className="flex flex-wrap gap-2">
           {status !== 'cancelled' && (
-            <button
-              type="button"
-              className="btn-secondary"
+            <RafflePublishButton
+              raffle={detail}
               disabled={transition.isPending}
-              onClick={() => transition.mutate(detail.is_published ? 'unpublish' : 'publish')}
-            >
-              {t(
-                detail.is_published
-                  ? 'admin.raffles.actions.unpublish'
-                  : 'admin.raffles.actions.publish',
-              )}
-            </button>
+              onDone={(next) => apply(next, t('admin.raffles.saved'))}
+              onError={fail}
+            />
           )}
           {status === 'draft' && (
             <button
@@ -297,6 +292,8 @@ function EditRaffle({ id }: { id: number }) {
           )}
         </div>
       </PermissionGate>
+
+      <RaffleAdminNotices raffle={detail} />
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {[

@@ -65,10 +65,14 @@ export function RaffleProfileForm({ raffleId, rulesAccepted, onSaved }: RafflePr
     [profile],
   );
   const preferredEnabled = Boolean(profile?.fields_config.preferred_contact?.enabled);
+  // Текст согласия — общая юридическая страница; старый бэкенд отдавал его только в raffles_rules.
   const consentText =
+    profile?.pd_consent_text ??
     profile?.raffles_rules.find((r) => r.raffle_id === raffleId)?.pd_consent_text ??
     profile?.raffles_rules.find((r) => r.pd_consent_text)?.pd_consent_text ??
     null;
+  // Нет ключа шифрования на сервере: анкету сейчас не сохранить (PUT → 503).
+  const storageAvailable = profile?.storage_available !== false;
 
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ['raffle-profile'] });
@@ -109,6 +113,9 @@ export function RaffleProfileForm({ raffleId, rulesAccepted, onSaved }: RafflePr
           });
           return;
         }
+      }
+      if (getApiErrorCode(err) === 'profile_storage_unavailable') {
+        queryClient.invalidateQueries({ queryKey: ['raffle-profile'] });
       }
       setFormError(raffleErrorMessage(err, t));
     },
@@ -152,6 +159,14 @@ export function RaffleProfileForm({ raffleId, rulesAccepted, onSaved }: RafflePr
 
   return (
     <form onSubmit={submit} className="space-y-4" noValidate>
+      {!storageAvailable && (
+        <p
+          role="status"
+          className="rounded-2xl border border-warning-500/30 bg-warning-500/10 p-3 text-sm text-warning-400"
+        >
+          {t('raffle.profile.storageUnavailable')}
+        </p>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         {enabledFields.map((field) => (
           <label key={field} className="block">
@@ -264,7 +279,11 @@ export function RaffleProfileForm({ raffleId, rulesAccepted, onSaved }: RafflePr
       )}
 
       <div className="flex flex-wrap gap-2">
-        <button type="submit" className="btn-primary" disabled={save.isPending}>
+        <button
+          type="submit"
+          className="btn-primary"
+          disabled={save.isPending || !storageAvailable}
+        >
           {t('raffle.profile.save')}
         </button>
         {profile.exists && (

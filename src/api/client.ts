@@ -72,6 +72,8 @@ const AUTH_ENDPOINTS = [
   '/cabinet/auth/deeplink/',
   '/cabinet/auth/login/auto',
   '/cabinet/landing/',
+  // Публичный список «эфирный номер → код» после розыгрыша: открывается без входа.
+  '/cabinet/raffles/public/',
 ];
 
 // Landing routes of the signed-in owner live under the public /cabinet/landing/ prefix

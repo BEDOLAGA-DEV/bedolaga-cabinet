@@ -155,6 +155,7 @@ export const API_ERROR_TEMPLATE_RULES = [
       { method: 'put', path: /^\/cabinet\/admin\/legal-pages\/faq$/ },
       { method: 'put', path: /^\/cabinet\/admin\/legal-pages\/privacy-policy$/ },
       { method: 'put', path: /^\/cabinet\/admin\/legal-pages\/public-offer$/ },
+      { method: 'put', path: /^\/cabinet\/admin\/legal-pages\/raffle-pd-consent$/ },
     ],
   },
   {

@@ -36,9 +36,9 @@ function apiError(raw: string, url?: string, method = 'post', baseURL = '/api') 
     response: Object.freeze({ status: 429, data: Object.freeze({ detail: raw }) }),
   });
 }
-it('has 95 unique source templates and 142 route examples', () => {
+it('has 95 unique source templates and 143 route examples', () => {
   expect(API_ERROR_TEMPLATE_RULES).toHaveLength(95);
-  expect(API_ERROR_TEMPLATE_EXAMPLES).toHaveLength(142);
+  expect(API_ERROR_TEMPLATE_EXAMPLES).toHaveLength(143);
   expect(new Set(API_ERROR_TEMPLATE_RULES.map((rule) => rule.key)).size).toBe(95);
 });
 it.each(Object.keys(resources) as (keyof typeof resources)[])(

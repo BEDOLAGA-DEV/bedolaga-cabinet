@@ -54,6 +54,17 @@ describe('rafflesApi — пути и тела пользовательских �
     await rafflesApi.acceptRules(3);
     expect(client.post).toHaveBeenLastCalledWith('/cabinet/raffles/3/accept-rules');
   });
+
+  it('публичный список номеров: отдельный путь без входа и язык заголовка', async () => {
+    await rafflesApi.getPublicNumbers(3, 'en');
+    expect(client.get).toHaveBeenLastCalledWith('/cabinet/raffles/public/3/numbers', {
+      params: { lang: 'en' },
+    });
+    await rafflesApi.getPublicNumbers(3);
+    expect(client.get).toHaveBeenLastCalledWith('/cabinet/raffles/public/3/numbers', {
+      params: undefined,
+    });
+  });
 });
 
 describe('adminRafflesApi — пути и тела админских запросов', () => {
@@ -88,6 +99,17 @@ describe('adminRafflesApi — пути и тела админских запро
       await adminRafflesApi.transition(3, action);
       expect(client.post).toHaveBeenLastCalledWith(`/cabinet/admin/raffles/3/${action}`);
     }
+    // Публикация: без выбора — без тела; с выбором догонки — catch_up_missed.
+    await adminRafflesApi.publish(3);
+    expect(client.post).toHaveBeenLastCalledWith('/cabinet/admin/raffles/3/publish');
+    await adminRafflesApi.publish(3, true);
+    expect(client.post).toHaveBeenLastCalledWith('/cabinet/admin/raffles/3/publish', {
+      catch_up_missed: true,
+    });
+    await adminRafflesApi.publish(3, false);
+    expect(client.post).toHaveBeenLastCalledWith('/cabinet/admin/raffles/3/publish', {
+      catch_up_missed: false,
+    });
     await adminRafflesApi.complete(3, 4);
     expect(client.post).toHaveBeenLastCalledWith('/cabinet/admin/raffles/3/complete', {
       carry_over_target_id: 4,
@@ -141,7 +163,7 @@ describe('adminRafflesApi — пути и тела админских запро
     });
   });
 
-  it('участники, начисления, аннулирование, статистика и выгрузка только CSV', async () => {
+  it('участники, начисления, аннулирование, статистика и выгрузка CSV/XLSX', async () => {
     await adminRafflesApi.participants(3, { q: 'ivan', has_profile: true, page: 1 });
     expect(client.get).toHaveBeenLastCalledWith('/cabinet/admin/raffles/3/participants', {
       params: { q: 'ivan', has_profile: true, page: 1 },
@@ -156,9 +178,14 @@ describe('adminRafflesApi — пути и тела админских запро
     });
     await adminRafflesApi.stats(3);
     expect(client.get).toHaveBeenLastCalledWith('/cabinet/admin/raffles/3/stats');
-    await adminRafflesApi.exportCsv(3, 'winners');
+    await adminRafflesApi.exportFile(3, 'winners', 'csv');
     expect(client.get).toHaveBeenLastCalledWith('/cabinet/admin/raffles/3/export', {
       params: { kind: 'winners', format: 'csv' },
+      responseType: 'blob',
+    });
+    await adminRafflesApi.exportFile(3, 'accruals', 'xlsx');
+    expect(client.get).toHaveBeenLastCalledWith('/cabinet/admin/raffles/3/export', {
+      params: { kind: 'accruals', format: 'xlsx' },
       responseType: 'blob',
     });
   });

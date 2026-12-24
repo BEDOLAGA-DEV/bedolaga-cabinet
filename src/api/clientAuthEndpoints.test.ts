@@ -14,6 +14,12 @@ describe('session header routing', () => {
     expect(isAuthEndpoint('/cabinet/landing/purchase/abc/activate/extra')).toBe(true);
   });
 
+  it('opens the public raffle numbers without the session, other raffle routes keep it', () => {
+    expect(isAuthEndpoint('/cabinet/raffles/public/3/numbers')).toBe(true);
+    expect(isAuthEndpoint('/cabinet/raffles/3/numbers')).toBe(false);
+    expect(isAuthEndpoint('/cabinet/raffles/summary')).toBe(false);
+  });
+
   it('attaches an existing session to email confirmation only', () => {
     expect(isOptionalAuthEndpoint('/cabinet/auth/email/verify')).toBe(true);
     expect(isOptionalAuthEndpoint('/cabinet/auth/email/verify?x=1')).toBe(true);

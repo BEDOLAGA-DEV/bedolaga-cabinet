@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import {
   adminRafflesApi,
   PROFILE_FIELDS,
@@ -34,10 +35,21 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
+function Row({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <span className="text-sm text-dark-200">{label}</span>
+      <span className="min-w-0">
+        <span className="block text-sm text-dark-200">{label}</span>
+        {hint && <span className="mt-0.5 block text-xs text-dark-400">{hint}</span>}
+      </span>
       {children}
     </div>
   );
@@ -293,14 +305,47 @@ export function RaffleSettingsForm({
             </table>
           </div>
         )}
-        <I18nTextField
-          label={t('admin.raffles.form.consentText')}
-          value={form.pd_consent_text_i18n}
-          onChange={(v) => set('pd_consent_text_i18n', v)}
-          multiline
-          hint={t('admin.raffles.form.consentTextHint')}
-          disabled={locked('pd_consent_text_i18n')}
-        />
+        {form.profile_mode !== 'none' && (
+          <p className="text-xs text-dark-400">
+            {t('admin.raffles.form.consentPageHint')}{' '}
+            <Link
+              to="/admin/legal-pages?tab=raffleConsent"
+              className="text-accent-400 underline-offset-2 hover:underline"
+            >
+              {t('admin.raffles.form.consentPageLink')}
+            </Link>
+          </p>
+        )}
+      </Section>
+
+      <Section title={t('admin.raffles.form.accrual')}>
+        <Row
+          label={t('admin.raffles.form.countRecurrent')}
+          hint={t('admin.raffles.form.countRecurrentHint')}
+        >
+          <Toggle
+            checked={form.count_recurrent_payments}
+            disabled={locked('count_recurrent_payments')}
+            aria-label={t('admin.raffles.form.countRecurrent')}
+            onChange={() => set('count_recurrent_payments', !form.count_recurrent_payments)}
+          />
+        </Row>
+        <label className="block">
+          <span className="mb-1 block text-sm text-dark-200">
+            {t('admin.raffles.form.maxTicketsPerUser')}
+          </span>
+          <input
+            className="input w-40"
+            inputMode="numeric"
+            value={form.max_tickets_per_user}
+            disabled={locked('max_tickets_per_user')}
+            placeholder={t('admin.raffles.form.maxTicketsUnlimited')}
+            onChange={(e) => set('max_tickets_per_user', e.target.value.replace(/\D/g, ''))}
+          />
+          <span className="mt-1 block text-xs text-dark-400">
+            {t('admin.raffles.form.maxTicketsPerUserHint')}
+          </span>
+        </label>
       </Section>
 
       <Section title={t('admin.raffles.form.carry')}>
@@ -364,7 +409,10 @@ export function RaffleSettingsForm({
             onChange={() => set('exclude_admins', !form.exclude_admins)}
           />
         </Row>
-        <Row label={t('admin.raffles.form.publishNumbers')}>
+        <Row
+          label={t('admin.raffles.form.publishNumbers')}
+          hint={t('admin.raffles.form.publishNumbersHint')}
+        >
           <Toggle
             checked={form.publish_numbers_after_draw}
             disabled={locked('publish_numbers_after_draw')}

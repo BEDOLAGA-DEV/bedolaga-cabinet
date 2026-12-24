@@ -382,6 +382,15 @@ export const API_ERROR_TEMPLATE_EXAMPLES = [
     url: '/cabinet/admin/legal-pages/public-offer',
   },
   {
+    key: 'template023',
+    raw: 'Unsupported language: masked-1',
+    params: {
+      param1: 'masked-1',
+    },
+    method: 'put',
+    url: '/cabinet/admin/legal-pages/raffle-pd-consent',
+  },
+  {
     key: 'template024',
     raw: 'Privacy policy for language masked-1 already exists',
     params: {

@@ -60,7 +60,8 @@ describe('права розыгрышей в админке', () => {
 
     cleanup();
     wrap(<ExportButtons raffleId={3} />);
-    expect(screen.queryByText('admin.raffles.export.csv')).toBeNull();
+    expect(screen.queryByLabelText('admin.raffles.export.csv')).toBeNull();
+    expect(screen.queryByLabelText('admin.raffles.export.xlsx')).toBeNull();
   });
 
   it('raffle:edit, raffle:draw и raffle:pii открывают свои действия', async () => {
@@ -77,9 +78,9 @@ describe('права розыгрышей в админке', () => {
 
     cleanup();
     wrap(<ExportButtons raffleId={3} />);
-    expect(screen.getAllByText('admin.raffles.export.csv')).toHaveLength(4);
-    // XLSX на бэкенде нет — и кнопки нет.
-    expect(screen.queryByText(/xlsx/i)).toBeNull();
+    // По кнопке CSV и XLSX на каждый вид выгрузки.
+    expect(screen.getAllByLabelText('admin.raffles.export.csv')).toHaveLength(4);
+    expect(screen.getAllByLabelText('admin.raffles.export.xlsx')).toHaveLength(4);
   });
 
   it('PermissionRoute без layout не рисует админское меню', () => {

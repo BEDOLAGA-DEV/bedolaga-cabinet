@@ -21,6 +21,15 @@ export interface LegalDocumentUpdateRequest {
   items?: Array<{ language: string; content: string; is_enabled: boolean }>;
 }
 
+/** Согласие на ПДн для анкеты розыгрышей: только тексты по языкам, без режима показа. */
+export interface RafflePdConsentResponse {
+  items: LegalDocumentItem[];
+}
+
+export interface RafflePdConsentUpdateRequest {
+  items: Array<{ language: string; content: string; is_enabled: boolean }>;
+}
+
 export interface RulesItem {
   language: string;
   content: string;
@@ -123,6 +132,23 @@ export const adminLegalPagesApi = {
   ): Promise<LegalDocumentResponse> => {
     const response = await apiClient.put<LegalDocumentResponse>(
       '/cabinet/admin/legal-pages/recurrent-payments',
+      data,
+    );
+    return response.data;
+  },
+
+  getRafflePdConsent: async (): Promise<RafflePdConsentResponse> => {
+    const response = await apiClient.get<RafflePdConsentResponse>(
+      '/cabinet/admin/legal-pages/raffle-pd-consent',
+    );
+    return response.data;
+  },
+
+  updateRafflePdConsent: async (
+    data: RafflePdConsentUpdateRequest,
+  ): Promise<RafflePdConsentResponse> => {
+    const response = await apiClient.put<RafflePdConsentResponse>(
+      '/cabinet/admin/legal-pages/raffle-pd-consent',
       data,
     );
     return response.data;

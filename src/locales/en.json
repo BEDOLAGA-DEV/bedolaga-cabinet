@@ -7570,7 +7570,8 @@
         "offer": "Offer",
         "recurrent": "Recurring Payments",
         "rules": "Rules",
-        "faq": "FAQ"
+        "faq": "FAQ",
+        "raffleConsent": "PD consent (raffles)"
       },
       "displayMode": "Visibility",
       "displayModes": {
@@ -7600,7 +7601,11 @@
       "active": "Active",
       "moveUp": "Move up",
       "moveDown": "Move down",
-      "delete": "Delete"
+      "delete": "Delete",
+      "hints": {
+        "raffle-pd-consent": "Consent to personal data processing for the raffle participant form. One text for all raffles; shown only in the form. Empty or disabled — the default-language text, and without it the standard cabinet text."
+      },
+      "contentTooLong": "The text ({{language}}) is longer than 20,000 characters"
     },
     "referralLevels": {
       "title": "Referral reward levels",
@@ -8224,8 +8229,6 @@
         "field": "Field",
         "enabled": "Enabled",
         "required": "Required",
-        "consentText": "Personal data consent text",
-        "consentTextHint": "Empty — default text.",
         "carry": "Carry-over and winners",
         "carry_over_mode": "Tickets after the raffle",
         "winner_carry_over_mode": "Winning tickets after the raffle",
@@ -8239,7 +8242,16 @@
         "autoFreeze": "Auto-freeze before the broadcast",
         "autoFreezeMinutes": "Minutes before the broadcast",
         "excludedMethods": "Payment methods without tickets",
-        "methodsAfterCreate": "The method list appears after creation. Excluded now: {{methods}}"
+        "methodsAfterCreate": "The method list appears after creation. Excluded now: {{methods}}",
+        "consentPageHint": "The personal data consent text is shared by all raffles.",
+        "consentPageLink": "Edit in system pages",
+        "accrual": "Ticket accrual",
+        "countRecurrent": "Tickets for auto-payments",
+        "countRecurrentHint": "Provider auto-payments (Platega SBP, Lava, Cashera, CisPay, HOT Pay, saved YooKassa card)",
+        "maxTicketsPerUser": "Ticket limit per participant",
+        "maxTicketsUnlimited": "No limit",
+        "maxTicketsPerUserHint": "Empty — no limit. From 1 to 1,000,000. Lowering the limit does not revoke tickets already issued.",
+        "publishNumbersHint": "After completion the \"number → ticket code\" list opens by link without signing in."
       },
       "formError": {
         "title_required": "Enter a title in at least one language",
@@ -8247,7 +8259,8 @@
         "accrual_window_invalid": "The accrual end must be after the start",
         "draw_before_accrual_end": "The broadcast cannot be before the accrual end",
         "stream_url_must_be_https": "The stream link must start with https://",
-        "invalid_auto_freeze_minutes": "Auto-freeze is a whole number of minutes from 0 to 10,080"
+        "invalid_auto_freeze_minutes": "Auto-freeze is a whole number of minutes from 0 to 10,080",
+        "invalid_max_tickets_per_user": "The ticket limit must be a whole number from 1 to 1,000,000, or empty"
       },
       "profileMode": {
         "none": "Not required",
@@ -8333,7 +8346,7 @@
       },
       "participants": {
         "search": "User ID or ticket code",
-        "searchPii": "ID, ticket code, username, last name or phone",
+        "searchPii": "ID, ticket code, @username, phone or full last name",
         "find": "Find",
         "status": "Ticket status",
         "profile": "Form",
@@ -8344,7 +8357,9 @@
         "amount": "Payments counted",
         "contacts": "Contacts",
         "noPii": "Contacts are hidden: the \"Raffles: contacts and export\" permission is required.",
-        "empty": "No participants found"
+        "empty": "No participants found",
+        "searchPiiPlaceholder": "42, K7QM-2XAB, @ivan, +79991234567, Ivanov",
+        "searchExactHint": "Phone, WhatsApp and last name match exactly only; any phone format works."
       },
       "export": {
         "csv": "CSV: {{kind}}",
@@ -8353,7 +8368,8 @@
           "tickets": "tickets",
           "accruals": "accruals",
           "winners": "winners"
-        }
+        },
+        "xlsx": "XLSX: {{kind}}"
       },
       "accruals": {
         "status": "Status",
@@ -8475,6 +8491,24 @@
           "lookup_without_owner": "The number has no owner. Choose a new number",
           "ticket_not_active": "The ticket is no longer active. Choose a new number"
         }
+      },
+      "catchUp": {
+        "title": "Payments while hidden",
+        "question_one": "While the raffle was hidden, {{count}} payment arrived. Issue tickets for it?",
+        "question_other": "While the raffle was hidden, {{count}} payments arrived. Issue tickets for them?",
+        "window": "The raffle was hidden from {{from}} to {{to}}.",
+        "yes": "Issue tickets",
+        "no": "Do not issue",
+        "yesHint": "Issue tickets — the next reconciliation issues tickets for these payments.",
+        "noHint": "Do not issue — no tickets for this period, now or at freeze."
+      },
+      "notices": {
+        "piiKeyTitle": "Participant forms are not saved",
+        "piiKeyProfile": "The server has no form encryption key. Participants cannot save the form, and a raffle with a form cannot be published. Set the variable in the server settings:",
+        "piiKeyNoProfile": "The server has no form encryption key. This raffle needs no form, but a published raffle cannot switch one on. Server settings variable:",
+        "missedWhileUnpublished_one": "While the raffle is hidden, {{count}} payment arrived without tickets. When publishing you can decide whether to issue tickets for it.",
+        "missedWhileUnpublished_other": "While the raffle is hidden, {{count}} payments arrived without tickets. When publishing you can decide whether to issue tickets for them.",
+        "accrualGaps": "Periods without ticket accrual:"
       }
     }
   },
@@ -10656,7 +10690,8 @@
       "issued": "Received {{date}}",
       "expires": "valid until {{date}}",
       "carryOver": "Carries over to the next raffle",
-      "empty": "No tickets yet"
+      "empty": "No tickets yet",
+      "burnedHint": "Burned tickets do not take part in the draw: they did not carry over to the next raffle, or they were issued for a payment that arrived after numbers were assigned."
     },
     "contact": {
       "telegram": "Telegram",
@@ -10702,7 +10737,8 @@
         "disabled": "This field is not used now",
         "unknown_field": "Unknown field",
         "channel_disabled": "This contact method is unavailable"
-      }
+      },
+      "storageUnavailable": "Saving the form is temporarily unavailable. Please try later — your tickets are safe."
     },
     "errors": {
       "raffle_not_found": "Raffle not found",
@@ -10758,12 +10794,42 @@
       "duplicate_rule": "This rule already exists",
       "unknown_payment_method": "Unknown payment method",
       "invalid_auto_freeze_minutes": "Auto-freeze is 0 to 10,080 minutes",
-      "xlsx_unavailable": "XLSX export is unavailable, use CSV",
       "file_too_large": "The file is too large",
       "unsupported_media_type": "Use a JPEG, PNG or WebP image",
       "media_processing_failed": "Could not process the image",
       "generic": "Error: {{code}}",
-      "unknown": "Something went wrong. Try again"
+      "unknown": "Something went wrong. Try again",
+      "invalid_max_tickets_per_user": "The ticket limit must be a whole number from 1 to 1,000,000, or empty",
+      "pii_encryption_key_missing": "The server has no form encryption key RAFFLE_PII_ENCRYPTION_KEY. A raffle with a participant form cannot be published until it is set in the server settings",
+      "profile_storage_unavailable": "Saving the form is temporarily unavailable. Please try later",
+      "catch_up_choice_required": "Decide whether to issue tickets for payments received while the raffle was hidden",
+      "numbers_not_published": "The number list is not published",
+      "rate_limited": "Too many requests. Wait a minute and reload the page",
+      "invalid_export_format": "Unknown export format"
+    },
+    "publicNumbers": {
+      "kicker": "Raffle numbers",
+      "title": "Number list",
+      "open": "Broadcast number list",
+      "notPublished": "The number list of this raffle is not published.",
+      "loadFailed": "Could not load the number list",
+      "hashOk": "The checksum matches the list",
+      "hashMismatch": "The checksum does not match the list",
+      "hashHint": "The checksum is SHA-256 of \"number:code\" lines in ascending order — compare it with the value shown in the broadcast.",
+      "search": "Find by ticket code or number",
+      "empty": "Nothing found",
+      "number": "Number",
+      "code": "Ticket code",
+      "excluded": "excluded"
+    },
+    "banner": {
+      "active": "Tickets until {{date}} · broadcast {{draw}}",
+      "frozen": "Numbers assigned, broadcast {{date}}",
+      "tickets_one": "You have {{count}} ticket",
+      "tickets_other": "You have {{count}} tickets",
+      "noTickets": "Top up your balance to get tickets",
+      "noTicketsFrozen": "Watch the broadcast and follow the results",
+      "dismiss": "Hide the raffle banner"
     }
   }
 }

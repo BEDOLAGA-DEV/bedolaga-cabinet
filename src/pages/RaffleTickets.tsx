@@ -85,6 +85,9 @@ export default function RaffleTickets() {
                 </span>
               ))}
             </div>
+            {(data.by_status.burned ?? 0) > 0 && (
+              <p className="text-xs text-dark-400">{t('raffle.tickets.burnedHint')}</p>
+            )}
           </section>
           {data.items.length === 0 ? (
             <p className="text-dark-400">{t('raffle.tickets.empty')}</p>

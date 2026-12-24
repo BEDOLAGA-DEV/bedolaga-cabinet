@@ -76,6 +76,7 @@ const Raffles = lazyWithRetry(() => import('./pages/Raffles'));
 const RaffleDetail = lazyWithRetry(() => import('./pages/RaffleDetail'));
 const RaffleTickets = lazyWithRetry(() => import('./pages/RaffleTickets'));
 const RaffleProfile = lazyWithRetry(() => import('./pages/RaffleProfile'));
+const PublicRaffleNumbers = lazyWithRetry(() => import('./pages/PublicRaffleNumbers'));
 const GiftSubscription = lazyWithRetry(() => import('./pages/GiftSubscription'));
 const GiftResult = lazyWithRetry(() => import('./pages/GiftResult'));
 const Connection = lazyWithRetry(() => import('./pages/Connection'));
@@ -323,6 +324,15 @@ function App() {
         <Route path="/offer" element={<PublicLegal doc="offer" />} />
         <Route path="/privacy" element={<PublicLegal doc="privacy" />} />
         <Route path="/recurrent-payments" element={<PublicLegal doc="recurrent" />} />
+        {/* Публичный список «эфирный номер → код» после розыгрыша — без входа */}
+        <Route
+          path="/raffles/:id/numbers"
+          element={
+            <LazyPage>
+              <PublicRaffleNumbers />
+            </LazyPage>
+          }
+        />
         <Route
           path="/merge/:mergeToken"
           element={
