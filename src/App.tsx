@@ -72,6 +72,10 @@ const Contests = lazyWithRetry(() => import('./pages/Contests'));
 const Polls = lazyWithRetry(() => import('./pages/Polls'));
 const Info = lazyWithRetry(() => import('./pages/Info'));
 const Wheel = lazyWithRetry(() => import('./pages/Wheel'));
+const Raffles = lazyWithRetry(() => import('./pages/Raffles'));
+const RaffleDetail = lazyWithRetry(() => import('./pages/RaffleDetail'));
+const RaffleTickets = lazyWithRetry(() => import('./pages/RaffleTickets'));
+const RaffleProfile = lazyWithRetry(() => import('./pages/RaffleProfile'));
 const GiftSubscription = lazyWithRetry(() => import('./pages/GiftSubscription'));
 const GiftResult = lazyWithRetry(() => import('./pages/GiftResult'));
 const Connection = lazyWithRetry(() => import('./pages/Connection'));
@@ -96,6 +100,16 @@ const AdminSettings = lazyWithRetry(() => import('./pages/AdminSettings'));
 const AdminGraceAccess = lazyWithRetry(() => import('./pages/AdminGraceAccess'));
 const AdminApps = lazyWithRetry(() => import('./pages/AdminApps'));
 const AdminWheel = lazyWithRetry(() => import('./pages/AdminWheel'));
+const AdminRaffles = lazyWithRetry(() => import('./pages/AdminRaffles'));
+const AdminRaffleHistory = lazyWithRetry(() => import('./pages/AdminRaffleHistory'));
+const AdminRaffleEdit = lazyWithRetry(() => import('./pages/AdminRaffleEdit'));
+const AdminRaffleStats = lazyWithRetry(() => import('./pages/AdminRaffleStats'));
+const AdminRaffleParticipants = lazyWithRetry(() => import('./pages/AdminRaffleParticipants'));
+const AdminRaffleAccruals = lazyWithRetry(() => import('./pages/AdminRaffleAccruals'));
+const AdminRaffleDraw = lazyWithRetry(() => import('./pages/AdminRaffleDraw'));
+const AdminRaffleLive = lazyWithRetry(() => import('./pages/AdminRaffleLive'));
+const AdminRaffleLiveContacts = lazyWithRetry(() => import('./pages/AdminRaffleLiveContacts'));
+const AdminRaffleLiveProfile = lazyWithRetry(() => import('./pages/AdminRaffleLiveProfile'));
 const AdminTariffs = lazyWithRetry(() => import('./pages/AdminTariffs'));
 const AdminTariffCreate = lazyWithRetry(() => import('./pages/AdminTariffCreate'));
 const AdminServers = lazyWithRetry(() => import('./pages/AdminServers'));
@@ -602,6 +616,46 @@ function App() {
           }
         />
         <Route
+          path="/raffles"
+          element={
+            <ProtectedRoute>
+              <LazyPage>
+                <Raffles />
+              </LazyPage>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/raffles/profile"
+          element={
+            <ProtectedRoute>
+              <LazyPage>
+                <RaffleProfile />
+              </LazyPage>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/raffles/:id"
+          element={
+            <ProtectedRoute>
+              <LazyPage>
+                <RaffleDetail />
+              </LazyPage>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/raffles/:id/tickets"
+          element={
+            <ProtectedRoute>
+              <LazyPage>
+                <RaffleTickets />
+              </LazyPage>
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/gift"
           element={
             <ProtectedRoute>
@@ -742,6 +796,124 @@ function App() {
             <PermissionRoute permission="wheel:read">
               <LazyPage>
                 <AdminWheel />
+              </LazyPage>
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="/admin/raffles"
+          element={
+            <PermissionRoute permission="raffle:read">
+              <LazyPage>
+                <AdminRaffles />
+              </LazyPage>
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="/admin/raffles/history"
+          element={
+            <PermissionRoute permission="raffle:read">
+              <LazyPage>
+                <AdminRaffleHistory />
+              </LazyPage>
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="/admin/raffles/create"
+          element={
+            <PermissionRoute permission="raffle:edit">
+              <LazyPage>
+                <AdminRaffleEdit />
+              </LazyPage>
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="/admin/raffles/:id"
+          element={
+            <PermissionRoute permission="raffle:read">
+              <LazyPage>
+                <AdminRaffleEdit />
+              </LazyPage>
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="/admin/raffles/:id/stats"
+          element={
+            <PermissionRoute permission="raffle:read">
+              <LazyPage>
+                <AdminRaffleStats />
+              </LazyPage>
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="/admin/raffles/:id/participants"
+          element={
+            <PermissionRoute permission="raffle:read">
+              <LazyPage>
+                <AdminRaffleParticipants />
+              </LazyPage>
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="/admin/raffles/:id/accruals"
+          element={
+            <PermissionRoute permission="raffle:read">
+              <LazyPage>
+                <AdminRaffleAccruals />
+              </LazyPage>
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="/admin/raffles/:id/draw"
+          element={
+            <PermissionRoute permission="raffle:read">
+              <LazyPage>
+                <AdminRaffleDraw />
+              </LazyPage>
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="/admin/raffles/:id/live"
+          element={
+            <PermissionRoute permission="raffle:draw" withLayout={false}>
+              <LazyPage>
+                <AdminRaffleLive />
+              </LazyPage>
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="/admin/raffles/:id/live/contacts/:lookupId"
+          element={
+            <PermissionRoute
+              permissions={['raffle:draw', 'raffle:pii']}
+              requireAll
+              withLayout={false}
+            >
+              <LazyPage>
+                <AdminRaffleLiveContacts />
+              </LazyPage>
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="/admin/raffles/:id/live/profile/:lookupId"
+          element={
+            <PermissionRoute
+              permissions={['raffle:pii', 'users:read']}
+              requireAll
+              withLayout={false}
+            >
+              <LazyPage>
+                <AdminRaffleLiveProfile />
               </LazyPage>
             </PermissionRoute>
           }

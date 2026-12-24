@@ -91,7 +91,8 @@
     "wheel": "چرخ شانس",
     "menu": "منو",
     "gift": "هدیه",
-    "navigation": "ناوبری"
+    "navigation": "ناوبری",
+    "raffles": "قرعه‌کشی"
   },
   "notifications": {
     "ticketNotifications": "اعلان‌های تیکت",
@@ -1740,7 +1741,8 @@
       "systemErrors": "خطاهای سیستم",
       "dpichecker": "DPI//CHECKER",
       "coupons": "کوپن‌ها",
-      "bulkActions": "اقدامات گروهی"
+      "bulkActions": "اقدامات گروهی",
+      "raffles": "قرعه‌کشی‌ها"
     },
     "panel": {
       "title": "پنل مدیریت",
@@ -6838,7 +6840,8 @@
           "reachability": "دسترس‌پذیری",
           "system_errors": "خطاهای سیستم",
           "user": "کاربر",
-          "dpichecker": "DPI//CHECKER"
+          "dpichecker": "DPI//CHECKER",
+          "raffle": "قرعه‌کشی‌ها"
         },
         "permissionActions": {
           "read": "خواندن",
@@ -6867,7 +6870,9 @@
           "referral": "درصد ارجاع",
           "execute": "اجرا",
           "run": "اجرا کردن",
-          "send_message": "ارسال پیام"
+          "send_message": "ارسال پیام",
+          "draw": "اجرای پخش زنده",
+          "pii": "اطلاعات تماس و خروجی"
         },
         "toggleSection": "تغییر وضعیت تمام مجوزهای {{section}}",
         "selectedPermissions_other": "{{count}} مجوز انتخاب شده",
@@ -7021,7 +7026,9 @@
         "day6": "شنبه",
         "ipCount": "تعداد آی‌پی",
         "ipCount_one": "{{count}} IP",
-        "unsupportedDropped": "این سیاست شرط‌هایی دارد که دیگر پشتیبانی نمی‌شوند و اعمال نمی‌شدند: {{keys}}. با ذخیره، حذف می‌شوند."
+        "unsupportedDropped": "این سیاست شرط‌هایی دارد که دیگر پشتیبانی نمی‌شوند و اعمال نمی‌شدند: {{keys}}. با ذخیره، حذف می‌شوند.",
+        "rateLimitValue": "مقدار محدودیت نرخ",
+        "perHour": "عملیات در ساعت"
       },
       "confirm": {
         "title": "حذف سیاست؟",
@@ -8125,7 +8132,340 @@
     },
     "tariffSummary": "{{name}} ({{traffic}} گیگابایت، دستگاه‌ها: {{devices}})",
     "syncUnconfirmedEmailWarning": "حساب پنل فقط از طریق ایمیلی که کاربر تأیید نکرده پیدا شد و ممکن است متعلق به شخص دیگری باشد.",
-    "syncBindAnyway": "با این حال متصل کن"
+    "syncBindAnyway": "با این حال متصل کن",
+    "raffles": {
+      "title": "قرعه‌کشی‌ها",
+      "history": "تاریخچه",
+      "historyEmpty": "هنوز قرعه‌کشی پایان‌یافته‌ای نیست",
+      "empty": "هنوز قرعه‌کشی وجود ندارد",
+      "loadFailed": "بارگیری داده‌ها ممکن نشد",
+      "create": "ایجاد قرعه‌کشی",
+      "createSubmit": "ایجاد پیش‌نویس",
+      "createHint": "آستانه‌ها، جوایز و اعلان‌ها پس از ایجاد پیش‌نویس تنظیم می‌شوند.",
+      "saved": "ذخیره شد",
+      "published": "منتشر شده",
+      "unpublished": "پنهان",
+      "openLive": "باز کردن پنل پخش زنده",
+      "sections": "بخش‌های قرعه‌کشی",
+      "period": "تخصیص {{from}} — {{to}}",
+      "listCounters": "شرکت‌کنندگان: {{participants}} · بلیت‌ها: {{tickets}}",
+      "needsRedraw_one": "{{count}} جایگاه منتظر قرعه‌کشی مجدد است",
+      "needsRedraw_other": "{{count}} جایگاه منتظر قرعه‌کشی مجدد هستند",
+      "entries_one": "{{count}} شماره",
+      "entries_other": "{{count}} شماره",
+      "completed": "قرعه‌کشی پایان یافت. بلیت‌های منتقل‌شده: {{moved}}، سوخته: {{burned}}",
+      "tabs": {
+        "settings": "تنظیمات",
+        "stats": "آمار",
+        "participants": "شرکت‌کنندگان",
+        "accruals": "تخصیص‌ها",
+        "draw": "پخش زنده و برندگان"
+      },
+      "editTabs": {
+        "settings": "عمومی",
+        "thresholds": "آستانه‌ها",
+        "prizes": "جوایز",
+        "notifications": "اعلان‌ها"
+      },
+      "counters": {
+        "participants": "شرکت‌کنندگان",
+        "tickets": "بلیت‌ها",
+        "late": "پرداخت‌های دیرهنگام",
+        "redraw": "منتظر قرعه‌کشی مجدد"
+      },
+      "actions": {
+        "publish": "انتشار",
+        "unpublish": "پنهان کردن",
+        "activate": "شروع",
+        "complete": "پایان",
+        "cancel": "لغو قرعه‌کشی",
+        "freeze": "انجماد و اختصاص شماره‌ها",
+        "unfreeze": "رفع انجماد"
+      },
+      "confirm": {
+        "activate": "قرعه‌کشی شروع شود؟ تخصیص بلیت آغاز می‌شود.",
+        "complete": "قرعه‌کشی پایان یابد؟ بلیت‌ها می‌سوزند یا به قرعه‌کشی انتخاب‌شده منتقل می‌شوند.",
+        "cancel": "قرعه‌کشی لغو شود؟ این کار برگشت‌پذیر نیست.",
+        "freeze": "فهرست منجمد و شماره‌های پخش زنده اختصاص یابد؟",
+        "unfreeze": "انجماد قرعه‌کشی رفع شود؟ شماره‌ها بازنشانی می‌شوند.",
+        "revoke": "برد لغو شود؟ جایگاه جایزه باید دوباره قرعه‌کشی شود."
+      },
+      "form": {
+        "basics": "عمومی",
+        "title": "عنوان",
+        "description": "توضیحات",
+        "rules": "قوانین شرکت",
+        "htmlHint": "می‌توانید از HTML استفاده کنید: p، b، i، a، ul/ol، h2–h4 و غیره.",
+        "language": "زبان متن",
+        "banner": "بنر",
+        "uploadBanner": "بارگذاری بنر",
+        "removeBanner": "حذف بنر",
+        "streamUrl": "پیوند پخش زنده",
+        "dates": "تاریخ‌ها",
+        "timezone": "منطقه زمانی قرعه‌کشی",
+        "timezoneHint": "IANA، مثلاً Europe/Moscow",
+        "accrual_starts_at": "شروع تخصیص",
+        "accrual_ends_at": "پایان تخصیص",
+        "draw_at": "پخش زنده",
+        "datesInZone": "تاریخ‌ها در منطقه {{tz}} هستند",
+        "profile": "فرم",
+        "profileMode": "فرم چه زمانی لازم است",
+        "field": "فیلد",
+        "enabled": "فعال",
+        "required": "الزامی",
+        "consentText": "متن موافقت با پردازش داده‌های شخصی",
+        "consentTextHint": "خالی — متن پیش‌فرض.",
+        "carry": "انتقال و برندگان",
+        "carry_over_mode": "بلیت‌ها پس از قرعه‌کشی",
+        "winner_carry_over_mode": "بلیت‌های برنده پس از قرعه‌کشی",
+        "carryTarget": "قرعه‌کشی بعدی برای انتقال",
+        "carryTargetNone": "انتخاب نشده — بلیت‌ها می‌سوزند",
+        "carryTargetHint": "قرعه‌کشی پیش‌نویس یا فعال.",
+        "onePrizePerUser": "حداکثر یک جایزه برای هر شرکت‌کننده",
+        "other": "سایر",
+        "excludeAdmins": "مدیران شرکت نکنند",
+        "publishNumbers": "انتشار فهرست شماره‌ها پس از پخش زنده",
+        "autoFreeze": "انجماد خودکار پیش از پخش زنده",
+        "autoFreezeMinutes": "چند دقیقه پیش از پخش زنده",
+        "excludedMethods": "روش‌های پرداخت بدون بلیت",
+        "methodsAfterCreate": "فهرست روش‌ها پس از ایجاد نمایش داده می‌شود. اکنون مستثنی: {{methods}}"
+      },
+      "formError": {
+        "title_required": "عنوان را دست‌کم به یک زبان وارد کنید",
+        "dates_required": "همه تاریخ‌ها را پر کنید",
+        "accrual_window_invalid": "پایان تخصیص باید بعد از شروع باشد",
+        "draw_before_accrual_end": "پخش زنده نمی‌تواند قبل از پایان تخصیص باشد",
+        "stream_url_must_be_https": "پیوند پخش باید با https:// شروع شود",
+        "invalid_auto_freeze_minutes": "انجماد خودکار عدد صحیح دقیقه از ۰ تا ۱۰۰۸۰ است"
+      },
+      "profileMode": {
+        "none": "لازم نیست",
+        "before_draw": "پیش از قرعه‌کشی",
+        "at_handover": "هنگام تحویل جایزه"
+      },
+      "profileModeHint": {
+        "none": "بلیت‌ها بلافاصله فعال‌اند و فرم نمایش داده نمی‌شود.",
+        "before_draw": "بدون فرم کامل، بلیت‌ها منتظر می‌مانند و وارد قرعه‌کشی نمی‌شوند.",
+        "at_handover": "بلیت‌ها بلافاصله فعال‌اند؛ برنده برای تحویل به فرم نیاز دارد."
+      },
+      "carryMode": {
+        "burn": "می‌سوزند",
+        "carry": "به قرعه‌کشی بعدی منتقل می‌شوند"
+      },
+      "thresholds": {
+        "hint": "برای هر شارژ بر اساس بالاترین آستانه رسیده بلیت صادر می‌شود. مبالغ به روبل است.",
+        "empty": "آستانه‌ای نیست",
+        "amount": "از مبلغ، ₽",
+        "tickets": "بلیت‌ها",
+        "amountRow": "مبلغ آستانه {{n}}",
+        "ticketsRow": "بلیت‌های آستانه {{n}}",
+        "remove": "حذف آستانه {{n}}",
+        "add": "افزودن آستانه",
+        "error": {
+          "invalid": "مبلغ و تعداد بلیت باید بیشتر از صفر باشد",
+          "duplicate": "این مبلغ از قبل وجود دارد",
+          "too_many": "حداکثر ۱۰۰۰۰ بلیت"
+        }
+      },
+      "prizes": {
+        "empty": "جایزه‌ای نیست",
+        "n": "جایزه {{n}}",
+        "title": "نام",
+        "description": "توضیحات",
+        "quantity": "تعداد",
+        "add": "افزودن جایزه",
+        "remove": "حذف جایزه",
+        "up": "بالا",
+        "down": "پایین"
+      },
+      "notifications": {
+        "placeholders": "جایگزین‌ها: {{list}}",
+        "reminderN": "یادآوری {{days}} روز قبل",
+        "daysBefore": "{{days}} روز قبل",
+        "event": {
+          "tickets_accrued": "بلیت‌ها صادر شد",
+          "reminder": "یادآوری",
+          "numbers_assigned": "شماره‌ها اختصاص یافت",
+          "winner": "به برنده",
+          "ticket_annulled": "بلیت‌ها باطل شد",
+          "profile_missing": "فرم وجود ندارد"
+        },
+        "enabled": "فعال",
+        "offset": "زمان",
+        "time": "ساعت (منطقه قرعه‌کشی)",
+        "text": "متن دلخواه",
+        "textHint": "خالی — متن استاندارد به زبان کاربر.",
+        "test": "ارسال به من",
+        "testSent": "ارسال شد",
+        "remove": "حذف یادآوری",
+        "addReminder": "افزودن یادآوری"
+      },
+      "stats": {
+        "realPayments": "شارژهای دوره",
+        "paymentsCount_one": "{{count}} پرداخت",
+        "paymentsCount_other": "{{count}} پرداخت",
+        "realPaymentsHint": "همه دریافتی‌های واقعی دوره، شامل مبالغ کمتر از آستانه، بدون روش‌های مستثنی.",
+        "awarded": "مبلغی که بلیت داد",
+        "byStatus": "بلیت‌ها بر اساس وضعیت",
+        "byMethod": "بر اساس روش پرداخت",
+        "method": "روش",
+        "count": "پرداخت‌ها",
+        "amount": "مبلغ",
+        "daily": "تخصیص روزانه",
+        "date": "تاریخ",
+        "awards": "تخصیص‌ها"
+      },
+      "awardStatus": {
+        "active": "محاسبه شده",
+        "annulled": "باطل شده",
+        "late": "دیرهنگام"
+      },
+      "participants": {
+        "search": "شناسه کاربر یا کد بلیت",
+        "searchPii": "شناسه، کد بلیت، نام کاربری، نام خانوادگی یا تلفن",
+        "find": "یافتن",
+        "status": "وضعیت بلیت‌ها",
+        "profile": "فرم",
+        "profileAny": "فرم: همه",
+        "profileYes": "دارد",
+        "profileNo": "ندارد",
+        "user": "کاربر",
+        "amount": "پرداخت‌های محاسبه‌شده",
+        "contacts": "اطلاعات تماس",
+        "noPii": "اطلاعات تماس پنهان است: مجوز «قرعه‌کشی‌ها: اطلاعات تماس و خروجی» لازم است.",
+        "empty": "شرکت‌کننده‌ای پیدا نشد"
+      },
+      "export": {
+        "csv": "CSV: {{kind}}",
+        "kind": {
+          "participants": "شرکت‌کنندگان",
+          "tickets": "بلیت‌ها",
+          "accruals": "تخصیص‌ها",
+          "winners": "برندگان"
+        }
+      },
+      "accruals": {
+        "status": "وضعیت",
+        "reason": "دلیل ابطال",
+        "payment": "پرداخت",
+        "annul": "ابطال",
+        "annulConfirm": "بلیت‌های این پرداخت باطل شوند؟",
+        "annulled": "بلیت‌های باطل‌شده: {{tickets}}، بردهای لغوشده: {{winners}}",
+        "empty": "تخصیصی نیست",
+        "reasons": {
+          "admin": "تصمیم مدیر",
+          "payment_refund": "بازپرداخت",
+          "payment_disputed": "اعتراض به پرداخت"
+        }
+      },
+      "draw": {
+        "snapshot": "انجماد",
+        "notFrozen": "شماره‌ها هنوز اختصاص نیافته‌اند",
+        "frozen": "منجمد شد. شماره‌ها: {{count}}، شرکت‌کنندگان مستثنی: {{excluded}}",
+        "unfrozen": "انجماد قرعه‌کشی رفع شد",
+        "liveHint": "پنل پخش زنده در زبانه جداگانه بدون منو باز می‌شود و می‌توان آن را به بینندگان نشان داد."
+      },
+      "winners": {
+        "title": "برندگان",
+        "none": "هنوز برنده‌ای نیست",
+        "prize": "جایزه",
+        "number": "شماره",
+        "handover": "تحویل",
+        "slot": "جایگاه {{n}}",
+        "needsRedraw": "نیاز به قرعه‌کشی مجدد",
+        "profileMissing": "بدون فرم",
+        "handedOverRefunded": "جایزه تحویل شده، پرداخت بازگردانده شده",
+        "revoke": "لغو برد",
+        "status": {
+          "confirmed": "تأییدشده",
+          "revoked": "لغوشده"
+        },
+        "revokedReason": {
+          "payment_refund": "بازپرداخت",
+          "payment_disputed": "اعتراض به پرداخت",
+          "admin_mistake": "اشتباه مجری",
+          "profile_deleted": "فرم حذف شد",
+          "account_deleted": "حساب حذف شد"
+        }
+      },
+      "handoverStatus": {
+        "pending": "در انتظار",
+        "contacted": "تماس گرفته شد",
+        "handed_over": "تحویل شد",
+        "refused": "رد شد"
+      },
+      "log": {
+        "title": "گزارش پخش زنده",
+        "empty": "رکوردی نیست",
+        "chainOk": "زنجیره سالم است",
+        "chainBroken": "زنجیره آسیب دیده است",
+        "action": {
+          "freeze": "انجماد",
+          "unfreeze": "رفع انجماد",
+          "lookup": "جستجو",
+          "contacts_shown": "نمایش اطلاعات تماس",
+          "profile_opened": "باز کردن پروفایل",
+          "winner_fixed": "ثبت برنده",
+          "winner_revoked": "لغو برد",
+          "redraw_required": "نیاز به قرعه‌کشی مجدد",
+          "handover_changed": "وضعیت تحویل",
+          "export": "خروجی",
+          "participants_contacts": "مشاهده اطلاعات تماس شرکت‌کنندگان",
+          "complete": "پایان",
+          "cancel": "لغو",
+          "refund_restored": "بازپرداخت لغو شد"
+        }
+      },
+      "live": {
+        "loadFailed": "بارگیری پنل پخش زنده ممکن نشد",
+        "total_one": "{{count}} بلیت",
+        "total_other": "{{count}} بلیت",
+        "range": "شماره‌ها: {{min}}–{{max}}",
+        "noEntries": "بلیت پذیرفته‌شده‌ای نیست",
+        "notFrozen": "قرعه‌کشی منجمد نیست: شماره‌ها هنوز اختصاص نیافته‌اند.",
+        "inputLabel": "شماره بلیت",
+        "inputPlaceholder": "شماره را وارد کنید",
+        "find": "یافتن بلیت",
+        "winnerCard": "کارت برنده",
+        "showContacts": "نمایش اطلاعات تماس",
+        "hideContacts": "پنهان کردن اطلاعات تماس",
+        "openProfile": "باز کردن پروفایل",
+        "prize": "جایزه",
+        "choosePrize": "جایزه را انتخاب کنید",
+        "fix": "ثبت برنده",
+        "fixed": "برنده ثبت شد: شماره {{number}}",
+        "prizes": "جوایز",
+        "freeSlot": "خالی",
+        "redraw": "قرعه‌کشی مجدد",
+        "numbers": "شماره‌ها",
+        "hash": "چک‌سام",
+        "desktopHint": "پنل برای مرورگر رایانه طراحی شده است؛ در Telegram پنجره‌های اطلاعات تماس متفاوت باز می‌شوند.",
+        "contactsTitle": "اطلاعات تماس برنده",
+        "contactsHidden": "اطلاعات تماس پنهان است. می‌توانید این پنجره را ببندید.",
+        "noProfile": "شرکت‌کننده فرم را پر نکرده است",
+        "contact": "تماس",
+        "preferred": "ترجیحی",
+        "result": {
+          "found": "بلیت پیدا شد",
+          "out_of_range": "شماره {{number}} در محدوده نیست. عدد جدیدی انتخاب کنید",
+          "not_a_number": "این شماره نیست. یک عدد وارد کنید",
+          "excluded": "شماره {{number}} خارج شده است. عدد جدیدی انتخاب کنید",
+          "ticket_already_won": "بلیت شماره {{number}} قبلاً برنده شده است. عدد جدیدی انتخاب کنید",
+          "owner_already_won": "مالک بلیت قبلاً جایزه برده است — یک جایزه برای هر شرکت‌کننده. عدد جدیدی انتخاب کنید",
+          "owner_deleted": "مالک بلیت حساب خود را حذف کرده است. عدد جدیدی انتخاب کنید",
+          "not_frozen": "قرعه‌کشی منجمد نیست"
+        },
+        "fixError": {
+          "excluded": "شماره خارج شده است. عدد جدیدی انتخاب کنید",
+          "ticket_already_won": "این بلیت قبلاً برنده شده است. عدد جدیدی انتخاب کنید",
+          "owner_already_won": "یک جایزه برای هر شرکت‌کننده: مالک بلیت قبلاً برنده شده است. عدد جدیدی انتخاب کنید",
+          "owner_deleted": "مالک حساب خود را حذف کرده است. عدد جدیدی انتخاب کنید",
+          "out_of_range": "شماره خارج از محدوده است. عدد جدیدی انتخاب کنید",
+          "lookup_without_owner": "شماره مالک ندارد. عدد جدیدی انتخاب کنید",
+          "ticket_not_active": "بلیت دیگر فعال نیست. عدد جدیدی انتخاب کنید"
+        }
+      }
+    }
   },
   "adminUpdates": {
     "title": "به‌روزرسانی‌ها",
@@ -10264,5 +10604,171 @@
     "discountUntil": "تخفیف {{percent}}% فعال شد! معتبر تا {{until}}",
     "prizeAutopayBlocked": "جایزه واریز نشد: پرداخت خودکار روی اشتراک شما فعال است. لطفاً با پشتیبانی تماس بگیرید.",
     "prizeNotCredited": "جایزه واریز نشد. لطفاً با پشتیبانی تماس بگیرید."
+  },
+  "raffle": {
+    "title": "قرعه‌کشی",
+    "empty": "در حال حاضر قرعه‌کشی وجود ندارد",
+    "loadFailed": "بارگیری قرعه‌کشی ممکن نشد",
+    "drawAt": "پخش زنده: {{date}}",
+    "timezoneNote": "زمان در منطقه شما ({{browser}})؛ منطقه قرعه‌کشی — {{raffle}}",
+    "accrualPeriod": "بلیت‌ها از {{from}} تا {{to}} صادر می‌شوند",
+    "myTickets": "بلیت‌های من",
+    "myTicketsCount_one": "{{count}} بلیت",
+    "myTicketsCount_other": "{{count}} بلیت",
+    "pendingProfileCount_one": "{{count}} بلیت منتظر فرم است",
+    "pendingProfileCount_other": "{{count}} بلیت منتظر فرم هستند",
+    "description": "درباره قرعه‌کشی",
+    "prizes": "جوایز",
+    "rules": "قوانین شرکت",
+    "stream": "تماشای پخش زنده",
+    "howToGet": "چگونه بلیت بگیریم",
+    "howToGetText": "برای هر شارژ موجودی در دوره تخصیص، بر اساس بالاترین آستانه رسیده بلیت دریافت می‌کنید. بلیت‌های پرداخت‌های مختلف جمع می‌شوند.",
+    "topUp": "شارژ موجودی",
+    "snapshot": "شماره‌ها اختصاص یافت",
+    "snapshotEntries_one": "قرعه‌کشی {{count}} شماره دارد. چک‌سام فهرست:",
+    "snapshotEntries_other": "قرعه‌کشی {{count}} شماره دارد. چک‌سام فهرست:",
+    "status": {
+      "draft": "پیش‌نویس",
+      "active": "در جریان",
+      "frozen": "شماره‌ها اختصاص یافت",
+      "completed": "پایان یافته",
+      "cancelled": "لغو شده"
+    },
+    "ticketStatus": {
+      "active": "فعال",
+      "pending_profile": "منتظر فرم",
+      "won": "برنده",
+      "burned": "سوخته",
+      "annulled": "باطل شده",
+      "carried": "منتقل شده",
+      "unknown": "نامشخص"
+    },
+    "countdown": {
+      "days": "روز",
+      "hours": "ساعت",
+      "minutes": "دقیقه",
+      "seconds": "ثانیه",
+      "started": "پخش زنده شروع شده است"
+    },
+    "thresholds": {
+      "amount": "مبلغ شارژ",
+      "tickets": "بلیت برای هر پرداخت",
+      "from": "از {{amount}}"
+    },
+    "tickets": {
+      "number": "شماره {{number}}",
+      "numberLater": "شماره پیش از پخش زنده اختصاص می‌یابد",
+      "issued": "دریافت در {{date}}",
+      "expires": "معتبر تا {{date}}",
+      "carryOver": "به قرعه‌کشی بعدی منتقل می‌شود",
+      "empty": "هنوز بلیتی ندارید"
+    },
+    "contact": {
+      "telegram": "Telegram",
+      "whatsapp": "WhatsApp",
+      "phone": "تلفن"
+    },
+    "profile": {
+      "title": "فرم شرکت‌کننده",
+      "modeBeforeDraw": "بلیت‌ها فقط با فرم کامل در قرعه‌کشی شرکت می‌کنند.",
+      "modeAtHandover": "برای تحویل جایزه فرم لازم است.",
+      "complete": "فرم کامل است — شما شرکت دارید",
+      "missing": "کم است: {{fields}}",
+      "fields": {
+        "last_name": "نام خانوادگی",
+        "first_name": "نام",
+        "middle_name": "نام پدر",
+        "phone": "تلفن",
+        "telegram_username": "نام کاربری Telegram",
+        "whatsapp": "WhatsApp",
+        "preferred_contact": "روش ترجیحی تماس"
+      },
+      "placeholders": {
+        "last_name": "محمدی",
+        "first_name": "علی",
+        "middle_name": "رضا",
+        "phone": "+98 912 000 0000",
+        "telegram_username": "username",
+        "whatsapp": "+98 912 000 0000"
+      },
+      "noPreference": "فرقی نمی‌کند",
+      "consent": "با پردازش داده‌های شخصی موافقم",
+      "consentDefault": "داده‌های فرم فقط برای تماس با برنده و تحویل جایزه استفاده می‌شود و فقط مدیران با دسترسی ویژه آن را می‌بینند.",
+      "consentRequired": "موافقت با پردازش داده‌های شخصی لازم است",
+      "rules": "قوانین قرعه‌کشی را می‌پذیرم",
+      "rulesRequired": "پذیرش قوانین قرعه‌کشی لازم است",
+      "save": "ذخیره فرم",
+      "saved": "فرم ذخیره شد",
+      "delete": "حذف فرم",
+      "deleteConfirm": "فرم حذف و موافقت لغو شود؟ بلیت‌ها در قرعه‌کشی‌هایی که فرم لازم دارند دوباره منتظر فرم می‌مانند.",
+      "fieldError": {
+        "required": "فیلد الزامی",
+        "invalid": "قالب نامعتبر",
+        "disabled": "این فیلد اکنون استفاده نمی‌شود",
+        "unknown_field": "فیلد ناشناخته",
+        "channel_disabled": "این روش تماس در دسترس نیست"
+      }
+    },
+    "errors": {
+      "raffle_not_found": "قرعه‌کشی پیدا نشد",
+      "raffles_disabled": "قرعه‌کشی‌ها غیرفعال هستند",
+      "version_mismatch": "قرعه‌کشی در زبانه دیگری تغییر کرد. دوباره بارگیری شد — ویرایش را تکرار کنید",
+      "field_locked_in_status": "این فیلد در وضعیت فعلی قرعه‌کشی قابل تغییر نیست",
+      "accrual_start_locked": "شروع تخصیص قابل تغییر نیست: بلیت‌ها قبلاً صادر شده‌اند",
+      "date_only_forward": "تاریخ‌های قرعه‌کشی فعال فقط به جلو جابه‌جا می‌شوند",
+      "raffle_not_draft": "فقط برای پیش‌نویس در دسترس است",
+      "raffle_not_active": "قرعه‌کشی فعال نیست",
+      "raffle_not_frozen": "قرعه‌کشی منجمد نیست",
+      "raffle_cancelled": "قرعه‌کشی لغو شده است",
+      "raffle_not_cancellable": "این قرعه‌کشی قابل لغو نیست",
+      "raffle_has_winners": "قرعه‌کشی برنده دارد",
+      "thresholds_required": "ابتدا حداقل یک آستانه اضافه کنید",
+      "thresholds_locked": "آستانه‌ها پس از انجماد قفل هستند",
+      "prizes_locked": "جوایز پس از انجماد قفل هستند",
+      "prize_has_winners": "این جایزه برنده دارد",
+      "prize_quantity_below_taken_slots": "تعداد کمتر از جایگاه‌های قرعه‌کشی‌شده است",
+      "freeze_too_early": "انجماد فقط پس از پایان دوره تخصیص ممکن است",
+      "unfreeze_after_lookup": "رفع انجماد ممکن نیست: پس از انجماد جستجو یا برد انجام شده است",
+      "carry_over_target_invalid": "قرعه‌کشی مقصد باید پیش‌نویس یا فعال باشد",
+      "carry_over_target_self": "انتقال بلیت به همین قرعه‌کشی ممکن نیست",
+      "lookup_expired": "جستجو منقضی شد. بلیت را دوباره پیدا کنید",
+      "lookup_superseded": "جستجوی جدیدی انجام شد — اطلاعات تماس این شماره بسته شد",
+      "lookup_without_owner": "این شماره مالک ندارد",
+      "lookup_not_found": "جستجو پیدا نشد",
+      "slot_taken": "این جایگاه جایزه پر است",
+      "no_free_slot": "جایگاه خالی برای این جایزه نمانده است",
+      "slot_out_of_range": "این جایزه چنین جایگاهی ندارد",
+      "ticket_not_active": "بلیت فعال نیست",
+      "winner_conflict": "برنده هم‌زمان در زبانه دیگری ثبت شد",
+      "winner_not_confirmed": "برد قبلاً لغو شده است",
+      "excluded": "شماره از قرعه‌کشی خارج شده است",
+      "ticket_already_won": "این بلیت قبلاً برنده شده است",
+      "owner_already_won": "مالک بلیت قبلاً جایزه برده است",
+      "owner_deleted": "مالک بلیت حساب خود را حذف کرده است",
+      "out_of_range": "شماره خارج از محدوده است",
+      "invalid_field": "فیلدهای فرم را بررسی کنید",
+      "title_required": "عنوان را وارد کنید",
+      "accrual_window_invalid": "پایان تخصیص باید بعد از شروع باشد",
+      "draw_before_accrual_end": "پخش زنده نمی‌تواند قبل از پایان تخصیص باشد",
+      "invalid_timezone": "منطقه زمانی ناشناخته",
+      "stream_url_must_be_https": "پیوند پخش باید با https:// شروع شود",
+      "invalid_threshold": "آستانه نامعتبر",
+      "duplicate_threshold_amount": "مبالغ آستانه تکراری است",
+      "too_many_thresholds": "آستانه‌ها بیش از حد است (حداکثر ۵۰)",
+      "too_many_tickets": "بلیت‌های هر آستانه بیش از حد است (حداکثر ۱۰۰۰۰)",
+      "prize_title_required": "نام جایزه را وارد کنید",
+      "invalid_prize_quantity": "تعداد جایزه از ۱ تا ۱۰۰۰ است",
+      "invalid_send_time": "زمان ارسال نامعتبر",
+      "reminder_d0_after_draw": "یادآوری روز پخش باید دست‌کم یک ساعت قبل از پخش ارسال شود",
+      "duplicate_rule": "این قانون از قبل وجود دارد",
+      "unknown_payment_method": "روش پرداخت ناشناخته",
+      "invalid_auto_freeze_minutes": "انجماد خودکار از ۰ تا ۱۰۰۸۰ دقیقه است",
+      "xlsx_unavailable": "خروجی XLSX در دسترس نیست، از CSV استفاده کنید",
+      "file_too_large": "فایل خیلی بزرگ است",
+      "unsupported_media_type": "از تصویر JPEG، PNG یا WebP استفاده کنید",
+      "media_processing_failed": "پردازش تصویر ممکن نشد",
+      "generic": "خطا: {{code}}",
+      "unknown": "مشکلی پیش آمد. دوباره تلاش کنید"
+    }
   }
 }

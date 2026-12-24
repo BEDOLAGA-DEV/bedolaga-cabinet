@@ -86,7 +86,8 @@
     "wheel": "幸运转盘",
     "menu": "菜单",
     "gift": "赠送",
-    "navigation": "导航"
+    "navigation": "导航",
+    "raffles": "抽奖"
   },
   "notifications": {
     "ticketNotifications": "工单通知",
@@ -1698,7 +1699,8 @@
       "systemErrors": "系统错误",
       "dpichecker": "DPI//CHECKER",
       "coupons": "兑换券",
-      "bulkActions": "批量操作"
+      "bulkActions": "批量操作",
+      "raffles": "抽奖"
     },
     "panel": {
       "title": "管理面板",
@@ -6728,7 +6730,8 @@
           "reachability": "可达性",
           "system_errors": "系统错误",
           "user": "用户",
-          "dpichecker": "DPI//CHECKER"
+          "dpichecker": "DPI//CHECKER",
+          "raffle": "抽奖"
         },
         "permissionActions": {
           "read": "读取",
@@ -6757,7 +6760,9 @@
           "referral": "推荐佣金",
           "execute": "执行",
           "run": "运行",
-          "send_message": "发送消息"
+          "send_message": "发送消息",
+          "draw": "主持直播",
+          "pii": "联系方式和导出"
         },
         "toggleSection": "切换所有 {{section}} 权限",
         "selectedPermissions_other": "已选择 {{count}} 个权限",
@@ -6906,7 +6911,9 @@
         "day5": "五",
         "day6": "六",
         "ipCount": "IP 数量",
-        "unsupportedDropped": "此策略包含已不再支持且未生效的条件：{{keys}}。保存时将删除它们。"
+        "unsupportedDropped": "此策略包含已不再支持且未生效的条件：{{keys}}。保存时将删除它们。",
+        "rateLimitValue": "速率限制值",
+        "perHour": "每小时操作数"
       },
       "confirm": {
         "title": "删除策略？",
@@ -8004,7 +8011,336 @@
     },
     "tariffSummary": "{{name}}（{{traffic}} GB，设备数：{{devices}}）",
     "syncUnconfirmedEmailWarning": "面板账户仅通过用户未验证的邮箱找到，可能属于他人。",
-    "syncBindAnyway": "仍然绑定"
+    "syncBindAnyway": "仍然绑定",
+    "raffles": {
+      "title": "抽奖",
+      "history": "历史",
+      "historyEmpty": "暂无已结束的抽奖",
+      "empty": "暂无抽奖",
+      "loadFailed": "无法加载数据",
+      "create": "创建抽奖",
+      "createSubmit": "创建草稿",
+      "createHint": "门槛、奖品和通知在创建草稿后设置。",
+      "saved": "已保存",
+      "published": "已发布",
+      "unpublished": "已隐藏",
+      "openLive": "打开直播面板",
+      "sections": "抽奖分区",
+      "period": "发放 {{from}} — {{to}}",
+      "listCounters": "参与者：{{participants}} · 奖券：{{tickets}}",
+      "needsRedraw_other": "{{count}} 个名额等待重抽",
+      "entries_other": "{{count}} 个号码",
+      "completed": "抽奖已结束。转入奖券：{{moved}}，作废：{{burned}}",
+      "tabs": {
+        "settings": "设置",
+        "stats": "统计",
+        "participants": "参与者",
+        "accruals": "发放记录",
+        "draw": "直播与中奖者"
+      },
+      "editTabs": {
+        "settings": "基本",
+        "thresholds": "门槛",
+        "prizes": "奖品",
+        "notifications": "通知"
+      },
+      "counters": {
+        "participants": "参与者",
+        "tickets": "奖券",
+        "late": "迟到付款",
+        "redraw": "等待重抽"
+      },
+      "actions": {
+        "publish": "发布",
+        "unpublish": "隐藏",
+        "activate": "启动",
+        "complete": "结束",
+        "cancel": "取消抽奖",
+        "freeze": "冻结并分配号码",
+        "unfreeze": "解冻"
+      },
+      "confirm": {
+        "activate": "启动抽奖？将开始发放奖券。",
+        "complete": "结束抽奖？奖券将作废或转入所选抽奖。",
+        "cancel": "取消抽奖？此操作无法撤销。",
+        "freeze": "冻结列表并分配直播号码？",
+        "unfreeze": "解冻抽奖？号码将被重置。",
+        "revoke": "撤销中奖？该奖品名额需要重抽。"
+      },
+      "form": {
+        "basics": "基本",
+        "title": "标题",
+        "description": "描述",
+        "rules": "参与规则",
+        "htmlHint": "可使用 HTML：p、b、i、a、ul/ol、h2–h4 等。",
+        "language": "文本语言",
+        "banner": "横幅",
+        "uploadBanner": "上传横幅",
+        "removeBanner": "移除横幅",
+        "streamUrl": "直播链接",
+        "dates": "日期",
+        "timezone": "抽奖时区",
+        "timezoneHint": "IANA，例如 Europe/Moscow",
+        "accrual_starts_at": "发放开始",
+        "accrual_ends_at": "发放结束",
+        "draw_at": "直播",
+        "datesInZone": "日期按 {{tz}} 时区填写",
+        "profile": "表单",
+        "profileMode": "何时需要表单",
+        "field": "字段",
+        "enabled": "启用",
+        "required": "必填",
+        "consentText": "个人数据同意文本",
+        "consentTextHint": "留空 — 使用默认文本。",
+        "carry": "转入与中奖者",
+        "carry_over_mode": "抽奖后的奖券",
+        "winner_carry_over_mode": "抽奖后的中奖奖券",
+        "carryTarget": "转入的下一期抽奖",
+        "carryTargetNone": "未选择 — 奖券作废",
+        "carryTargetHint": "草稿或进行中的抽奖。",
+        "onePrizePerUser": "每位参与者最多一个奖品",
+        "other": "其他",
+        "excludeAdmins": "排除管理员",
+        "publishNumbers": "直播后公布号码列表",
+        "autoFreeze": "直播前自动冻结",
+        "autoFreezeMinutes": "直播前多少分钟",
+        "excludedMethods": "不发放奖券的支付方式",
+        "methodsAfterCreate": "创建后显示支付方式列表。当前已排除：{{methods}}"
+      },
+      "formError": {
+        "title_required": "请至少用一种语言输入标题",
+        "dates_required": "请填写所有日期",
+        "accrual_window_invalid": "发放结束时间必须晚于开始时间",
+        "draw_before_accrual_end": "直播不能早于发放结束时间",
+        "stream_url_must_be_https": "直播链接必须以 https:// 开头",
+        "invalid_auto_freeze_minutes": "自动冻结为 0 到 10080 的整数分钟"
+      },
+      "profileMode": {
+        "none": "不需要",
+        "before_draw": "抽奖前",
+        "at_handover": "领奖时"
+      },
+      "profileModeHint": {
+        "none": "奖券立即有效，不显示表单。",
+        "before_draw": "表单不完整时奖券处于等待状态，不参与抽奖。",
+        "at_handover": "奖券立即有效；中奖者领奖时需要表单。"
+      },
+      "carryMode": {
+        "burn": "作废",
+        "carry": "转入下一期抽奖"
+      },
+      "thresholds": {
+        "hint": "每次充值按达到的最高门槛发放奖券。金额以卢布计。",
+        "empty": "没有门槛",
+        "amount": "起始金额，₽",
+        "tickets": "奖券",
+        "amountRow": "门槛 {{n}} 金额",
+        "ticketsRow": "门槛 {{n}} 奖券",
+        "remove": "删除门槛 {{n}}",
+        "add": "添加门槛",
+        "error": {
+          "invalid": "金额和奖券数必须大于零",
+          "duplicate": "该金额已存在",
+          "too_many": "最多 10000 张奖券"
+        }
+      },
+      "prizes": {
+        "empty": "没有奖品",
+        "n": "奖品 {{n}}",
+        "title": "名称",
+        "description": "描述",
+        "quantity": "数量",
+        "add": "添加奖品",
+        "remove": "删除奖品",
+        "up": "上移",
+        "down": "下移"
+      },
+      "notifications": {
+        "placeholders": "占位符：{{list}}",
+        "reminderN": "提前 {{days}} 天提醒",
+        "daysBefore": "提前 {{days}} 天",
+        "event": {
+          "tickets_accrued": "已发放奖券",
+          "reminder": "提醒",
+          "numbers_assigned": "已分配号码",
+          "winner": "致中奖者",
+          "ticket_annulled": "奖券已取消",
+          "profile_missing": "缺少表单"
+        },
+        "enabled": "启用",
+        "offset": "时间",
+        "time": "时间（抽奖时区）",
+        "text": "自定义文本",
+        "textHint": "留空 — 使用用户语言的标准文本。",
+        "test": "发送给我",
+        "testSent": "已发送",
+        "remove": "删除提醒",
+        "addReminder": "添加提醒"
+      },
+      "stats": {
+        "realPayments": "期间充值",
+        "paymentsCount_other": "{{count}} 笔付款",
+        "realPaymentsHint": "期间所有真实收款，包括低于门槛的金额，不含排除的支付方式。",
+        "awarded": "获得奖券的金额",
+        "byStatus": "按状态统计奖券",
+        "byMethod": "按支付方式",
+        "method": "方式",
+        "count": "付款数",
+        "amount": "金额",
+        "daily": "每日发放",
+        "date": "日期",
+        "awards": "发放次数"
+      },
+      "awardStatus": {
+        "active": "已计入",
+        "annulled": "已取消",
+        "late": "迟到"
+      },
+      "participants": {
+        "search": "用户 ID 或奖券代码",
+        "searchPii": "ID、奖券代码、用户名、姓或电话",
+        "find": "查找",
+        "status": "奖券状态",
+        "profile": "表单",
+        "profileAny": "表单：全部",
+        "profileYes": "有",
+        "profileNo": "无",
+        "user": "用户",
+        "amount": "计入的付款",
+        "contacts": "联系方式",
+        "noPii": "联系方式已隐藏：需要“抽奖：联系方式和导出”权限。",
+        "empty": "未找到参与者"
+      },
+      "export": {
+        "csv": "CSV：{{kind}}",
+        "kind": {
+          "participants": "参与者",
+          "tickets": "奖券",
+          "accruals": "发放记录",
+          "winners": "中奖者"
+        }
+      },
+      "accruals": {
+        "status": "状态",
+        "reason": "取消原因",
+        "payment": "付款",
+        "annul": "取消",
+        "annulConfirm": "取消此付款的奖券？",
+        "annulled": "已取消奖券：{{tickets}}，撤销中奖：{{winners}}",
+        "empty": "没有发放记录",
+        "reasons": {
+          "admin": "管理员决定",
+          "payment_refund": "付款退款",
+          "payment_disputed": "付款争议"
+        }
+      },
+      "draw": {
+        "snapshot": "冻结",
+        "notFrozen": "号码尚未分配",
+        "frozen": "已冻结。号码：{{count}}，排除参与者：{{excluded}}",
+        "unfrozen": "抽奖已解冻",
+        "liveHint": "直播面板在没有菜单的单独标签页中打开，可以展示给观众。"
+      },
+      "winners": {
+        "title": "中奖者",
+        "none": "暂无中奖者",
+        "prize": "奖品",
+        "number": "号码",
+        "handover": "发放",
+        "slot": "名额 {{n}}",
+        "needsRedraw": "需要重抽",
+        "profileMissing": "无表单",
+        "handedOverRefunded": "奖品已发放，付款已退款",
+        "revoke": "撤销中奖",
+        "status": {
+          "confirmed": "已确认",
+          "revoked": "已撤销"
+        },
+        "revokedReason": {
+          "payment_refund": "付款退款",
+          "payment_disputed": "付款争议",
+          "admin_mistake": "主持人失误",
+          "profile_deleted": "表单已删除",
+          "account_deleted": "账户已删除"
+        }
+      },
+      "handoverStatus": {
+        "pending": "等待",
+        "contacted": "已联系",
+        "handed_over": "已发放",
+        "refused": "拒绝"
+      },
+      "log": {
+        "title": "直播日志",
+        "empty": "没有记录",
+        "chainOk": "链完整",
+        "chainBroken": "链已损坏",
+        "action": {
+          "freeze": "冻结",
+          "unfreeze": "解冻",
+          "lookup": "查询",
+          "contacts_shown": "显示联系方式",
+          "profile_opened": "打开资料",
+          "winner_fixed": "确认中奖者",
+          "winner_revoked": "撤销中奖",
+          "redraw_required": "需要重抽",
+          "handover_changed": "发放状态",
+          "export": "导出",
+          "participants_contacts": "查看参与者联系方式",
+          "complete": "结束",
+          "cancel": "取消",
+          "refund_restored": "退款已撤销"
+        }
+      },
+      "live": {
+        "loadFailed": "无法加载直播面板",
+        "total_other": "{{count}} 张奖券",
+        "range": "号码：{{min}}–{{max}}",
+        "noEntries": "没有入选的奖券",
+        "notFrozen": "抽奖未冻结：号码尚未分配。",
+        "inputLabel": "奖券号码",
+        "inputPlaceholder": "输入号码",
+        "find": "查找奖券",
+        "winnerCard": "中奖者卡片",
+        "showContacts": "显示联系方式",
+        "hideContacts": "隐藏联系方式",
+        "openProfile": "打开资料",
+        "prize": "奖品",
+        "choosePrize": "选择奖品",
+        "fix": "确认中奖者",
+        "fixed": "已确认中奖者：第 {{number}} 号",
+        "prizes": "奖品",
+        "freeSlot": "空余",
+        "redraw": "重抽",
+        "numbers": "号码",
+        "hash": "校验和",
+        "desktopHint": "面板适用于电脑浏览器；在 Telegram 中联系方式窗口的打开方式不同。",
+        "contactsTitle": "中奖者联系方式",
+        "contactsHidden": "联系方式已隐藏，可以关闭此窗口。",
+        "noProfile": "参与者未填写表单",
+        "contact": "联系",
+        "preferred": "首选",
+        "result": {
+          "found": "已找到奖券",
+          "out_of_range": "号码 {{number}} 不在范围内，请选择新号码",
+          "not_a_number": "这不是号码，请输入数字",
+          "excluded": "号码 {{number}} 已退出，请选择新号码",
+          "ticket_already_won": "第 {{number}} 号奖券已中奖，请选择新号码",
+          "owner_already_won": "奖券持有人已获得奖品 — 每人一个奖品，请选择新号码",
+          "owner_deleted": "奖券持有人已删除账户，请选择新号码",
+          "not_frozen": "抽奖未冻结"
+        },
+        "fixError": {
+          "excluded": "号码已退出，请选择新号码",
+          "ticket_already_won": "该奖券已中奖，请选择新号码",
+          "owner_already_won": "每人一个奖品：奖券持有人已中奖，请选择新号码",
+          "owner_deleted": "持有人已删除账户，请选择新号码",
+          "out_of_range": "号码超出范围，请选择新号码",
+          "lookup_without_owner": "该号码没有持有人，请选择新号码",
+          "ticket_not_active": "奖券已无效，请选择新号码"
+        }
+      }
+    }
   },
   "adminUpdates": {
     "title": "更新",
@@ -10127,5 +10463,168 @@
     "discountUntil": "{{percent}}% 折扣已激活！有效期至 {{until}}",
     "prizeAutopayBlocked": "奖品未发放：您的订阅已开启自动续费。请联系客服。",
     "prizeNotCredited": "奖品未发放。请联系客服。"
+  },
+  "raffle": {
+    "title": "抽奖",
+    "empty": "目前没有抽奖",
+    "loadFailed": "无法加载抽奖",
+    "drawAt": "直播：{{date}}",
+    "timezoneNote": "您所在时区（{{browser}}）；抽奖时区 — {{raffle}}",
+    "accrualPeriod": "奖券发放时间：{{from}} 至 {{to}}",
+    "myTickets": "我的奖券",
+    "myTicketsCount_other": "{{count}} 张奖券",
+    "pendingProfileCount_other": "{{count}} 张奖券等待填写表单",
+    "description": "关于抽奖",
+    "prizes": "奖品",
+    "rules": "参与规则",
+    "stream": "观看直播",
+    "howToGet": "如何获得奖券",
+    "howToGetText": "在发放期内每次充值余额，按达到的最高门槛获得奖券。不同付款的奖券累计计算。",
+    "topUp": "充值余额",
+    "snapshot": "号码已分配",
+    "snapshotEntries_other": "抽奖共有 {{count}} 个号码。列表校验和：",
+    "status": {
+      "draft": "草稿",
+      "active": "进行中",
+      "frozen": "号码已分配",
+      "completed": "已结束",
+      "cancelled": "已取消"
+    },
+    "ticketStatus": {
+      "active": "有效",
+      "pending_profile": "等待表单",
+      "won": "已中奖",
+      "burned": "已作废",
+      "annulled": "已取消",
+      "carried": "已转入",
+      "unknown": "未知"
+    },
+    "countdown": {
+      "days": "天",
+      "hours": "时",
+      "minutes": "分",
+      "seconds": "秒",
+      "started": "直播已开始"
+    },
+    "thresholds": {
+      "amount": "充值金额",
+      "tickets": "每笔付款奖券",
+      "from": "{{amount}} 起"
+    },
+    "tickets": {
+      "number": "第 {{number}} 号",
+      "numberLater": "号码将在直播前分配",
+      "issued": "获得于 {{date}}",
+      "expires": "有效期至 {{date}}",
+      "carryOver": "转入下一期抽奖",
+      "empty": "暂无奖券"
+    },
+    "contact": {
+      "telegram": "Telegram",
+      "whatsapp": "WhatsApp",
+      "phone": "电话"
+    },
+    "profile": {
+      "title": "参与者表单",
+      "modeBeforeDraw": "只有填写完整表单的奖券才能参与抽奖。",
+      "modeAtHandover": "领奖时需要填写表单。",
+      "complete": "表单已填写 — 您已参与",
+      "missing": "缺少：{{fields}}",
+      "fields": {
+        "last_name": "姓",
+        "first_name": "名",
+        "middle_name": "父称",
+        "phone": "电话",
+        "telegram_username": "Telegram 用户名",
+        "whatsapp": "WhatsApp",
+        "preferred_contact": "联系方式偏好"
+      },
+      "placeholders": {
+        "last_name": "王",
+        "first_name": "伟",
+        "middle_name": "—",
+        "phone": "+86 138 0000 0000",
+        "telegram_username": "username",
+        "whatsapp": "+86 138 0000 0000"
+      },
+      "noPreference": "无偏好",
+      "consent": "我同意处理个人数据",
+      "consentDefault": "表单数据仅用于联系中奖者和发放奖品，只有拥有专门权限的管理员可见。",
+      "consentRequired": "需要同意处理个人数据",
+      "rules": "我接受抽奖规则",
+      "rulesRequired": "需要接受抽奖规则",
+      "save": "保存表单",
+      "saved": "表单已保存",
+      "delete": "删除表单",
+      "deleteConfirm": "删除表单并撤回同意？在需要表单的抽奖中，奖券将重新等待表单。",
+      "fieldError": {
+        "required": "必填字段",
+        "invalid": "格式无效",
+        "disabled": "此字段当前未使用",
+        "unknown_field": "未知字段",
+        "channel_disabled": "此联系方式不可用"
+      }
+    },
+    "errors": {
+      "raffle_not_found": "未找到抽奖",
+      "raffles_disabled": "抽奖已关闭",
+      "version_mismatch": "抽奖已在其他标签页中修改，已重新加载，请重新编辑",
+      "field_locked_in_status": "当前抽奖状态下无法修改此字段",
+      "accrual_start_locked": "已发放奖券，无法修改发放开始时间",
+      "date_only_forward": "进行中的抽奖日期只能向后调整",
+      "raffle_not_draft": "仅草稿可用",
+      "raffle_not_active": "抽奖未进行",
+      "raffle_not_frozen": "抽奖未冻结",
+      "raffle_cancelled": "抽奖已取消",
+      "raffle_not_cancellable": "此抽奖无法取消",
+      "raffle_has_winners": "抽奖已有中奖者",
+      "thresholds_required": "请先添加至少一个门槛",
+      "thresholds_locked": "冻结后门槛已锁定",
+      "prizes_locked": "冻结后奖品已锁定",
+      "prize_has_winners": "该奖品已有中奖者",
+      "prize_quantity_below_taken_slots": "数量少于已抽出的名额",
+      "freeze_too_early": "发放期结束后才能冻结",
+      "unfreeze_after_lookup": "无法解冻：冻结后已有查询或中奖",
+      "carry_over_target_invalid": "转入的抽奖必须是草稿或进行中",
+      "carry_over_target_self": "不能转入同一个抽奖",
+      "lookup_expired": "查询已过期，请重新查找奖券",
+      "lookup_superseded": "已进行新的查询，此号码的联系方式已关闭",
+      "lookup_without_owner": "此号码没有持有人",
+      "lookup_not_found": "未找到查询",
+      "slot_taken": "该奖品名额已被占用",
+      "no_free_slot": "该奖品已无空余名额",
+      "slot_out_of_range": "该奖品没有此名额",
+      "ticket_not_active": "奖券无效",
+      "winner_conflict": "其他标签页同时确认了中奖者",
+      "winner_not_confirmed": "中奖已被撤销",
+      "excluded": "该号码已退出抽奖",
+      "ticket_already_won": "该奖券已中奖",
+      "owner_already_won": "奖券持有人已获得奖品",
+      "owner_deleted": "奖券持有人已删除账户",
+      "out_of_range": "号码超出范围",
+      "invalid_field": "请检查表单字段",
+      "title_required": "请输入标题",
+      "accrual_window_invalid": "发放结束时间必须晚于开始时间",
+      "draw_before_accrual_end": "直播不能早于发放结束时间",
+      "invalid_timezone": "未知时区",
+      "stream_url_must_be_https": "直播链接必须以 https:// 开头",
+      "invalid_threshold": "门槛无效",
+      "duplicate_threshold_amount": "门槛金额重复",
+      "too_many_thresholds": "门槛过多（最多 50 个）",
+      "too_many_tickets": "每个门槛奖券过多（最多 10000 张）",
+      "prize_title_required": "请输入奖品名称",
+      "invalid_prize_quantity": "奖品数量为 1 到 1000",
+      "invalid_send_time": "发送时间无效",
+      "reminder_d0_after_draw": "直播当天的提醒必须至少提前一小时发送",
+      "duplicate_rule": "此规则已存在",
+      "unknown_payment_method": "未知支付方式",
+      "invalid_auto_freeze_minutes": "自动冻结为 0 到 10080 分钟",
+      "xlsx_unavailable": "无法导出 XLSX，请使用 CSV",
+      "file_too_large": "文件过大",
+      "unsupported_media_type": "请使用 JPEG、PNG 或 WebP 图片",
+      "media_processing_failed": "无法处理图片",
+      "generic": "错误：{{code}}",
+      "unknown": "出现问题，请重试"
+    }
   }
 }
