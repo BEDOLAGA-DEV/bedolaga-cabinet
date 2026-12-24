@@ -65,10 +65,24 @@ export interface ProfileFieldFlags {
 
 // --- Пользователь ---------------------------------------------------------------
 
+/** Баннер на главной: ближайший по `draw_at` опубликованный active/frozen (тот же, что `active_id`). */
+export interface RaffleBanner {
+  id: number;
+  title: string;
+  status: RaffleStatus;
+  banner_url: string | null;
+  accrual_ends_at: string;
+  draw_at: string;
+  stream_url: string | null;
+  my_tickets: TicketSummary;
+}
+
 export interface RaffleSummary {
   enabled: boolean;
   has_visible: boolean;
   active_id: number | null;
+  /** Нет у старого бэкенда — читать как `null`. */
+  banner?: RaffleBanner | null;
 }
 
 export interface RaffleListItem {
@@ -130,10 +144,24 @@ export interface UserTicketsResponse {
   snapshot_hash: string | null;
 }
 
+export interface PublishedNumber {
+  live_number: number;
+  public_code: string;
+  excluded: boolean;
+}
+
 export interface PublishedNumbersResponse {
   raffle_id: number;
   snapshot_hash: string | null;
-  items: { live_number: number; public_code: string; excluded: boolean }[];
+  items: PublishedNumber[];
+}
+
+/** Публичная страница «эфирный номер → код» (без входа). Без ПДн и внутренних id. */
+export interface PublicNumbersResponse extends PublishedNumbersResponse {
+  title: string;
+  draw_at: string;
+  completed_at: string | null;
+  total: number;
 }
 
 export interface RaffleRulesConsent {
@@ -149,6 +177,9 @@ export interface UserRaffleProfile {
   values: Partial<Record<ProfileField, string | null>>;
   exists: boolean;
   pd_consent_at: string | null;
+  /** HTML юридической страницы согласия на языке пользователя; null — текст из локали кабинета. */
+  pd_consent_text?: string | null;
+  /** `pd_consent_text` внутри — устаревшая копия верхнего поля. */
   raffles_rules: RaffleRulesConsent[];
 }
 
@@ -204,6 +235,15 @@ export const rafflesApi = {
   acceptRules: async (id: number): Promise<{ accepted_at: string }> => {
     const response = await apiClient.post<{ accepted_at: string }>(
       `/cabinet/raffles/${id}/accept-rules`,
+    );
+    return response.data;
+  },
+
+  /** Без входа (префикс в AUTH_ENDPOINTS клиента); 404 numbers_not_published, 429 rate_limited. */
+  getPublicNumbers: async (id: number, lang?: string): Promise<PublicNumbersResponse> => {
+    const response = await apiClient.get<PublicNumbersResponse>(
+      `/cabinet/raffles/public/${id}/numbers`,
+      { params: lang ? { lang } : undefined },
     );
     return response.data;
   },
@@ -278,7 +318,7 @@ export interface RaffleWriteFields {
   title_i18n?: I18nText;
   description_i18n?: I18nText;
   rules_i18n?: I18nText;
-  pd_consent_text_i18n?: I18nText;
+  // pd_consent_text_i18n удалено (схема extra='forbid' → 422): текст согласия — юридическая страница.
   banner_media_path?: string | null;
   accrual_starts_at?: string;
   accrual_ends_at?: string;
@@ -295,6 +335,10 @@ export interface RaffleWriteFields {
   exclude_admins?: boolean;
   auto_freeze_minutes_before_draw?: number | null;
   publish_numbers_after_draw?: boolean;
+  /** Автосписания провайдеров дают билеты. Меняется в draft/active. */
+  count_recurrent_payments?: boolean;
+  /** Лимит билетов на участника, 1…1 000 000; null — без лимита (в PATCH — снять лимит). */
+  max_tickets_per_user?: number | null;
 }
 
 export interface RaffleCreate extends RaffleWriteFields {
@@ -303,6 +347,21 @@ export interface RaffleCreate extends RaffleWriteFields {
   accrual_ends_at: string;
   draw_at: string;
 }
+
+export interface AccrualGap {
+  starts_at: string;
+  ends_at: string;
+}
+
+/** Тело `409 catch_up_choice_required` при обратной публикации. */
+export interface CatchUpChoiceRequired {
+  code: 'catch_up_choice_required';
+  missed_payments: number;
+  paused_from: string;
+  paused_until: string;
+}
+
+export type ExportFormat = 'csv' | 'xlsx';
 
 export interface AdminRaffleDetail {
   id: number;
@@ -313,7 +372,6 @@ export interface AdminRaffleDetail {
   title_i18n: I18nText;
   description_i18n: I18nText;
   rules_i18n: I18nText;
-  pd_consent_text_i18n: I18nText;
   banner_media_path: string | null;
   banner_url: string | null;
   accrual_starts_at: string;
@@ -331,6 +389,16 @@ export interface AdminRaffleDetail {
   exclude_admins: boolean;
   auto_freeze_minutes_before_draw: number | null;
   publish_numbers_after_draw: boolean;
+  count_recurrent_payments: boolean;
+  max_tickets_per_user: number | null;
+  /** Когда сняли с публикации; null — опубликован или ни разу не снимался. */
+  unpublished_at: string | null;
+  /** Только у снятого с публикации активного: сколько платежей окна выключения не учтено (верхняя оценка). */
+  missed_while_unpublished: number | null;
+  /** Окна [starts_at, ends_at), за которые билеты не начисляются. */
+  accrual_gaps: AccrualGap[];
+  /** false — ключи шифрования анкет не загрузились (сбой чтения БД). Ключ бот создаёт сам. */
+  pii_encryption_ready: boolean;
   frozen_at: string | null;
   frozen_by_user_id: number | null;
   snapshot_hash: string | null;
@@ -574,12 +642,29 @@ export const adminRafflesApi = {
     return response.data;
   },
 
+  /**
+   * Публикация. Без `catchUpMissed` — тело не отправляется: если за время выключения
+   * были платежи, сервер ответит `409 catch_up_choice_required`, и запрос повторяют с выбором.
+   */
+  publish: async (id: number, catchUpMissed?: boolean) => {
+    const response =
+      catchUpMissed === undefined
+        ? await apiClient.post<AdminRaffleDetail>(`${ADMIN}/${id}/publish`)
+        : await apiClient.post<AdminRaffleDetail>(`${ADMIN}/${id}/publish`, {
+            catch_up_missed: catchUpMissed,
+          });
+    return response.data;
+  },
+
   complete: async (id: number, carryOverTargetId?: number | null) => {
     const response = await apiClient.post<{
       raffle_id: number;
       status: 'completed';
       moved: number;
+      /** Всего сгорело, включая `burned_over_cap`. */
       burned: number;
+      /** Из `burned`: не влезли в лимит билетов целевого розыгрыша. Нет у старого бэкенда. */
+      burned_over_cap?: number;
     }>(`${ADMIN}/${id}/complete`, { carry_over_target_id: carryOverTargetId ?? null });
     return response.data;
   },
@@ -671,10 +756,10 @@ export const adminRafflesApi = {
     return response.data;
   },
 
-  /** Только CSV: на бэкенде нет openpyxl, `format=xlsx` отвечает 422 xlsx_unavailable. */
-  exportCsv: async (id: number, kind: ExportKind): Promise<Blob> => {
+  /** Выгрузка CSV или XLSX (право raffle:pii, журналируется). */
+  exportFile: async (id: number, kind: ExportKind, format: ExportFormat): Promise<Blob> => {
     const response = await apiClient.get(`${ADMIN}/${id}/export`, {
-      params: { kind, format: 'csv' },
+      params: { kind, format },
       responseType: 'blob',
     });
     return response.data as Blob;

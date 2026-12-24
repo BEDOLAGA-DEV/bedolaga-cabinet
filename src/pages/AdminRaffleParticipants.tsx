@@ -59,6 +59,7 @@ export default function AdminRaffleParticipants() {
             className="input"
             value={q}
             maxLength={64}
+            placeholder={pii ? t('admin.raffles.participants.searchPiiPlaceholder') : undefined}
             onChange={(e) => setQ(e.target.value)}
           />
         </label>
@@ -101,6 +102,11 @@ export default function AdminRaffleParticipants() {
           {t('admin.raffles.participants.find')}
         </button>
       </form>
+      {pii && (
+        <p className="-mt-2 text-xs text-dark-400">
+          {t('admin.raffles.participants.searchExactHint')}
+        </p>
+      )}
 
       {isLoading && (
         <SkeletonGroup className="space-y-2">

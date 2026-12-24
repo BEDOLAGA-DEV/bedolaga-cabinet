@@ -8,7 +8,12 @@ import { RaffleAdminHeader } from '@/components/raffles/admin/RaffleAdminHeader'
 import { useAdminRaffle } from '@/components/raffles/admin/useAdminRaffle';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 import { useNativeDialog } from '@/platform/hooks/useNativeDialog';
-import { formatDateTime, formatRubles, raffleErrorMessage } from '@/utils/raffle';
+import {
+  formatDateTime,
+  formatRubles,
+  isCapReachedAward,
+  raffleErrorMessage,
+} from '@/utils/raffle';
 
 const LIMIT = 50;
 type Reason = 'admin' | 'payment_refund' | 'payment_disputed';
@@ -164,6 +169,11 @@ export default function AdminRaffleAccruals() {
                   </td>
                   <td className="px-3 py-2 text-end tabular-nums text-dark-100">
                     {a.tickets_count}
+                    {isCapReachedAward(a) && (
+                      <div className="text-xs text-warning-400">
+                        {t('admin.raffles.accruals.capReached')}
+                      </div>
+                    )}
                   </td>
                   <td className="px-3 py-2 text-dark-300">
                     {t(`admin.raffles.awardStatus.${a.status}`)}

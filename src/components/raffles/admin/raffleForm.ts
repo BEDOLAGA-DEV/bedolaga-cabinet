@@ -14,7 +14,6 @@ export interface RaffleFormState {
   title_i18n: I18nText;
   description_i18n: I18nText;
   rules_i18n: I18nText;
-  pd_consent_text_i18n: I18nText;
   banner_media_path: string | null;
   accrual_starts_at: string;
   accrual_ends_at: string;
@@ -32,7 +31,12 @@ export interface RaffleFormState {
   auto_freeze_enabled: boolean;
   auto_freeze_minutes: string;
   publish_numbers_after_draw: boolean;
+  count_recurrent_payments: boolean;
+  /** Пусто — без лимита. */
+  max_tickets_per_user: string;
 }
+
+export const MAX_TICKETS_PER_USER_LIMIT = 1_000_000;
 
 export const DEFAULT_PROFILE_FIELDS: Record<ProfileField, ProfileFieldFlags> = {
   last_name: { enabled: true, required: true },
@@ -49,7 +53,6 @@ export function emptyForm(): RaffleFormState {
     title_i18n: {},
     description_i18n: {},
     rules_i18n: {},
-    pd_consent_text_i18n: {},
     banner_media_path: null,
     accrual_starts_at: '',
     accrual_ends_at: '',
@@ -67,6 +70,8 @@ export function emptyForm(): RaffleFormState {
     auto_freeze_enabled: true,
     auto_freeze_minutes: '30',
     publish_numbers_after_draw: false,
+    count_recurrent_payments: true,
+    max_tickets_per_user: '',
   };
 }
 
@@ -80,7 +85,6 @@ export function formFromDetail(d: AdminRaffleDetail): RaffleFormState {
     title_i18n: d.title_i18n ?? {},
     description_i18n: d.description_i18n ?? {},
     rules_i18n: d.rules_i18n ?? {},
-    pd_consent_text_i18n: d.pd_consent_text_i18n ?? {},
     banner_media_path: d.banner_media_path,
     accrual_starts_at: toZonedInput(d.accrual_starts_at, d.timezone),
     accrual_ends_at: toZonedInput(d.accrual_ends_at, d.timezone),
@@ -98,17 +102,21 @@ export function formFromDetail(d: AdminRaffleDetail): RaffleFormState {
     auto_freeze_enabled: d.auto_freeze_minutes_before_draw != null,
     auto_freeze_minutes: String(d.auto_freeze_minutes_before_draw ?? 30),
     publish_numbers_after_draw: d.publish_numbers_after_draw,
+    count_recurrent_payments: d.count_recurrent_payments ?? true,
+    max_tickets_per_user: d.max_tickets_per_user != null ? String(d.max_tickets_per_user) : '',
   };
 }
 
-/** Форма → поля запроса. Даты уходят без смещения: сервер читает их в TZ розыгрыша. */
+/**
+ * Форма → поля запроса. Даты уходят без смещения: сервер читает их в TZ розыгрыша.
+ * `pd_consent_text_i18n` бэкенд больше не принимает (422): текст согласия — юридическая страница.
+ */
 export function formToPayload(f: RaffleFormState): RaffleWriteFields {
   const minutes = Number(f.auto_freeze_minutes);
   return {
     title_i18n: f.title_i18n,
     description_i18n: f.description_i18n,
     rules_i18n: f.rules_i18n,
-    pd_consent_text_i18n: f.pd_consent_text_i18n,
     banner_media_path: f.banner_media_path,
     accrual_starts_at: f.accrual_starts_at,
     accrual_ends_at: f.accrual_ends_at,
@@ -126,6 +134,10 @@ export function formToPayload(f: RaffleFormState): RaffleWriteFields {
     auto_freeze_minutes_before_draw:
       f.auto_freeze_enabled && Number.isFinite(minutes) ? Math.trunc(minutes) : null,
     publish_numbers_after_draw: f.publish_numbers_after_draw,
+    count_recurrent_payments: f.count_recurrent_payments,
+    max_tickets_per_user: f.max_tickets_per_user.trim()
+      ? Math.trunc(Number(f.max_tickets_per_user.trim()))
+      : null,
   };
 }
 
@@ -135,7 +147,8 @@ export type FormError =
   | 'accrual_window_invalid'
   | 'draw_before_accrual_end'
   | 'stream_url_must_be_https'
-  | 'invalid_auto_freeze_minutes';
+  | 'invalid_auto_freeze_minutes'
+  | 'invalid_max_tickets_per_user';
 
 export function validateForm(f: RaffleFormState): FormError | null {
   if (!Object.values(f.title_i18n).some((v) => v?.trim())) return 'title_required';
@@ -147,6 +160,12 @@ export function validateForm(f: RaffleFormState): FormError | null {
   if (f.auto_freeze_enabled) {
     const m = Number(f.auto_freeze_minutes);
     if (!Number.isInteger(m) || m < 0 || m > 7 * 24 * 60) return 'invalid_auto_freeze_minutes';
+  }
+  const limit = f.max_tickets_per_user.trim();
+  if (limit) {
+    if (!/^\d+$/.test(limit)) return 'invalid_max_tickets_per_user';
+    const n = Number(limit);
+    if (n < 1 || n > MAX_TICKETS_PER_USER_LIMIT) return 'invalid_max_tickets_per_user';
   }
   return null;
 }

@@ -18,6 +18,7 @@ import SubscriptionCardExpired from '../components/dashboard/SubscriptionCardExp
 import { hasLegacySubscription } from '../utils/legacySubscription';
 import TrialOfferCard from '../components/dashboard/TrialOfferCard';
 import ReminderCards from '../components/dashboard/ReminderCards';
+import RaffleHomeBanner from '../components/dashboard/RaffleHomeBanner';
 import StatsGrid from '../components/dashboard/StatsGrid';
 import { giftApi } from '../api/gift';
 import { promoApi } from '../api/promo';
@@ -452,6 +453,9 @@ export default function Dashboard() {
         earningsRubles={referralInfo?.available_balance_rubles || 0}
         refLoading={refLoading}
       />
+
+      {/* Ближайший розыгрыш */}
+      <RaffleHomeBanner />
 
       {/* Fortune Wheel Banner */}
       {wheelConfig?.is_enabled && (

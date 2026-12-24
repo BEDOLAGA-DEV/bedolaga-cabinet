@@ -1,6 +1,7 @@
+import axios from 'axios';
 import type { TFunction } from 'i18next';
 import { getApiErrorCode, getApiErrorMessage } from './api-error';
-import type { RaffleThreshold, TicketStatus } from '../api/raffles';
+import type { CatchUpChoiceRequired, RaffleThreshold, TicketStatus } from '../api/raffles';
 
 /** Пороги и суммы розыгрыша — только рубли (копейки в API), независимо от валюты интерфейса. */
 export function formatRubles(kopeks: number): string {
@@ -209,7 +210,12 @@ export const RAFFLE_ERROR_CODES = [
   'duplicate_rule',
   'unknown_payment_method',
   'invalid_auto_freeze_minutes',
-  'xlsx_unavailable',
+  'invalid_max_tickets_per_user',
+  'raffle_unpublished',
+  'catch_up_choice_required',
+  'numbers_not_published',
+  'rate_limited',
+  'invalid_export_format',
   'file_too_large',
   'unsupported_media_type',
   'media_processing_failed',
@@ -225,6 +231,21 @@ export function raffleErrorMessage(err: unknown, t: TFunction): string {
   return getApiErrorMessage(err, t('raffle.errors.unknown'));
 }
 
+/**
+ * `409 catch_up_choice_required` при обратной публикации: сколько платежей пришло
+ * за время выключения и в каком окне. Любая другая ошибка — null.
+ */
+export function catchUpChoiceFromError(err: unknown): CatchUpChoiceRequired | null {
+  if (getApiErrorCode(err) !== 'catch_up_choice_required' || !axios.isAxiosError(err)) return null;
+  const detail = err.response?.data?.detail as Partial<CatchUpChoiceRequired> | undefined;
+  return {
+    code: 'catch_up_choice_required',
+    missed_payments: Number(detail?.missed_payments) || 0,
+    paused_from: typeof detail?.paused_from === 'string' ? detail.paused_from : '',
+    paused_until: typeof detail?.paused_until === 'string' ? detail.paused_until : '',
+  };
+}
+
 /** Ответы фиксации победителя, после которых ведущему нужно новое число. */
 export const NEW_NUMBER_CODES = new Set([
   'excluded',
@@ -238,7 +259,7 @@ export const NEW_NUMBER_CODES = new Set([
 
 // --- Форма розыгрыша в админке ------------------------------------------------------
 
-const TEXT_FIELDS = ['title_i18n', 'description_i18n', 'rules_i18n', 'pd_consent_text_i18n'];
+const TEXT_FIELDS = ['title_i18n', 'description_i18n', 'rules_i18n'];
 const LATE_EDITABLE = new Set([...TEXT_FIELDS, 'banner_media_path', 'stream_url']);
 
 /**
@@ -271,4 +292,74 @@ export function diffFields<T extends object>(initial: T, current: T): Partial<T>
     if (stable(initial[key]) !== stable(current[key])) out[key] = current[key];
   }
   return out;
+}
+
+// --- Баннер на главной ---------------------------------------------------------------
+
+/**
+ * Ключ скрытия баннера: розыгрыш + статус. Закрытый баннер активного розыгрыша
+ * вернётся, когда номера присвоят (`frozen`) — это новое событие для участника.
+ */
+export function raffleBannerDismissKey(id: number, status: string): string {
+  return `${id}:${status}`;
+}
+
+export const RAFFLE_BANNER_DISMISSED_STORAGE = 'raffle_banner_dismissed';
+/** Держим только последние ключи — список не растёт бесконечно. */
+export const RAFFLE_BANNER_DISMISSED_LIMIT = 20;
+
+// --- Публичный список номеров ---------------------------------------------------------
+
+/** Строка, от которой сервер считает `snapshot_hash`: `n:code` по возрастанию номера, через \n. */
+export function numbersHashInput(items: { live_number: number; public_code: string }[]): string {
+  return [...items]
+    .sort((a, b) => a.live_number - b.live_number)
+    .map((item) => `${item.live_number}:${item.public_code}`)
+    .join('\n');
+}
+
+/**
+ * Пересчёт контрольной суммы списка в браузере. null — проверить нельзя
+ * (нет WebCrypto: небезопасный контекст или старый WebView).
+ */
+export async function verifyNumbersHash(
+  items: { live_number: number; public_code: string }[],
+  expected: string | null | undefined,
+): Promise<boolean | null> {
+  if (!expected) return null;
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) return null;
+  try {
+    const digest = await subtle.digest(
+      'SHA-256',
+      new TextEncoder().encode(numbersHashInput(items)),
+    );
+    const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+    return hex === expected.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+// --- Завершение и лимит билетов -------------------------------------------------------
+
+/** Итог `complete`: перенесено/сгорело и отдельно — сгоревшие сверх лимита цели. */
+export function completionMessage(
+  result: { moved: number; burned: number; burned_over_cap?: number },
+  t: TFunction,
+): string {
+  const overCap = result.burned_over_cap ?? 0;
+  const base = t('admin.raffles.completed', { moved: result.moved, burned: result.burned });
+  return overCap > 0 ? `${base} ${t('admin.raffles.completedOverCap', { count: overCap })}` : base;
+}
+
+/** Начисление при исчерпанном лимите: платёж учтён (`active`, порог есть), билетов 0. */
+export function isCapReachedAward(award: {
+  status: string;
+  tickets_count: number;
+  threshold_min_kopeks: number | null;
+}): boolean {
+  return (
+    award.status === 'active' && award.tickets_count === 0 && award.threshold_min_kopeks != null
+  );
 }

@@ -7354,7 +7354,8 @@
         "offer": "条款",
         "recurrent": "定期付款",
         "rules": "规则",
-        "faq": "FAQ"
+        "faq": "FAQ",
+        "raffleConsent": "个人数据同意（抽奖）"
       },
       "displayMode": "显示",
       "displayModes": {
@@ -7383,7 +7384,11 @@
       "moveDown": "下移",
       "delete": "删除",
       "charCount": "字符数：{{count}}",
-      "botSplitEstimate": "⚠️ 机器人将分段显示，约 {{count}} 条消息"
+      "botSplitEstimate": "⚠️ 机器人将分段显示，约 {{count}} 条消息",
+      "hints": {
+        "raffle-pd-consent": "抽奖参与者表单的个人数据处理同意书。所有抽奖共用一份文本，仅在表单中显示。为空或关闭时使用默认语言的文本；若也没有，则使用个人中心的标准文本。"
+      },
+      "contentTooLong": "文本（{{language}}）超过 20 000 个字符"
     },
     "referralLevels": {
       "title": "推荐奖励等级",
@@ -8094,8 +8099,6 @@
         "field": "字段",
         "enabled": "启用",
         "required": "必填",
-        "consentText": "个人数据同意文本",
-        "consentTextHint": "留空 — 使用默认文本。",
         "carry": "转入与中奖者",
         "carry_over_mode": "抽奖后的奖券",
         "winner_carry_over_mode": "抽奖后的中奖奖券",
@@ -8109,7 +8112,16 @@
         "autoFreeze": "直播前自动冻结",
         "autoFreezeMinutes": "直播前多少分钟",
         "excludedMethods": "不发放奖券的支付方式",
-        "methodsAfterCreate": "创建后显示支付方式列表。当前已排除：{{methods}}"
+        "methodsAfterCreate": "创建后显示支付方式列表。当前已排除：{{methods}}",
+        "consentPageHint": "个人数据处理同意书文本由所有抽奖共用。",
+        "consentPageLink": "在系统页面中编辑",
+        "accrual": "奖券发放",
+        "countRecurrent": "自动扣款发放奖券",
+        "countRecurrentHint": "支付服务商的自动扣款（Platega SBP、Lava、Cashera、CisPay、HOT Pay、Tribute、YooKassa 已保存的银行卡）；订阅的首次付款始终计入",
+        "maxTicketsPerUser": "每位参与者的奖券上限",
+        "maxTicketsUnlimited": "无上限",
+        "maxTicketsPerUserHint": "留空表示无上限。范围 1 到 1 000 000。降低上限不会收回已发放的奖券。",
+        "publishNumbersHint": "抽奖结束后，“号码 → 奖券代码”列表可通过链接免登录查看。"
       },
       "formError": {
         "title_required": "请至少用一种语言输入标题",
@@ -8117,7 +8129,8 @@
         "accrual_window_invalid": "发放结束时间必须晚于开始时间",
         "draw_before_accrual_end": "直播不能早于发放结束时间",
         "stream_url_must_be_https": "直播链接必须以 https:// 开头",
-        "invalid_auto_freeze_minutes": "自动冻结为 0 到 10080 的整数分钟"
+        "invalid_auto_freeze_minutes": "自动冻结为 0 到 10080 的整数分钟",
+        "invalid_max_tickets_per_user": "奖券上限须为 1 到 1 000 000 的整数，或留空"
       },
       "profileMode": {
         "none": "不需要",
@@ -8202,7 +8215,7 @@
       },
       "participants": {
         "search": "用户 ID 或奖券代码",
-        "searchPii": "ID、奖券代码、用户名、姓或电话",
+        "searchPii": "ID、奖券代码、@用户名、电话或完整姓氏",
         "find": "查找",
         "status": "奖券状态",
         "profile": "表单",
@@ -8213,7 +8226,9 @@
         "amount": "计入的付款",
         "contacts": "联系方式",
         "noPii": "联系方式已隐藏：需要“抽奖：联系方式和导出”权限。",
-        "empty": "未找到参与者"
+        "empty": "未找到参与者",
+        "searchPiiPlaceholder": "42, K7QM-2XAB, @ivan, +79991234567, Ivanov",
+        "searchExactHint": "电话、WhatsApp 和姓氏仅支持完全匹配；电话格式不限。"
       },
       "export": {
         "csv": "CSV：{{kind}}",
@@ -8222,7 +8237,8 @@
           "tickets": "奖券",
           "accruals": "发放记录",
           "winners": "中奖者"
-        }
+        },
+        "xlsx": "XLSX：{{kind}}"
       },
       "accruals": {
         "status": "状态",
@@ -8236,14 +8252,16 @@
           "admin": "管理员决定",
           "payment_refund": "付款退款",
           "payment_disputed": "付款争议"
-        }
+        },
+        "capReached": "已达上限"
       },
       "draw": {
         "snapshot": "冻结",
         "notFrozen": "号码尚未分配",
         "frozen": "已冻结。号码：{{count}}，排除参与者：{{excluded}}",
         "unfrozen": "抽奖已解冻",
-        "liveHint": "直播面板在没有菜单的单独标签页中打开，可以展示给观众。"
+        "liveHint": "直播面板在没有菜单的单独标签页中打开，可以展示给观众。",
+        "unpublishedFreeze": "抽奖已隐藏：只有发布后才能冻结。自动冻结也会跳过它。"
       },
       "winners": {
         "title": "中奖者",
@@ -8343,7 +8361,23 @@
           "lookup_without_owner": "该号码没有持有人，请选择新号码",
           "ticket_not_active": "奖券已无效，请选择新号码"
         }
-      }
+      },
+      "catchUp": {
+        "title": "隐藏期间的付款",
+        "question_other": "抽奖隐藏期间收到了 {{count}} 笔付款。是否为其发放奖券？",
+        "window": "抽奖隐藏时间：{{from}} 至 {{to}}。",
+        "yes": "发放",
+        "no": "不发放",
+        "yesHint": "发放——下一次对账会为这些付款发放奖券。",
+        "noHint": "不发放——这段时间无论现在还是冻结时都不会发放奖券。"
+      },
+      "notices": {
+        "piiKeyTitle": "表单加密密钥加载失败",
+        "missedWhileUnpublished_other": "抽奖隐藏期间收到了 {{count}} 笔未发放奖券的付款。发布时可以决定是否为其发放。",
+        "accrualGaps": "不发放奖券的时段：",
+        "piiKeyFailed": "机器人无法从数据库读取表单密钥——参与者表单目前无法保存或打开。请检查数据库连接和机器人日志。"
+      },
+      "completedOverCap_other": "其中 {{count}} 张奖券作废：超出了下一期抽奖的奖券上限。"
     }
   },
   "adminUpdates": {
@@ -10521,7 +10555,8 @@
       "issued": "获得于 {{date}}",
       "expires": "有效期至 {{date}}",
       "carryOver": "转入下一期抽奖",
-      "empty": "暂无奖券"
+      "empty": "暂无奖券",
+      "burnedHint": "作废的奖券不参与直播抽奖：它们没有转入下一期抽奖，或者是因号码分配之后才到账的付款而发放的。"
     },
     "contact": {
       "telegram": "Telegram",
@@ -10623,12 +10658,40 @@
       "duplicate_rule": "此规则已存在",
       "unknown_payment_method": "未知支付方式",
       "invalid_auto_freeze_minutes": "自动冻结为 0 到 10080 分钟",
-      "xlsx_unavailable": "无法导出 XLSX，请使用 CSV",
       "file_too_large": "文件过大",
       "unsupported_media_type": "请使用 JPEG、PNG 或 WebP 图片",
       "media_processing_failed": "无法处理图片",
       "generic": "错误：{{code}}",
-      "unknown": "出现问题，请重试"
+      "unknown": "出现问题，请重试",
+      "invalid_max_tickets_per_user": "奖券上限须为 1 到 1 000 000 的整数，或留空",
+      "catch_up_choice_required": "请决定是否为抽奖隐藏期间收到的付款发放奖券",
+      "numbers_not_published": "号码列表未公布",
+      "rate_limited": "请求过多。请稍等一分钟后刷新页面",
+      "invalid_export_format": "未知的导出格式",
+      "raffle_unpublished": "抽奖已隐藏。请先发布（并决定如何处理遗漏的付款），再进行冻结"
+    },
+    "publicNumbers": {
+      "kicker": "抽奖号码",
+      "title": "号码列表",
+      "open": "直播号码列表",
+      "notPublished": "此抽奖的号码列表未公布。",
+      "loadFailed": "无法加载号码列表",
+      "hashOk": "校验和与列表一致",
+      "hashMismatch": "校验和与列表不一致",
+      "hashHint": "校验和为按号码升序排列的“号码:代码”各行的 SHA-256，可与直播中显示的值核对。",
+      "search": "按奖券代码或号码查找",
+      "empty": "未找到",
+      "number": "号码",
+      "code": "奖券代码",
+      "excluded": "已排除"
+    },
+    "banner": {
+      "active": "奖券发放至 {{date}} · 直播 {{draw}}",
+      "frozen": "号码已分配，直播 {{date}}",
+      "tickets_other": "您有 {{count}} 张奖券",
+      "noTickets": "充值余额即可获得奖券",
+      "noTicketsFrozen": "观看直播，关注结果",
+      "dismiss": "隐藏抽奖横幅"
     }
   }
 }

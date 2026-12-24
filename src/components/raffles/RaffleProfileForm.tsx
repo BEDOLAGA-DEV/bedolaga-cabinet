@@ -65,7 +65,9 @@ export function RaffleProfileForm({ raffleId, rulesAccepted, onSaved }: RafflePr
     [profile],
   );
   const preferredEnabled = Boolean(profile?.fields_config.preferred_contact?.enabled);
+  // Текст согласия — общая юридическая страница; старый бэкенд отдавал его только в raffles_rules.
   const consentText =
+    profile?.pd_consent_text ??
     profile?.raffles_rules.find((r) => r.raffle_id === raffleId)?.pd_consent_text ??
     profile?.raffles_rules.find((r) => r.pd_consent_text)?.pd_consent_text ??
     null;

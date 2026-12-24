@@ -7,6 +7,7 @@ import {
   BroadcastIcon,
   CalendarIcon,
   ExternalLinkIcon,
+  ListBulletIcon,
   TicketIcon,
   TrophyIcon,
   WalletIcon,
@@ -204,6 +205,14 @@ export default function RaffleDetail() {
             {t('raffle.snapshotEntries', { count: raffle.frozen_entries_count ?? 0 })}
           </p>
           <code className="block break-all text-xs text-dark-400">{raffle.snapshot_hash}</code>
+          {raffle.numbers_published && (
+            <Link
+              to={`/raffles/${raffle.id}/numbers`}
+              className="btn-secondary mt-2 w-full sm:w-auto"
+            >
+              <ListBulletIcon className="h-4 w-4" /> {t('raffle.publicNumbers.open')}
+            </Link>
+          )}
         </section>
       )}
     </div>
