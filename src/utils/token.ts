@@ -281,7 +281,8 @@ class TokenRefreshManager {
     try {
       const response = await axios.post<{ access_token?: string; refresh_token?: string }>(
         this.refreshEndpoint,
-        { refresh_token: refreshToken },
+        // `rotate`: we store the refresh token from the response, so it may be replaced.
+        { refresh_token: refreshToken, rotate: true },
         // Without an explicit timeout this inherits axios's default of 0 (no
         // timeout): on the persisted-token bootstrap path an unreachable backend
         // would hang the refresh indefinitely, pinning the app on a blank loader.

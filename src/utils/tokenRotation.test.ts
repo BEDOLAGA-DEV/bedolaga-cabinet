@@ -46,7 +46,7 @@ describe('refresh token rotation', () => {
 
     expect(post).toHaveBeenCalledWith(
       expect.any(String),
-      { refresh_token: 'old-refresh' },
+      { refresh_token: 'old-refresh', rotate: true },
       expect.any(Object),
     );
     expect(tokenStorage.getAccessToken()).toBe('new-access');
@@ -77,7 +77,7 @@ describe('refresh token rotation', () => {
 
     await expect(tokenRefreshManager.refreshAccessToken()).resolves.toBe('retry-access');
     expect(post).toHaveBeenCalledTimes(2);
-    expect(post.mock.calls[1][1]).toEqual({ refresh_token: 'other-tab-refresh' });
+    expect(post.mock.calls[1][1]).toEqual({ refresh_token: 'other-tab-refresh', rotate: true });
     expect(tokenStorage.getRefreshToken()).toBe('retry-refresh');
     expect(tokenRefreshManager.lastFailureWasRejection).toBe(false);
   });
