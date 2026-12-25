@@ -75,6 +75,8 @@ const DENSITY = 1.6;
 const GRAVITY = 1500;
 /** Удар сильнее — ком разбивается. */
 const BREAK_SPEED = 470;
+/** Просто выпущенный из руки ком переживает падение с такой скоростью. */
+const FALL_SPEED = 750;
 const ROLLING = 25;
 /** Верхние столько пикселей снега ком забирает, по остальному едет сверху. */
 const SOFT_TOP = 10;
@@ -85,6 +87,8 @@ const TOP_HEAVY = 1.2;
 const TALLEST = 3;
 const FACE_AFTER = 0.25;
 const SLUMP_SECONDS = 0.9;
+/** До такой массы ком в руке растёт, пока им водят по снегу. */
+const HELD_MOST = 700;
 /** Меньше этого в руке — просто горсть снега. */
 const HANDFUL = 20;
 
@@ -258,11 +262,16 @@ export class SnowBalls {
     const moved = Math.abs(ball.x - before.x);
 
     // Горсть в руке растёт, пока ею водят по снегу.
-    if (held && ball.mass < 230 && Math.abs(ball.y - line) < 26 + field.depth[column]) {
-      field.around(x, 22, (i) => {
-        const share = 1 - ((i - x) / 22) ** 2;
-        ball.mass += field.cut(i, field.depth[i] - 60 * dt * share, 0.4);
+    if (held && ball.mass < HELD_MOST && line - ball.y - r < 14 + field.depth[column]) {
+      const reach = 22 + r * 0.4;
+      let taken = 0;
+      field.around(x, reach, (i) => {
+        const share = 1 - ((i - x) / reach) ** 2;
+        taken += field.cut(i, field.depth[i] - 60 * dt * share, 0.4);
       });
+      // На ходу налипает и то, чего не видно, — как на катящийся ком.
+      if (field.depth[column] > 0.5) taken += moved * 1.4 * (1 - ball.mass / HELD_MOST);
+      ball.mass += taken;
     }
 
     const depth = field.depth[column];
@@ -278,7 +287,7 @@ export class SnowBalls {
     ball.grounded = true;
     ball.shelf = shelf;
     if (!held) {
-      if (ball.vy > BREAK_SPEED) {
+      if (Math.abs(ball.vx) > BREAK_SPEED || ball.vy > FALL_SPEED) {
         this.burst(ball, 0.45);
         return false;
       }

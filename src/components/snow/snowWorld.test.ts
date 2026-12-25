@@ -271,3 +271,53 @@ it('слишком тяжёлый ком оседает под своим вес
   run(1.6);
   expect(world.balls.all).toHaveLength(0);
 });
+
+describe('ком легко взять', () => {
+  it('медленно подведённая рука ком не толкает, быстрая — катит', () => {
+    const ball = place(400, 14);
+    run(0.3);
+    const { x } = ball;
+    world.point({ x: 340, y: ball.y }, true);
+    run(0.3);
+    drag([340, ball.y], [x - 8, ball.y], 80);
+    expect(Math.abs(ball.x - x)).toBeLessThan(2);
+    world.leave();
+    world.point({ x: 330, y: ball.y }, true);
+    drag([330, ball.y], [460, ball.y], 400);
+    expect(ball.x).toBeGreaterThan(x + 40);
+  });
+
+  it('берётся и чуть мимо', () => {
+    const ball = place(400, 10);
+    run(0.3);
+    expect(world.grab({ x: ball.x + 21, y: ball.y })).toBe(true);
+    expect(world.balls.held).toBe(ball);
+  });
+
+  it('нажали, пока сгребали: весь вал в руке', () => {
+    world.point({ x: 150, y: TOP - 4 }, true);
+    drag([150, TOP - 4], [185, TOP - 4], 240);
+    expect(world.balls.all).toHaveLength(0);
+    expect(world.grab({ x: 185, y: TOP - 30 })).toBe(true);
+    expect(world.balls.held?.mass).toBeGreaterThan(80);
+  });
+
+  it('горсть в руке растёт, пока ею водят по снегу', () => {
+    world.point({ x: 200, y: TOP - 4 }, true);
+    world.grab({ x: 200, y: TOP - 4 });
+    const held = world.balls.held as Ball;
+    const { mass } = held;
+    drag([200, TOP - 4], [380, TOP - 4], 300);
+    expect(held.mass).toBeGreaterThan(mass * 4);
+  });
+
+  it('выпущенный из руки ком не разбивается, брошенный с размаху — разбивается', () => {
+    const ball = place(400, 14);
+    ball.y = TOP - 170;
+    run(1);
+    expect(world.balls.all).toContain(ball);
+    ball.vx = 700;
+    run(0.1);
+    expect(world.balls.all).not.toContain(ball);
+  });
+});
