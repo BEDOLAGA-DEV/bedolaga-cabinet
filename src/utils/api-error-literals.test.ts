@@ -35,7 +35,7 @@ async function translator(language: keyof typeof resources) {
 }
 
 it('keeps unique exact purchase mappings separate from authentication mappings', () => {
-  expect(PURCHASE_ERROR_LITERAL_KEYS).toHaveLength(190);
+  expect(PURCHASE_ERROR_LITERAL_KEYS).toHaveLength(192);
   const entries = [...PURCHASE_ERROR_LITERAL_KEYS, ...AUTH_ERROR_LITERAL_KEYS];
   expect(new Set(entries.map(([literal]) => literal)).size).toBe(entries.length);
   expect(new Set(entries.map(([, key]) => key)).size).toBe(entries.length);
@@ -44,7 +44,7 @@ it('keeps unique exact purchase mappings separate from authentication mappings',
 describe.each(Object.keys(resources) as (keyof typeof resources)[])(
   'purchase API literals in %s',
   (language) => {
-    it('renders all 189 entries from real resources without changing the error', async () => {
+    it('renders every entry from real resources without changing the error', async () => {
       const i18n = await translator(language);
       for (const [literal, key] of PURCHASE_ERROR_LITERAL_KEYS) {
         expect(i18n.exists(`apiErrors.${key}`), key).toBe(true);

@@ -60,6 +60,7 @@ export const SETTINGS_TREE: SettingsTreeConfig = {
         { id: 'payments_platega', categories: ['PLATEGA'] },
         { id: 'payments_pal24', categories: ['PAL24'] },
         { id: 'payments_heleket', categories: ['HELEKET'] },
+        { id: 'payments_payred', categories: ['PAYRED'] },
         { id: 'payments_mulenpay', categories: ['MULENPAY'] },
         { id: 'payments_tribute', categories: ['TRIBUTE'] },
         { id: 'payments_wata', categories: ['WATA'] },
