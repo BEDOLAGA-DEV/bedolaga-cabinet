@@ -103,12 +103,21 @@ export default function AdminPartnerSettings() {
     e.preventDefault();
     if (!isValid) return;
     const {
+      withdrawal_min_amount_kopeks: _minAmount,
+      withdrawal_cooldown_days: _cooldown,
+      withdrawal_requisites_text: requisites,
       withdrawal_earning_hold_days: holdDays,
       withdrawal_risk_confirm_threshold: riskThreshold,
       ...rest
     } = formData;
+    // With withdrawals off their fields are neither shown nor checked, so they are not saved.
+    if (!formData.withdrawal_enabled) {
+      updateMutation.mutate(rest);
+      return;
+    }
     updateMutation.mutate({
       ...rest,
+      withdrawal_requisites_text: requisites,
       withdrawal_min_amount_kopeks: toNumber(formData.withdrawal_min_amount_kopeks, 100000),
       withdrawal_cooldown_days: toNumber(formData.withdrawal_cooldown_days, 30),
       ...(hasHoldSettings

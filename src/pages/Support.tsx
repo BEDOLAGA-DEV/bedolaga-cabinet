@@ -67,6 +67,14 @@ export default function Support() {
   );
   const [selectedTicket, setSelectedTicket] = useState<TicketDetail | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
+  const detailRef = useRef<HTMLDivElement>(null);
+  const openedTicketId = selectedTicket?.id;
+  // On narrow screens the form and the conversation sit below the ticket list.
+  useEffect(() => {
+    if (!showCreateForm && openedTicketId === undefined) return;
+    if (window.matchMedia?.('(min-width: 1024px)').matches) return;
+    detailRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  }, [showCreateForm, openedTicketId]);
   const [newTitle, setNewTitle] = useState('');
   const [newMessage, setNewMessage] = useState('');
   const [replyMessage, setReplyMessage] = useState('');
@@ -455,7 +463,7 @@ export default function Support() {
         </Card>
 
         {/* Ticket Detail / Create Form */}
-        <Card className="lg:col-span-2">
+        <Card ref={detailRef} className="scroll-mt-24 lg:col-span-2">
           {showCreateForm ? (
             <div>
               <h2 className="mb-6 text-lg font-semibold text-dark-100">

@@ -87,6 +87,10 @@ export interface GiftPurchaseStatus {
   tariff_name: string | null;
   period_days: number | null;
   warning: string | null;
+  /** Claimable values for sharing; `purchase_token` is only a short display id. */
+  gift_code?: string | null;
+  bot_claim_url?: string | null;
+  cabinet_claim_url?: string | null;
   /** `failed` because the money was returned. */
   refunded?: boolean;
 }
