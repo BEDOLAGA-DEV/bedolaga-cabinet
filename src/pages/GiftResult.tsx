@@ -11,6 +11,7 @@ import { AnimatedCheckmark } from '@/components/ui/AnimatedCheckmark';
 import { AnimatedCrossmark } from '@/components/ui/AnimatedCrossmark';
 import { cn } from '@/lib/utils';
 import { copyToClipboard } from '@/utils/clipboard';
+import { buildGiftClaimArtifacts } from '@/utils/giftShare';
 import { CheckIcon, CopyIcon, InfoIcon, ExclamationIcon, ClockIcon } from '@/components/icons';
 
 const MAX_POLL_MS = 10 * 60 * 1000; // 10 minutes
@@ -44,11 +45,11 @@ function PendingState() {
 }
 
 function CodeOnlySuccessState({
-  purchaseToken,
+  gift,
   tariffName,
   periodDays,
 }: {
-  purchaseToken: string;
+  gift: Parameters<typeof buildGiftClaimArtifacts>[0];
   tariffName: string | null;
   periodDays: number | null;
 }) {
@@ -67,14 +68,11 @@ function CodeOnlySuccessState({
   const botUsername =
     widgetConfig?.bot_username || import.meta.env.VITE_TELEGRAM_BOT_USERNAME || '';
 
-  const shortCode = purchaseToken.slice(0, 12);
-  const giftCode = `GIFT-${shortCode}`;
-  // Telegram forwards the start parameter to the bot verbatim (no URL-decoding),
-  // and "_" is a valid start-param char — so use a literal "GIFT_" prefix to
-  // match the bot's `start_parameter.startswith('GIFT_')` handler. Encoding the
-  // underscore as %5F made the bot receive "GIFT%5F…" and silently fail.
-  const botLink = botUsername ? `https://t.me/${botUsername}?start=GIFT_${shortCode}` : null;
-  const cabinetLink = `${window.location.origin}/gift?tab=activate&code=${encodeURIComponent(shortCode)}`;
+  const {
+    code: giftCode,
+    botLink,
+    cabinetLink,
+  } = buildGiftClaimArtifacts(gift, { botUsername, origin: window.location.origin });
 
   const fullMessage = [
     t('gift.shareText', 'I have a gift for you! Activate it here:'),
@@ -320,7 +318,7 @@ function PendingActivationState({
   );
 }
 
-function FailedState() {
+function FailedState({ refunded = false }: { refunded?: boolean }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
@@ -334,10 +332,12 @@ function FailedState() {
 
       <div>
         <h1 className="text-xl font-bold text-dark-50">
-          {t('gift.failedTitle', 'Something went wrong')}
+          {refunded ? t('landing.purchaseRefunded') : t('gift.failedTitle', 'Something went wrong')}
         </h1>
         <p className="mt-2 text-sm text-dark-400">
-          {t('gift.failedDesc', 'Your gift could not be processed. Please try again.')}
+          {refunded
+            ? t('apiErrors.purchaseRefunded')
+            : t('gift.failedDesc', 'Your gift could not be processed. Please try again.')}
         </p>
       </div>
 
@@ -543,7 +543,7 @@ export default function GiftResult() {
           <PollErrorState />
         ) : isClaimablePaid ? (
           <CodeOnlySuccessState
-            purchaseToken={status.purchase_token!}
+            gift={{ ...status, token: status.purchase_token! }}
             tariffName={status.tariff_name}
             periodDays={status.period_days}
           />
@@ -563,7 +563,7 @@ export default function GiftResult() {
             warning={warning}
           />
         ) : isFailed ? (
-          <FailedState />
+          <FailedState refunded={status?.refunded} />
         ) : pollTimedOut ? (
           <PollTimedOutState onRetry={handleRetryPoll} />
         ) : (

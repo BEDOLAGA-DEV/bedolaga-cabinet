@@ -2,12 +2,16 @@ import { getLocalizedApiErrorMessage } from '../utils/api-error-display';
 import { useCallback, useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
 import {
   adminLegalPagesApi,
   type FaqPageItem,
   type FaqSettingItem,
   type LegalDisplayMode,
+  type LegalDocumentItem,
+  type LegalDocumentUpdateRequest,
 } from '../api/adminLegalPages';
+import { getApiErrorCode } from '../utils/api-error';
 import { AdminBackButton } from '../components/admin';
 import { Toggle } from '../components/admin/Toggle';
 import { useHapticFeedback } from '../platform/hooks/useHaptic';
@@ -16,11 +20,12 @@ import { cn } from '../lib/utils';
 import { ChevronDownIcon, ChevronUpIcon, PlusIcon, TrashIcon } from '@/components/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 
-type LegalTab = 'privacy' | 'offer' | 'recurrent' | 'rules' | 'faq';
+const LEGAL_TABS = ['privacy', 'offer', 'recurrent', 'raffleConsent', 'rules', 'faq'] as const;
+type LegalTab = (typeof LEGAL_TABS)[number];
 
 const DISPLAY_MODES: LegalDisplayMode[] = ['bot', 'web', 'both'];
 
-type DocumentKind = 'privacy-policy' | 'public-offer' | 'recurrent-payments';
+type DocumentKind = 'privacy-policy' | 'public-offer' | 'recurrent-payments' | 'raffle-pd-consent';
 
 // Bot chunk/page size (split_telegram_text max_length): longer texts are
 // delivered by the bot in several messages / paginated pages
@@ -78,26 +83,47 @@ function ContentLengthMeta({ text, botVisible }: { text: string; botVisible: boo
   );
 }
 
+interface EditableDocument {
+  display_mode?: LegalDisplayMode;
+  display_mode_env_locked?: boolean;
+  items: LegalDocumentItem[];
+}
+
 const DOCUMENT_API: Record<
   DocumentKind,
   {
-    get: () => ReturnType<typeof adminLegalPagesApi.getPrivacyPolicy>;
-    update: (
-      data: Parameters<typeof adminLegalPagesApi.updatePrivacyPolicy>[0],
-    ) => ReturnType<typeof adminLegalPagesApi.updatePrivacyPolicy>;
+    get: () => Promise<EditableDocument>;
+    update: (data: LegalDocumentUpdateRequest) => Promise<unknown>;
+    /** Есть ли у страницы режим показа (бот/веб). У согласия на ПДн розыгрышей — нет. */
+    hasDisplayMode: boolean;
+    /** Показывается ли текст в боте (оценка числа сообщений). */
+    botVisible: boolean;
   }
 > = {
   'privacy-policy': {
     get: adminLegalPagesApi.getPrivacyPolicy,
     update: adminLegalPagesApi.updatePrivacyPolicy,
+    hasDisplayMode: true,
+    botVisible: true,
   },
   'public-offer': {
     get: adminLegalPagesApi.getPublicOffer,
     update: adminLegalPagesApi.updatePublicOffer,
+    hasDisplayMode: true,
+    botVisible: true,
   },
   'recurrent-payments': {
     get: adminLegalPagesApi.getRecurrentPayments,
     update: adminLegalPagesApi.updateRecurrentPayments,
+    hasDisplayMode: true,
+    botVisible: false,
+  },
+  // Один текст согласия для анкеты всех розыгрышей; показывается только в анкете.
+  'raffle-pd-consent': {
+    get: adminLegalPagesApi.getRafflePdConsent,
+    update: (data) => adminLegalPagesApi.updateRafflePdConsent({ items: data.items ?? [] }),
+    hasDisplayMode: false,
+    botVisible: false,
   },
 };
 
@@ -199,16 +225,17 @@ function DocumentEditor({
   const [populated, setPopulated] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
+  const config = DOCUMENT_API[kind];
   const { data, isLoading, isFetching } = useQuery({
     queryKey: ['admin', 'legal-pages', kind],
-    queryFn: () => DOCUMENT_API[kind].get(),
+    queryFn: () => config.get(),
     staleTime: 0,
     gcTime: 0,
   });
 
   useEffect(() => {
     if (!data || isFetching || populated) return;
-    setDisplayMode(data.display_mode);
+    setDisplayMode(data.display_mode ?? 'both');
     const nextContents: Record<string, string> = {};
     const nextEnabled: Record<string, boolean> = {};
     for (const item of data.items) {
@@ -226,7 +253,7 @@ function DocumentEditor({
   const isDirty =
     populated &&
     !!data &&
-    (displayMode !== data.display_mode ||
+    ((config.hasDisplayMode && displayMode !== data.display_mode) ||
       data.items.some(
         (item) =>
           (contents[item.language] ?? '') !== item.content ||
@@ -240,14 +267,16 @@ function DocumentEditor({
   const saveMutation = useMutation({
     mutationFn: () => {
       const payload = {
-        ...(data?.display_mode_env_locked ? {} : { display_mode: displayMode }),
+        ...(!config.hasDisplayMode || data?.display_mode_env_locked
+          ? {}
+          : { display_mode: displayMode }),
         items: Object.keys(contents).map((language) => ({
           language,
           content: contents[language] ?? '',
           is_enabled: enabled[language] ?? false,
         })),
       };
-      return DOCUMENT_API[kind].update(payload);
+      return config.update(payload);
     },
     onSuccess: () => {
       haptic.success();
@@ -256,6 +285,16 @@ function DocumentEditor({
     },
     onError: (err) => {
       haptic.error();
+      if (getApiErrorCode(err) === 'content_too_long') {
+        const detail = (err as { response?: { data?: { detail?: { language?: unknown } } } })
+          .response?.data?.detail;
+        setSaveError(
+          t('admin.legalPages.contentTooLong', {
+            language: typeof detail?.language === 'string' ? detail.language.toUpperCase() : '',
+          }),
+        );
+        return;
+      }
       setSaveError(
         getLocalizedApiErrorMessage(
           err,
@@ -278,11 +317,15 @@ function DocumentEditor({
 
   return (
     <div className="space-y-5">
-      <DisplayModeSelector
-        value={displayMode}
-        onChange={setDisplayMode}
-        disabled={data.display_mode_env_locked}
-      />
+      {config.hasDisplayMode ? (
+        <DisplayModeSelector
+          value={displayMode}
+          onChange={setDisplayMode}
+          disabled={data.display_mode_env_locked}
+        />
+      ) : (
+        <p className="text-sm text-dark-400">{t(`admin.legalPages.hints.${kind}`)}</p>
+      )}
       <LanguageTabs languages={languages} active={activeLang} onChange={setActiveLang} />
       <div className="flex items-center gap-3">
         <Toggle
@@ -306,7 +349,7 @@ function DocumentEditor({
         />
         <ContentLengthMeta
           text={contents[activeLang] ?? ''}
-          botVisible={kind !== 'recurrent-payments' && displayMode !== 'web'}
+          botVisible={config.botVisible && displayMode !== 'web'}
         />
       </div>
       {saveError && <p className="text-sm text-error-400">{saveError}</p>}
@@ -777,7 +820,12 @@ function FaqEditor({ onDirtyChange }: { onDirtyChange: (dirty: boolean) => void 
 export default function AdminLegalPages() {
   const { t } = useTranslation();
   const confirm = useDestructiveConfirm();
-  const [activeTab, setActiveTab] = useState<LegalTab>('privacy');
+  const [searchParams] = useSearchParams();
+  // ?tab=raffleConsent — прямая ссылка из настроек розыгрыша.
+  const requestedTab = searchParams.get('tab');
+  const [activeTab, setActiveTab] = useState<LegalTab>(
+    LEGAL_TABS.find((tab) => tab === requestedTab) ?? 'privacy',
+  );
   const [dirty, setDirty] = useState(false);
 
   const handleTabChange = async (tab: LegalTab) => {
@@ -798,7 +846,7 @@ export default function AdminLegalPages() {
       </div>
 
       <div className="flex flex-wrap gap-1">
-        {(['privacy', 'offer', 'recurrent', 'rules', 'faq'] as const).map((tab) => (
+        {LEGAL_TABS.map((tab) => (
           <button
             key={tab}
             type="button"
@@ -823,6 +871,9 @@ export default function AdminLegalPages() {
       )}
       {activeTab === 'recurrent' && (
         <DocumentEditor key="recurrent" kind="recurrent-payments" onDirtyChange={setDirty} />
+      )}
+      {activeTab === 'raffleConsent' && (
+        <DocumentEditor key="raffleConsent" kind="raffle-pd-consent" onDirtyChange={setDirty} />
       )}
       {activeTab === 'rules' && <RulesEditor onDirtyChange={setDirty} />}
       {activeTab === 'faq' && <FaqEditor onDirtyChange={setDirty} />}

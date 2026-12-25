@@ -20,6 +20,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "type-check": "tsc --noEmit",
+    "type-check:e2e": "tsc -p e2e",
+    "test:e2e": "playwright test",
     "preview": "vite preview",
     "prepare": "husky"
   },
@@ -83,6 +85,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.9",
+    "@playwright/test": "1.66.1",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/react": "^16.3.2",
     "@types/node": "^25.2.1",

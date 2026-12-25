@@ -155,6 +155,7 @@ export const API_ERROR_TEMPLATE_RULES = [
       { method: 'put', path: /^\/cabinet\/admin\/legal-pages\/faq$/ },
       { method: 'put', path: /^\/cabinet\/admin\/legal-pages\/privacy-policy$/ },
       { method: 'put', path: /^\/cabinet\/admin\/legal-pages\/public-offer$/ },
+      { method: 'put', path: /^\/cabinet\/admin\/legal-pages\/raffle-pd-consent$/ },
     ],
   },
   {
@@ -602,6 +603,15 @@ export const API_ERROR_TEMPLATE_RULES = [
     routes: [
       { method: 'post', path: /^\/cabinet\/subscription\/devices$/ },
       { method: 'post', path: /^\/cabinet\/subscription\/devices\/purchase$/ },
+    ],
+  },
+  {
+    key: 'template095',
+    pattern:
+      /^Setting '(?<param1>[A-Z0-9_]{1,128})' controls infrastructure or trust and can only be changed by an owner listed in ADMIN_IDS\/ADMIN_EMAILS\.$/,
+    routes: [
+      { method: 'put', path: /^\/cabinet\/admin\/settings\/[^/?#]+$/ },
+      { method: 'delete', path: /^\/cabinet\/admin\/settings\/[^/?#]+$/ },
     ],
   },
 ] as const;

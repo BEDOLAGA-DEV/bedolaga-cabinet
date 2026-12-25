@@ -33,6 +33,7 @@ import {
   UserIcon,
   GamepadIcon,
   ClipboardIcon,
+  TicketIcon,
   InfoIcon,
   CogIcon,
   WheelIcon,
@@ -64,6 +65,7 @@ interface AppHeaderProps {
   hasContests?: boolean;
   hasPolls?: boolean;
   giftEnabled?: boolean;
+  hasRaffles?: boolean;
 }
 
 export function AppHeader({
@@ -80,6 +82,7 @@ export function AppHeader({
   hasContests,
   hasPolls,
   giftEnabled,
+  hasRaffles,
 }: AppHeaderProps) {
   const { t } = useTranslation();
   const location = useLocation();
@@ -156,6 +159,7 @@ export function AppHeader({
     { path: '/support', label: t('nav.support'), icon: ChatIcon },
     ...(hasContests ? [{ path: '/contests', label: t('nav.contests'), icon: GamepadIcon }] : []),
     ...(hasPolls ? [{ path: '/polls', label: t('nav.polls'), icon: ClipboardIcon }] : []),
+    ...(hasRaffles ? [{ path: '/raffles', label: t('nav.raffles'), icon: TicketIcon }] : []),
     ...(wheelEnabled ? [{ path: '/wheel', label: t('nav.wheel'), icon: WheelIcon }] : []),
     ...(giftEnabled ? [{ path: '/gift', label: t('nav.gift'), icon: GiftIcon }] : []),
     { path: '/info', label: t('nav.info'), icon: InfoIcon },
@@ -168,7 +172,7 @@ export function AppHeader({
           режима задаёт .app-mobile-header в globals.css (display-mode: standalone),
           чтобы не было ни отдельного светлого блока, ни жёсткой границы. */}
       <header
-        className="glass app-mobile-header fixed left-0 right-0 top-0 z-50 shadow-lg shadow-black/10 lg:hidden"
+        className="glass app-mobile-header fixed left-0 right-0 top-0 z-[44] shadow-lg shadow-black/10 lg:hidden"
         style={{
           paddingTop: isFullscreen
             ? `${Math.max(safeAreaInset.top, contentSafeAreaInset.top) + (telegramPlatform === 'android' ? 48 : 45)}px`

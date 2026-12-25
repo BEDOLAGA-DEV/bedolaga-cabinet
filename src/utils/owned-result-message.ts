@@ -16,6 +16,11 @@ const contestKeys = new Map<string, string>([
   ['Error: invalid prize value', 'invalidPrize'],
   ['Error: subscription not found', 'prizeNoSubscription'],
   ['Error: user not found', 'prizeNoUser'],
+  [
+    'Prize not credited: autopay is enabled on your subscription. Please contact support.',
+    'prizeAutopayBlocked',
+  ],
+  ['Prize not credited. Please contact support.', 'prizeNotCredited'],
 ]);
 const syncKeys = new Map<string, string>([
   ['Sync from panel completed', 'syncFromPanel'],
@@ -31,6 +36,28 @@ const syncKeys = new Map<string, string>([
   ['No change needed', 'noChange'],
   ['Failed', 'failed'],
 ]);
+
+/**
+ * Contest result text. When the win counted but the prize was not credited,
+ * the structured prize_error decides the wording rather than the prose.
+ */
+export function localizeContestResult(
+  result: { message: string; is_winner: boolean; prize_error?: string | null },
+  t: TFunction,
+): string {
+  if (result.is_winner && result.prize_error) {
+    const prizeKey =
+      result.prize_error === 'autopay_blocked' ? 'prizeAutopayBlocked' : 'prizeNotCredited';
+    const prize = t(`apiResults.${prizeKey}`, { defaultValue: '' });
+    const won = t('apiResults.contestWon', {
+      prize,
+      defaultValue: '',
+      interpolation: { escapeValue: false, skipOnVariables: true },
+    });
+    if (typeof prize === 'string' && prize && typeof won === 'string' && won) return won;
+  }
+  return localizeOwnedResultMessage(result.message, 'contest', t);
+}
 
 /** A display formatter for known result fields. No Axios wrapping or outcome inference. */
 export function localizeOwnedResultMessage(raw: string, scope: ResultScope, t: TFunction): string {

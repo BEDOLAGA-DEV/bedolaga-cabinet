@@ -7,6 +7,11 @@ export interface WithdrawalBalanceResponse {
   referral_spent: number;
   withdrawn: number;
   pending: number;
+  /** Part of `pending` already held from the balance at creation (returned on reject/cancel). */
+  pending_held?: number;
+  /** Earnings still maturing that are in the wallet; withdrawable `earning_hold_days` after accrual. */
+  maturing_kopeks?: number;
+  earning_hold_days?: number;
   available_referral: number;
   available_total: number;
   only_referral_mode: boolean;
@@ -31,6 +36,10 @@ export interface WithdrawalItem {
   admin_comment: string | null;
   created_at: string;
   processed_at: string | null;
+  /** The amount was held from the balance when the request was created. */
+  is_amount_held?: boolean;
+  /** The hold went back to the balance (rejected or cancelled). */
+  is_hold_released?: boolean;
 }
 
 export interface WithdrawalListResponse {
@@ -61,6 +70,10 @@ export interface AdminWithdrawalItem {
   admin_comment: string | null;
   created_at: string;
   processed_at: string | null;
+  is_amount_held?: boolean;
+  is_hold_released?: boolean;
+  /** Pending request with risk_score at or above the threshold: approve needs confirm_risk. */
+  requires_risk_confirmation?: boolean;
 }
 
 export interface AdminWithdrawalListResponse {
@@ -89,6 +102,19 @@ export interface AdminWithdrawalDetailResponse {
   total_earnings_kopeks: number;
   created_at: string;
   processed_at: string | null;
+  is_amount_held?: boolean;
+  is_hold_released?: boolean;
+  requires_risk_confirmation?: boolean;
+  /** Current threshold; 0 means the check is off. */
+  risk_confirm_threshold?: number;
+}
+
+/** 409 detail of approve when the risk must be confirmed. */
+export interface RiskConfirmationRequiredDetail {
+  code: 'risk_confirmation_required';
+  message: string;
+  risk_score: number;
+  threshold: number;
 }
 
 export const withdrawalApi = {
@@ -139,8 +165,11 @@ export const withdrawalApi = {
     return response.data;
   },
 
-  approve: async (withdrawalId: number, comment?: string): Promise<void> => {
-    await apiClient.post(`/cabinet/admin/withdrawals/${withdrawalId}/approve`, { comment });
+  approve: async (withdrawalId: number, comment?: string, confirmRisk = false): Promise<void> => {
+    await apiClient.post(`/cabinet/admin/withdrawals/${withdrawalId}/approve`, {
+      comment,
+      confirm_risk: confirmRisk,
+    });
   },
 
   reject: async (withdrawalId: number, comment?: string): Promise<void> => {

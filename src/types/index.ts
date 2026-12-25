@@ -7,6 +7,8 @@ export interface User {
   last_name: string | null;
   email: string | null;
   email_verified: boolean;
+  /** Ownership of the address is confirmed (email link, Google/Discord). `email_verified` only means the address can sign in. */
+  email_proven?: boolean;
   balance_kopeks: number;
   balance_rubles: number;
   referral_code: string | null;
@@ -43,6 +45,8 @@ export interface AuthResponse {
   expires_in: number;
   user: User;
   campaign_bonus?: CampaignBonusInfo | null;
+  /** Email confirmation handed the account to the mailbox owner: the earlier password was removed. */
+  password_cleared?: boolean;
 }
 
 export interface TokenResponse {
@@ -373,6 +377,9 @@ export interface TariffsPurchaseOptions {
   has_subscription?: boolean;
   // Multi-tariff: all available tariffs already purchased
   all_tariffs_purchased?: boolean;
+  // Мультитариф: купленный тариф можно купить ещё раз копией и перейти на него
+  // сменой. Нет флага — бэкенд копий не знает, купленные тарифы прячутся.
+  tariff_copies_enabled?: boolean;
   // СБП-оформление (Platega recurrent): показывать кнопку «Оформить с
   // автооплатой СБП» рядом с покупкой с баланса
   platega_recurrent_enabled?: boolean;
@@ -490,6 +497,8 @@ export interface ReferralInfo {
   available_balance_kopeks: number;
   available_balance_rubles: number;
   withdrawn_kopeks: number;
+  /** Earnings in the wallet still maturing (not yet withdrawable). */
+  maturing_kopeks?: number;
 }
 
 export interface ReferralTerms {
@@ -652,11 +661,25 @@ export interface ReferralRewardLevels {
 }
 
 // Ticket types
+/** Attachment sent with a ticket message (request body). */
 export interface TicketMediaItem {
   type: 'photo' | 'video' | 'document';
   file_id: string;
   caption?: string | null;
   /** Signed, expiring download token (response only). */
+  token?: string | null;
+}
+
+/**
+ * Stored attachment as returned by the backend (TicketMediaItemResponse).
+ * Unlike request items, any Telegram type may come back (albums keep audio,
+ * voice, stickers…), and captions can be up to 1024 characters.
+ */
+export interface TicketMediaItemResponse {
+  type: string;
+  file_id: string;
+  caption?: string | null;
+  /** Signed, expiring download token. */
   token?: string | null;
 }
 
@@ -670,7 +693,7 @@ export interface TicketMessage {
   /** Signed, expiring download token for the legacy single media_file_id. */
   media_token?: string | null;
   media_caption: string | null;
-  media_items?: TicketMediaItem[] | null;
+  media_items?: TicketMediaItemResponse[] | null;
   created_at: string;
 }
 
@@ -820,6 +843,7 @@ export interface SavedCard {
 }
 
 export interface SavedCardsResponse {
+  topup_enabled?: boolean;
   cards: SavedCard[];
   recurrent_enabled: boolean;
 }
@@ -945,6 +969,15 @@ export interface LinkCallbackResponse {
 
 export interface ServerCompleteResponse extends LinkCallbackResponse {
   provider: string;
+  /** Nothing is linked yet: the app that started linking confirms it with this code. */
+  confirmation_required?: boolean;
+  confirmation_code?: string | null;
+  provider_email?: string | null;
+}
+
+export interface ServerConfirmResponse extends LinkCallbackResponse {
+  provider: string;
+  provider_email: string | null;
 }
 
 // Account Merge

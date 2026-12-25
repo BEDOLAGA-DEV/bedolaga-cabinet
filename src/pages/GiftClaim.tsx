@@ -5,6 +5,9 @@ import { useQuery, useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { landingApi, type GiftClaimResult } from '../api/landings';
+import { giftApi } from '../api/gift';
+import { useAuthStore } from '../store/auth';
+import { useAutoLogin, useRetainedAutoLoginToken } from '../hooks/useAutoLogin';
 
 import { copyToClipboard } from '@/utils/clipboard';
 import { Spinner } from '@/components/ui/Spinner';
@@ -12,6 +15,13 @@ import { AnimatedCheckmark } from '@/components/ui/AnimatedCheckmark';
 import { cn } from '@/lib/utils';
 import { CheckCircleIcon, CheckIcon, CopyIcon } from '@/components/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
+import { TariffChoicePrompt } from '@/components/subscription/TariffChoicePrompt';
+import {
+  tariffChoiceFromError,
+  type AccountTariffChoiceAnswer,
+  type PublicTariffChoiceAnswer,
+  type TariffChoiceSubscription,
+} from '@/utils/tariffChoice';
 
 const MAX_POLL_MS = 10 * 60 * 1000; // poll an unsettled payment for up to 10 min
 
@@ -39,7 +49,32 @@ export default function GiftClaim() {
   const [showEmail, setShowEmail] = useState(false);
   const [claimError, setClaimError] = useState<string | null>(null);
   const [result, setResult] = useState<GiftClaimResult | null>(null);
+  // Мультитариф: тариф подарка у этого аккаунта уже есть — куда активировать.
+  // Страница публичная: подписки аккаунта не показываются, только сам вопрос.
+  const [tariffChoice, setTariffChoice] = useState(false);
   const [copied, setCopied] = useState(false);
+  // The claim response carries the auto-login token once (single use, 15 minutes).
+  const autoLoginToken = useRetainedAutoLoginToken(result?.auto_login_token);
+  const autoLogin = useAutoLogin();
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [loginFailed, setLoginFailed] = useState(false);
+
+  const signInWithToken = async (value: string) => {
+    setIsLoggingIn(true);
+    setLoginFailed(false);
+    const outcome = await autoLogin(value);
+    if (outcome === 'signed-in') {
+      navigate('/', { replace: true });
+      return;
+    }
+    setIsLoggingIn(false);
+    if (outcome === 'expired') {
+      // The token was used or has expired: sign in the usual way.
+      navigate('/login');
+      return;
+    }
+    setLoginFailed(true);
+  };
 
   const {
     data: gift,
@@ -61,16 +96,19 @@ export default function GiftClaim() {
   });
 
   const claimMutation = useMutation({
-    mutationFn: () => landingApi.claimGift(token!, email.trim()),
+    mutationFn: (answer?: PublicTariffChoiceAnswer) =>
+      landingApi.claimGift(token!, email.trim(), answer),
     onSuccess: (res) => {
-      // One-click cabinet login for a fresh email account; otherwise show the link.
-      if (res.auto_login_token) {
-        navigate(`/auto-login?token=${encodeURIComponent(res.auto_login_token)}`);
-        return;
-      }
+      setTariffChoice(false);
       setResult(res);
+      // One-click cabinet login for a fresh email account; otherwise show the link.
+      if (res.auto_login_token) void signInWithToken(res.auto_login_token);
     },
     onError: (err) => {
+      if (tariffChoiceFromError(err) !== null) {
+        setTariffChoice(true);
+        return;
+      }
       setClaimError(
         getLocalizedApiErrorMessage(
           err,
@@ -80,6 +118,51 @@ export default function GiftClaim() {
       );
     },
   });
+
+  // Signed-in owner of the existing account: the gift link token is the gift code.
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const [signedInActivated, setSignedInActivated] = useState(false);
+  const [signedInError, setSignedInError] = useState<string | null>(null);
+  // Signed in, the tariff is already live: the backend lists the owner's subscriptions of it.
+  const [signedInChoice, setSignedInChoice] = useState<TariffChoiceSubscription[] | null>(null);
+  const activateSignedInMutation = useMutation({
+    mutationFn: (answer?: AccountTariffChoiceAnswer) =>
+      giftApi.activateGiftCode(token ?? '', answer),
+    onSuccess: () => {
+      setSignedInError(null);
+      setSignedInChoice(null);
+      setSignedInActivated(true);
+    },
+    onError: (err) => {
+      const choice = tariffChoiceFromError(err);
+      if (choice !== null) {
+        setSignedInError(null);
+        setSignedInChoice(choice);
+        return;
+      }
+      setSignedInError(getLocalizedApiErrorMessage(err, t('gift.activateError'), t));
+    },
+  });
+
+  const signedInChoicePrompt = signedInChoice !== null && (
+    <TariffChoicePrompt
+      subscriptions={signedInChoice}
+      busy={activateSignedInMutation.isPending}
+      onAnswer={(answer) => activateSignedInMutation.mutate(answer)}
+    />
+  );
+
+  const signedInActivateButton = (
+    <button
+      type="button"
+      className="btn-primary flex w-full items-center justify-center gap-2"
+      disabled={activateSignedInMutation.isPending}
+      onClick={() => activateSignedInMutation.mutate(undefined)}
+    >
+      {activateSignedInMutation.isPending && <Spinner className="h-4 w-4" />}
+      {t('gift.activateSignedIn')}
+    </button>
+  );
 
   const willReplace = gift?.status === 'pending_activation';
 
@@ -135,6 +218,26 @@ export default function GiftClaim() {
     );
   }
 
+  // Accepted from the signed-in session (the gift may already read as delivered).
+  if (signedInActivated) {
+    return (
+      <Shell>
+        <div className="flex flex-col items-center gap-4 py-4 text-center [overflow-wrap:anywhere]">
+          <CheckCircleIcon className="h-14 w-14 text-success-400" />
+          <h1 className="text-xl font-bold text-dark-50">{t('gift.activateSuccess')}</h1>
+          <p className="text-sm text-dark-400">{t('gift.activateSuccessDesc')}</p>
+          <button
+            type="button"
+            className="btn-primary w-full"
+            onClick={() => navigate('/', { replace: true })}
+          >
+            {t('landing.goToCabinet')}
+          </button>
+        </div>
+      </Shell>
+    );
+  }
+
   // Already activated
   if (gift.status === 'delivered' && !result) {
     return (
@@ -161,11 +264,51 @@ export default function GiftClaim() {
             {t('landing.giftClaim.failedTitle', 'Gift unavailable')}
           </h1>
           <p className="text-sm text-dark-400">
-            {t(
-              'landing.giftClaim.failedDesc',
-              'The payment for this gift did not go through, so it cannot be activated.',
-            )}
+            {gift.refunded
+              ? t('apiErrors.purchaseRefunded')
+              : t(
+                  'landing.giftClaim.failedDesc',
+                  'The payment for this gift did not go through, so it cannot be activated.',
+                )}
           </p>
+        </div>
+      </Shell>
+    );
+  }
+
+  // The email belongs to an existing account: its owner accepts the gift after signing in.
+  if (result?.account_login_required) {
+    return (
+      <Shell>
+        <div className="flex flex-col items-center gap-4 py-4 text-center [overflow-wrap:anywhere]">
+          <h1 className="text-xl font-bold text-dark-50">
+            {t('landing.accountLoginRequiredTitle')}
+          </h1>
+          <p className="text-sm text-dark-400">{t('gift.accountLoginRequired')}</p>
+          {isAuthenticated ? (
+            signedInChoicePrompt || signedInActivateButton
+          ) : (
+            <div className="flex w-full flex-col gap-3">
+              <button
+                type="button"
+                className="btn-primary w-full"
+                onClick={() => navigate('/login', { state: { from: `/buy/gift/${token}` } })}
+              >
+                {t('landing.signIn')}
+              </button>
+              {gift.bot_claim_link && (
+                <a
+                  href={gift.bot_claim_link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-secondary w-full text-center"
+                >
+                  {t('landing.openBot')}
+                </a>
+              )}
+            </div>
+          )}
+          {signedInError && <p className="text-sm text-error-400">{signedInError}</p>}
         </div>
       </Shell>
     );
@@ -184,6 +327,30 @@ export default function GiftClaim() {
           <h1 className="text-xl font-bold text-dark-50">
             {t('landing.giftClaim.successTitle', 'Gift activated!')}
           </h1>
+          {autoLoginToken && (
+            <>
+              <button
+                type="button"
+                onClick={() => void signInWithToken(autoLoginToken)}
+                disabled={isLoggingIn}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent-500 px-4 py-3 text-sm font-bold text-on-accent transition-all hover:bg-accent-400 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isLoggingIn ? (
+                  <>
+                    <Spinner className="h-4 w-4" />
+                    {t('landing.autoLoginProcessing')}
+                  </>
+                ) : (
+                  t('landing.goToCabinet')
+                )}
+              </button>
+              {loginFailed && (
+                <p role="alert" className="text-xs text-error-400">
+                  {t('landing.autoLoginFailed')}
+                </p>
+              )}
+            </>
+          )}
           {result.subscription_url && (
             <>
               <p className="text-sm text-dark-300">
@@ -280,6 +447,24 @@ export default function GiftClaim() {
           </a>
         )}
 
+        {/* Signed-in arm: the gift link token is the gift code of this account. */}
+        {isAuthenticated && (
+          <div className="flex w-full flex-col gap-2">
+            {signedInChoicePrompt || (
+              <button
+                type="button"
+                className="btn-secondary flex w-full items-center justify-center gap-2"
+                disabled={activateSignedInMutation.isPending}
+                onClick={() => activateSignedInMutation.mutate(undefined)}
+              >
+                {activateSignedInMutation.isPending && <Spinner className="h-4 w-4" />}
+                {t('gift.activateSignedIn')}
+              </button>
+            )}
+            {signedInError && <p className="text-sm text-error-400">{signedInError}</p>}
+          </div>
+        )}
+
         {/* Web/email arm */}
         {!showEmail ? (
           <button
@@ -301,15 +486,22 @@ export default function GiftClaim() {
               onChange={(e) => {
                 setEmail(e.target.value);
                 setClaimError(null);
+                setTariffChoice(false);
               }}
               placeholder="email@example.com"
               className="w-full rounded-xl border border-dark-700/50 bg-dark-800/50 px-4 py-3 text-sm text-dark-50 placeholder-dark-500 outline-none focus:border-accent-500/50 focus:ring-1 focus:ring-accent-500/25"
             />
             {claimError && <p className="text-sm text-error-400">{claimError}</p>}
+            {tariffChoice && (
+              <TariffChoicePrompt
+                busy={claimMutation.isPending}
+                onAnswer={(answer) => claimMutation.mutate(answer)}
+              />
+            )}
             <button
               type="button"
               disabled={!isValidEmail(email) || claimMutation.isPending}
-              onClick={() => claimMutation.mutate()}
+              onClick={() => claimMutation.mutate(undefined)}
               className={cn(
                 'flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold transition-all',
                 isValidEmail(email) && !claimMutation.isPending

@@ -78,6 +78,8 @@ export default function AdminTariffCreate() {
 
   // Gift visibility
   const [showInGift, setShowInGift] = useState(true);
+  // Докупка трафика из общих пакетов бота; дефолт как на бэкенде.
+  const [allowTrafficTopup, setAllowTrafficTopup] = useState(true);
   // Тариф отмечен как выгодный — выделяется в списке тарифов у клиента.
   const [isTariffHighlighted, setIsTariffHighlighted] = useState(false);
 
@@ -143,6 +145,7 @@ export default function AdminTariffCreate() {
       setTrafficTopupPackages(data.traffic_topup_packages || {});
       setTrafficResetMode(data.traffic_reset_mode || null);
       setShowInGift(data.show_in_gift ?? true);
+      setAllowTrafficTopup(data.allow_traffic_topup ?? true);
       setIsTariffHighlighted(data.is_highlighted ?? false);
       return data;
     }, []),
@@ -194,6 +197,7 @@ export default function AdminTariffCreate() {
       allowed_squads: selectedSquads,
       external_squad_uuid: selectedExternalSquad || null,
       promo_group_ids: selectedPromoGroups,
+      allow_traffic_topup: allowTrafficTopup,
       traffic_topup_enabled: trafficTopupEnabled,
       traffic_topup_packages: trafficTopupPackages,
       max_topup_traffic_gb: toNumber(maxTopupTrafficGb),
@@ -1134,6 +1138,11 @@ export default function AdminTariffCreate() {
                   labelKey: 'admin.tariffs.resetModeMonthRolling',
                   emoji: '🔄',
                 },
+                {
+                  value: 'MONTH_PAID_PERIOD',
+                  labelKey: 'admin.tariffs.resetModeMonthPaidPeriod',
+                  emoji: '💳',
+                },
                 { value: 'NO_RESET', labelKey: 'admin.tariffs.resetModeNever', emoji: '🚫' },
               ].map((option) => (
                 <button
@@ -1249,6 +1258,31 @@ export default function AdminTariffCreate() {
                 <span
                   className={`absolute top-1 h-4 w-4 rounded-full bg-white transition-transform ${
                     isTariffHighlighted ? 'left-6' : 'left-1'
+                  }`}
+                />
+              </button>
+            </div>
+            {/* Top-up from the shared bot packages (classic sales mode) */}
+            <div className="flex items-center justify-between rounded-lg bg-dark-800 p-3">
+              <div>
+                <span className="text-sm font-medium text-dark-200">
+                  {t('admin.tariffs.allowTrafficTopupLabel')}
+                </span>
+                <p className="text-xs text-dark-500">{t('admin.tariffs.allowTrafficTopupHint')}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAllowTrafficTopup(!allowTrafficTopup)}
+                role="switch"
+                aria-checked={allowTrafficTopup}
+                aria-label={t('admin.tariffs.allowTrafficTopupLabel')}
+                className={`relative h-6 w-11 rounded-full transition-colors ${
+                  allowTrafficTopup ? 'bg-accent-500' : 'bg-dark-600'
+                }`}
+              >
+                <span
+                  className={`absolute top-1 h-4 w-4 rounded-full bg-white transition-transform ${
+                    allowTrafficTopup ? 'left-6' : 'left-1'
                   }`}
                 />
               </button>

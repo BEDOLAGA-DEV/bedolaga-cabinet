@@ -1,3 +1,4 @@
+import { getLocalizedApiErrorMessage } from '../utils/api-error-display';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -67,9 +68,9 @@ function GlobalSettingsSection() {
       queryClient.invalidateQueries({ queryKey: ['admin-settings', 'CHANNEL'] });
       haptic.impact('light');
     },
-    onError: () => {
+    onError: (err: unknown) => {
       haptic.notification('error');
-      notify.error(t('common.error'));
+      notify.error(getLocalizedApiErrorMessage(err, t('common.error'), t));
     },
   });
 

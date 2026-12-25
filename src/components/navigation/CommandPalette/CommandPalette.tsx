@@ -33,6 +33,7 @@ import {
   UserIcon,
   GamepadIcon,
   ClipboardIcon,
+  TicketIcon,
   InfoIcon,
   CogIcon,
   WheelIcon,
@@ -49,6 +50,7 @@ interface CommandPaletteProps {
   referralEnabled?: boolean;
   hasContests?: boolean;
   hasPolls?: boolean;
+  hasRaffles?: boolean;
 }
 
 export function CommandPalette({
@@ -58,6 +60,7 @@ export function CommandPalette({
   referralEnabled,
   hasContests,
   hasPolls,
+  hasRaffles,
 }: CommandPaletteProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -84,6 +87,7 @@ export function CommandPalette({
     { label: t('nav.support'), icon: ChatIcon, path: '/support' },
     ...(hasContests ? [{ label: t('nav.contests'), icon: GamepadIcon, path: '/contests' }] : []),
     ...(hasPolls ? [{ label: t('nav.polls'), icon: ClipboardIcon, path: '/polls' }] : []),
+    ...(hasRaffles ? [{ label: t('nav.raffles'), icon: TicketIcon, path: '/raffles' }] : []),
     ...(wheelEnabled ? [{ label: t('nav.wheel'), icon: WheelIcon, path: '/wheel' }] : []),
     { label: t('nav.info'), icon: InfoIcon, path: '/info' },
     { label: t('nav.profile'), icon: UserIcon, path: '/profile' },
@@ -136,11 +140,13 @@ export function CommandPalette({
               <DialogPrimitive.Content asChild>
                 <motion.div
                   className={cn(
-                    'fixed left-1/2 top-[15%] z-50 w-full max-w-lg -translate-x-1/2',
+                    'fixed left-1/2 top-[15%] z-50 w-[calc(100%-2rem)] max-w-lg',
                     'overflow-hidden rounded-linear-lg border border-dark-700/50 bg-dark-900/95 backdrop-blur-linear',
                     'shadow-2xl',
                     'focus:outline-none',
                   )}
+                  // Центрирование — через motion: его inline-transform затирает классы -translate-*.
+                  style={{ x: '-50%' }}
                   variants={commandPalette}
                   initial="initial"
                   animate="animate"

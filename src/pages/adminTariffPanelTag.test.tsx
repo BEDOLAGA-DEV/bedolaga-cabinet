@@ -132,3 +132,18 @@ it('подсказка про формат тега видна на форме',
   fireEvent.click(screen.getByText(resolveRu('admin.tariffs.periodTariff') as string));
   await screen.findByText(resolveRu('admin.tariffs.panelTagDesc') as string);
 });
+
+it('режим сброса «от начала оплаченного периода» есть среди вариантов и уходит в запрос', async () => {
+  renderPage();
+  await addPeriod('30');
+  fireEvent.click(screen.getByText(resolveRu('admin.tariffs.tabExtra') as string));
+  fireEvent.click(
+    await screen.findByText(
+      new RegExp(resolveRu('admin.tariffs.resetModeMonthPaidPeriod') as string),
+    ),
+  );
+
+  const payload = await save('Базовый');
+
+  expect(payload.traffic_reset_mode).toBe('MONTH_PAID_PERIOD');
+});

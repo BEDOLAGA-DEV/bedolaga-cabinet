@@ -88,7 +88,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
 
     if (asChild) {
       return (
-        <Slot ref={ref} className={classes}>
+        <Slot ref={ref} data-snow-surface="" className={classes}>
           {children}
         </Slot>
       );
@@ -98,6 +98,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
       return (
         <motion.div
           ref={ref}
+          data-snow-surface=""
           className={classes}
           onClick={handleClick}
           whileHover={buttonHover}
@@ -111,7 +112,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
     }
 
     return (
-      <motion.div ref={ref} className={classes} {...props}>
+      <motion.div ref={ref} data-snow-surface="" className={classes} {...props}>
         {children}
       </motion.div>
     );

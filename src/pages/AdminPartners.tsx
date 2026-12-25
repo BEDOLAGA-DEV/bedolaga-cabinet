@@ -1,3 +1,4 @@
+import { usePermissionStore } from '@/store/permissions';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -21,6 +22,8 @@ import { StatCard } from '@/components/stats';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 
 export default function AdminPartners() {
+  const canManageSettings = usePermissionStore((state) => state.hasPermission('partners:settings'));
+  const canReview = usePermissionStore((state) => state.hasPermission('partners:approve'));
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { formatWithCurrency } = useCurrency();
@@ -55,13 +58,15 @@ export default function AdminPartners() {
           <h1 className="text-xl font-semibold text-dark-100">{t('admin.partners.title')}</h1>
           <p className="text-sm text-dark-400">{t('admin.partners.subtitle')}</p>
         </div>
-        <button
-          onClick={() => navigate('/admin/partners/settings')}
-          className="rounded-lg bg-dark-800 p-2 text-dark-400 transition-colors hover:bg-dark-700 hover:text-dark-200"
-          title={t('admin.partners.settings')}
-        >
-          <SettingsIcon className="h-5 w-5" />
-        </button>
+        {canManageSettings && (
+          <button
+            onClick={() => navigate('/admin/partners/settings')}
+            className="rounded-lg bg-dark-800 p-2 text-dark-400 transition-colors hover:bg-dark-700 hover:text-dark-200"
+            title={t('admin.partners.settings')}
+          >
+            <SettingsIcon className="h-5 w-5" />
+          </button>
+        )}
       </div>
 
       {/* Stats Overview */}
@@ -243,16 +248,18 @@ export default function AdminPartners() {
 
                   {/* Actions */}
                   <div className="flex gap-2">
-                    <button
-                      onClick={() =>
-                        navigate(`/admin/partners/applications/${app.id}/review`, {
-                          state: { application: app },
-                        })
-                      }
-                      className="flex-1 rounded-lg bg-accent-500/20 px-4 py-2 text-sm font-medium text-accent-400 transition-colors hover:bg-accent-500/30"
-                    >
-                      {t('admin.partners.actions.review')}
-                    </button>
+                    {canReview && (
+                      <button
+                        onClick={() =>
+                          navigate(`/admin/partners/applications/${app.id}/review`, {
+                            state: { application: app },
+                          })
+                        }
+                        className="flex-1 rounded-lg bg-accent-500/20 px-4 py-2 text-sm font-medium text-accent-400 transition-colors hover:bg-accent-500/30"
+                      >
+                        {t('admin.partners.actions.review')}
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}

@@ -41,4 +41,9 @@ export const AUTH_ERROR_LITERAL_KEYS: ReadonlyArray<readonly [string, string]> =
   ['Failed to exchange authorization code', 'auth039'],
   ['Failed to fetch user information from provider', 'auth040'],
   ['OAuth state was initiated for account linking, not login', 'auth041'],
+  ['Administrator accounts cannot sign in via a bot link. Please sign in via Telegram.', 'auth042'],
+  ['This email address cannot be used for a purchase', 'auth043'],
+  ['This email address cannot be used to receive a gift', 'auth044'],
+  ['Linking is temporarily unavailable', 'auth045'],
+  ['Invalid or expired link confirmation', 'auth046'],
 ];

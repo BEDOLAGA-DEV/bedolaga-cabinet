@@ -155,6 +155,7 @@ export default function Balance() {
         'trial_subscription_exists',
         'trial_provisioning_failed',
         'user_not_found',
+        'too_many_attempts',
         'server_error',
       ];
       const errorKey = code && knownErrorKeys.includes(code) ? code : 'server_error';

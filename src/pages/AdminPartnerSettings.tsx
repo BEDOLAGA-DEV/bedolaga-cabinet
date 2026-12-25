@@ -35,6 +35,8 @@ export default function AdminPartnerSettings() {
     withdrawal_min_amount_kopeks: NumberOrEmpty;
     withdrawal_cooldown_days: NumberOrEmpty;
     withdrawal_requisites_text: string;
+    withdrawal_earning_hold_days: NumberOrEmpty;
+    withdrawal_risk_confirm_threshold: NumberOrEmpty;
   }>({
     referral_program_enabled: true,
     partner_section_visible: true,
@@ -42,7 +44,13 @@ export default function AdminPartnerSettings() {
     withdrawal_min_amount_kopeks: 100000,
     withdrawal_cooldown_days: 30,
     withdrawal_requisites_text: '',
+    withdrawal_earning_hold_days: 0,
+    withdrawal_risk_confirm_threshold: 70,
   });
+  // Older backends do not have these fields: then the inputs are hidden and not sent.
+  const hasHoldSettings =
+    settings?.withdrawal_earning_hold_days !== undefined &&
+    settings?.withdrawal_risk_confirm_threshold !== undefined;
 
   useEffect(() => {
     if (settings) {
@@ -53,6 +61,8 @@ export default function AdminPartnerSettings() {
         withdrawal_min_amount_kopeks: settings.withdrawal_min_amount_kopeks,
         withdrawal_cooldown_days: settings.withdrawal_cooldown_days,
         withdrawal_requisites_text: settings.withdrawal_requisites_text,
+        withdrawal_earning_hold_days: settings.withdrawal_earning_hold_days ?? 0,
+        withdrawal_risk_confirm_threshold: settings.withdrawal_risk_confirm_threshold ?? 70,
       });
     }
   }, [settings]);
@@ -75,15 +85,47 @@ export default function AdminPartnerSettings() {
     formData.withdrawal_cooldown_days !== '' &&
     formData.withdrawal_cooldown_days >= 0 &&
     formData.withdrawal_cooldown_days <= 365;
-  const isValid = !formData.withdrawal_enabled || (isMinAmountValid && isCooldownValid);
+  const isHoldDaysValid =
+    formData.withdrawal_earning_hold_days !== '' &&
+    formData.withdrawal_earning_hold_days >= 0 &&
+    formData.withdrawal_earning_hold_days <= 365;
+  const isRiskThresholdValid =
+    formData.withdrawal_risk_confirm_threshold !== '' &&
+    formData.withdrawal_risk_confirm_threshold >= 0 &&
+    formData.withdrawal_risk_confirm_threshold <= 100;
+  const isValid =
+    !formData.withdrawal_enabled ||
+    (isMinAmountValid &&
+      isCooldownValid &&
+      (!hasHoldSettings || (isHoldDaysValid && isRiskThresholdValid)));
 
   const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault();
     if (!isValid) return;
+    const {
+      withdrawal_min_amount_kopeks: _minAmount,
+      withdrawal_cooldown_days: _cooldown,
+      withdrawal_requisites_text: requisites,
+      withdrawal_earning_hold_days: holdDays,
+      withdrawal_risk_confirm_threshold: riskThreshold,
+      ...rest
+    } = formData;
+    // With withdrawals off their fields are neither shown nor checked, so they are not saved.
+    if (!formData.withdrawal_enabled) {
+      updateMutation.mutate(rest);
+      return;
+    }
     updateMutation.mutate({
-      ...formData,
+      ...rest,
+      withdrawal_requisites_text: requisites,
       withdrawal_min_amount_kopeks: toNumber(formData.withdrawal_min_amount_kopeks, 100000),
       withdrawal_cooldown_days: toNumber(formData.withdrawal_cooldown_days, 30),
+      ...(hasHoldSettings
+        ? {
+            withdrawal_earning_hold_days: toNumber(holdDays, 0),
+            withdrawal_risk_confirm_threshold: toNumber(riskThreshold, 70),
+          }
+        : {}),
     });
   };
 
@@ -281,6 +323,73 @@ export default function AdminPartnerSettings() {
               {t('admin.partners.settingsFields.cooldownDaysDesc')}
             </p>
           </div>
+
+          {hasHoldSettings && (
+            <div className="mb-4">
+              <label
+                htmlFor="ps-earningHoldDays"
+                className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-dark-300"
+              >
+                {t('admin.partners.settingsFields.earningHoldDays')}
+                {envLocked.has('withdrawal_earning_hold_days') && <EnvLockedBadge />}
+              </label>
+              <input
+                id="ps-earningHoldDays"
+                type="number"
+                min={0}
+                max={365}
+                value={formData.withdrawal_earning_hold_days}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val === '')
+                    return setFormData({ ...formData, withdrawal_earning_hold_days: '' });
+                  const num = parseInt(val);
+                  if (!isNaN(num)) setFormData({ ...formData, withdrawal_earning_hold_days: num });
+                }}
+                className="input"
+                disabled={
+                  !formData.withdrawal_enabled || envLocked.has('withdrawal_earning_hold_days')
+                }
+              />
+              <p className="mt-1 text-xs text-dark-500">
+                {t('admin.partners.settingsFields.earningHoldDaysDesc')}
+              </p>
+            </div>
+          )}
+
+          {hasHoldSettings && (
+            <div className="mb-4">
+              <label
+                htmlFor="ps-riskConfirmThreshold"
+                className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-dark-300"
+              >
+                {t('admin.partners.settingsFields.riskConfirmThreshold')}
+                {envLocked.has('withdrawal_risk_confirm_threshold') && <EnvLockedBadge />}
+              </label>
+              <input
+                id="ps-riskConfirmThreshold"
+                type="number"
+                min={0}
+                max={365}
+                value={formData.withdrawal_risk_confirm_threshold}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val === '')
+                    return setFormData({ ...formData, withdrawal_risk_confirm_threshold: '' });
+                  const num = parseInt(val);
+                  if (!isNaN(num))
+                    setFormData({ ...formData, withdrawal_risk_confirm_threshold: num });
+                }}
+                className="input"
+                disabled={
+                  !formData.withdrawal_enabled || envLocked.has('withdrawal_risk_confirm_threshold')
+                }
+              />
+              <p className="mt-1 text-xs text-dark-500">
+                {t('admin.partners.settingsFields.riskConfirmThresholdDesc')}
+              </p>
+            </div>
+          )}
 
           {/* Requisites Text */}
           <div>

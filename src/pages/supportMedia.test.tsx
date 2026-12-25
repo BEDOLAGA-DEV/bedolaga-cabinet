@@ -91,3 +91,21 @@ it.each(['create', 'reply'])('preserves mixed image and video types on %s', asyn
   );
   expect(input.accept).toContain('video/mp4');
 });
+
+it('on a phone shows the new ticket form that opens below the list', async () => {
+  const scroll = vi.fn();
+  Element.prototype.scrollIntoView = scroll;
+  render(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <Support />
+    </QueryClientProvider>,
+  );
+  const open = await screen.findByRole('button', { name: 'support.newTicket' });
+  expect(scroll).not.toHaveBeenCalled();
+  fireEvent.click(open);
+  await waitFor(() => expect(scroll).toHaveBeenCalledTimes(1));
+  const card = scroll.mock.contexts[0] as Element;
+  expect(card.contains(screen.getByLabelText('support.subject'))).toBe(true);
+});

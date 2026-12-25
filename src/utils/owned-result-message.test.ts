@@ -1,6 +1,6 @@
 import { createInstance } from 'i18next';
 import { expect, it } from 'vitest';
-import { localizeOwnedResultMessage } from './owned-result-message';
+import { localizeContestResult, localizeOwnedResultMessage } from './owned-result-message';
 it('localizes owned contest prose while keeping a custom prize name verbatim', async () => {
   const i18n = createInstance();
   await i18n.init({
@@ -70,6 +70,12 @@ it.each(Object.keys(resources) as (keyof typeof resources)[])(
       ['Error: subscription not found', 'prizeNoSubscription', {}],
       ['Error: user not found', 'prizeNoUser', {}],
       ["Prize type 'custom <Prize>' not supported", 'prizeUnsupported', { type: 'custom <Prize>' }],
+      [
+        'Prize not credited: autopay is enabled on your subscription. Please contact support.',
+        'prizeAutopayBlocked',
+        {},
+      ],
+      ['Prize not credited. Please contact support.', 'prizeNotCredited', {}],
     ] as const;
     for (const [prize, key, params] of prizeCases) {
       expect(i18n.exists(`apiResults.${key}`)).toBe(true);
@@ -129,3 +135,29 @@ it('preserves the full original success message when translations are absent', a
   const raw = '🎉 Congratulations! You won! Balance increased by 12.5';
   expect(localizeOwnedResultMessage(raw, 'contest', i18n.t)).toBe(raw);
 });
+
+it.each(Object.keys(resources) as (keyof typeof resources)[])(
+  'words an uncredited contest prize by prize_error in %s',
+  async (language) => {
+    const i18n = createInstance();
+    await i18n.init({
+      lng: language,
+      fallbackLng: false,
+      resources: { [language]: { translation: resources[language] } },
+      interpolation: { escapeValue: false },
+    });
+    const won = (key: string) =>
+      i18n.t('apiResults.contestWon', { prize: i18n.t(`apiResults.${key}`) });
+    const message = '🎉 Congratulations! You won! Prize not credited. Please contact support.';
+    expect(
+      localizeContestResult({ is_winner: true, message, prize_error: 'autopay_blocked' }, i18n.t),
+    ).toBe(won('prizeAutopayBlocked'));
+    for (const reason of ['no_subscription', 'no_user', 'invalid_value', 'unsupported', 'failed'])
+      expect(localizeContestResult({ is_winner: true, message, prize_error: reason }, i18n.t)).toBe(
+        won('prizeNotCredited'),
+      );
+    expect(
+      localizeContestResult({ is_winner: false, message: 'Try again next round' }, i18n.t),
+    ).toBe(i18n.t('apiResults.tryNextRound'));
+  },
+);

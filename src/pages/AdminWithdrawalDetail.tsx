@@ -1,3 +1,4 @@
+import { usePermissionStore } from '@/store/permissions';
 import { useParams, useNavigate } from 'react-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -5,7 +6,14 @@ import { withdrawalApi } from '../api/withdrawals';
 import { AdminBackButton } from '../components/admin';
 import { WarningIcon } from '@/components/icons';
 import { useCurrency } from '../hooks/useCurrency';
-import { parseRiskAnalysis } from '../utils/withdrawalRisk';
+import {
+  getRiskConfirmationRequired,
+  parseRiskAnalysis,
+  withdrawalHoldState,
+} from '../utils/withdrawalRisk';
+import { getLocalizedApiErrorMessage } from '../utils/api-error-display';
+import { useNativeDialog } from '@/platform';
+import { useState } from 'react';
 import { PageSkeleton, Skeleton } from '@/components/ui/skeleton';
 import {
   formatDate,
@@ -15,11 +23,15 @@ import {
 } from '../utils/withdrawalUtils';
 
 export default function AdminWithdrawalDetail() {
+  const canApprove = usePermissionStore((state) => state.hasPermission('withdrawals:approve'));
+  const canReject = usePermissionStore((state) => state.hasPermission('withdrawals:reject'));
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { formatWithCurrency } = useCurrency();
+  const { confirm } = useNativeDialog();
+  const [approveError, setApproveError] = useState<string | null>(null);
 
   // Fetch detail
   const {
@@ -33,13 +45,43 @@ export default function AdminWithdrawalDetail() {
   });
 
   // Mutations
+  const refreshWithdrawal = () => {
+    queryClient.invalidateQueries({ queryKey: ['admin-withdrawal-detail', id] });
+    queryClient.invalidateQueries({ queryKey: ['admin-withdrawals'] });
+  };
+
+  const confirmRisk = (riskScore: number, threshold: number) =>
+    confirm(t('admin.withdrawals.detail.riskConfirm', { score: riskScore, threshold }));
+
   const approveMutation = useMutation({
-    mutationFn: () => withdrawalApi.approve(Number(id)),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-withdrawal-detail', id] });
-      queryClient.invalidateQueries({ queryKey: ['admin-withdrawals'] });
+    mutationFn: (confirmRiskFlag: boolean) =>
+      withdrawalApi.approve(Number(id), undefined, confirmRiskFlag),
+    onSuccess: refreshWithdrawal,
+    onError: async (err, confirmRiskFlag) => {
+      // The threshold may have changed or the card is stale: ask now and repeat.
+      const risk = getRiskConfirmationRequired(err);
+      if (risk && !confirmRiskFlag) {
+        refreshWithdrawal();
+        if (await confirmRisk(risk.riskScore, risk.threshold)) approveMutation.mutate(true);
+        return;
+      }
+      setApproveError(getLocalizedApiErrorMessage(err, t('common.error'), t));
+      // «Заявка уже обработана» and similar: the card is out of date.
+      refreshWithdrawal();
     },
   });
+
+  const handleApprove = async () => {
+    if (!detail) return;
+    setApproveError(null);
+    if (detail.requires_risk_confirmation) {
+      const ok = await confirmRisk(detail.risk_score, detail.risk_confirm_threshold ?? 0);
+      if (!ok) return;
+      approveMutation.mutate(true);
+      return;
+    }
+    approveMutation.mutate(false);
+  };
 
   const completeMutation = useMutation({
     mutationFn: () => withdrawalApi.complete(Number(id)),
@@ -126,6 +168,17 @@ export default function AdminWithdrawalDetail() {
               {formatWithCurrency(detail.amount_kopeks / 100, 0)}
             </div>
           </div>
+          {withdrawalHoldState(detail) === 'held' && (
+            <div className="mb-3 rounded-lg border border-warning-500/30 bg-warning-500/10 p-3 text-sm text-warning-400">
+              <div className="font-medium">{t('admin.withdrawals.hold.held')}</div>
+              <div className="mt-1 text-dark-300">{t('admin.withdrawals.hold.heldHint')}</div>
+            </div>
+          )}
+          {withdrawalHoldState(detail) === 'legacy' && (
+            <div className="mb-3 rounded-lg bg-dark-700/50 p-3 text-sm text-dark-300">
+              {t('admin.withdrawals.hold.legacy')}
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <div className="rounded-lg bg-dark-700/50 p-3">
               <div className="mb-1 text-sm text-dark-400">
@@ -304,35 +357,45 @@ export default function AdminWithdrawalDetail() {
         )}
 
         {/* Action Buttons */}
-        {detail.status === 'pending' && (
+        {detail.status === 'pending' && (canApprove || canReject) && (
           <div className="flex gap-3">
-            <button
-              onClick={() => approveMutation.mutate()}
-              disabled={approveMutation.isPending}
-              className="flex-1 rounded-lg bg-success-500 px-4 py-3 font-medium text-white transition-colors hover:bg-success-600 disabled:opacity-50"
-            >
-              {approveMutation.isPending
-                ? t('admin.withdrawals.detail.approving')
-                : t('admin.withdrawals.detail.approve')}
-            </button>
-            <button
-              onClick={() =>
-                navigate(`/admin/withdrawals/${id}/reject`, {
-                  state: {
-                    amountKopeks: detail.amount_kopeks,
-                    username: detail.username,
-                    firstName: detail.first_name,
-                  },
-                })
-              }
-              className="flex-1 rounded-lg bg-error-500 px-4 py-3 font-medium text-white transition-colors hover:bg-error-600"
-            >
-              {t('admin.withdrawals.detail.reject')}
-            </button>
+            {canApprove && (
+              <button
+                onClick={() => void handleApprove()}
+                disabled={approveMutation.isPending}
+                className="flex-1 rounded-lg bg-success-500 px-4 py-3 font-medium text-white transition-colors hover:bg-success-600 disabled:opacity-50"
+              >
+                {approveMutation.isPending
+                  ? t('admin.withdrawals.detail.approving')
+                  : t('admin.withdrawals.detail.approve')}
+              </button>
+            )}
+            {canReject && (
+              <button
+                onClick={() =>
+                  navigate(`/admin/withdrawals/${id}/reject`, {
+                    state: {
+                      amountKopeks: detail.amount_kopeks,
+                      username: detail.username,
+                      firstName: detail.first_name,
+                    },
+                  })
+                }
+                className="flex-1 rounded-lg bg-error-500 px-4 py-3 font-medium text-white transition-colors hover:bg-error-600"
+              >
+                {t('admin.withdrawals.detail.reject')}
+              </button>
+            )}
           </div>
         )}
 
-        {detail.status === 'approved' && (
+        {approveError && (
+          <p role="alert" className="text-sm text-error-400 [overflow-wrap:anywhere]">
+            {approveError}
+          </p>
+        )}
+
+        {detail.status === 'approved' && canApprove && (
           <div>
             <button
               onClick={() => completeMutation.mutate()}

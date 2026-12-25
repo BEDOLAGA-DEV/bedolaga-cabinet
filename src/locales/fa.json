@@ -91,7 +91,8 @@
     "wheel": "چرخ شانس",
     "menu": "منو",
     "gift": "هدیه",
-    "navigation": "ناوبری"
+    "navigation": "ناوبری",
+    "raffles": "قرعه‌کشی"
   },
   "notifications": {
     "ticketNotifications": "اعلان‌های تیکت",
@@ -165,6 +166,23 @@
       "cancelledMessage": "پرداخت خودکار SBP غیرفعال شده است",
       "activatedTitle": "پرداخت خودکار SBP متصل شد",
       "activatedMessage": "پرداخت خودکار SBP با موفقیت متصل شد"
+    },
+    "providerRecurring": {
+      "activatedTitle": "پرداخت خودکار {{provider}} متصل شد",
+      "activatedMessage": "پرداخت خودکار {{provider}} با موفقیت متصل شد",
+      "confirmedTitle": "پرداخت {{provider}} تأیید شد",
+      "confirmedMessage": "مبلغ {{amount}} {{currency}} با موفقیت برداشت شد",
+      "failedTitle": "پرداخت {{provider}} ناموفق بود",
+      "failedMessage": "برداشت پرداخت خودکار {{provider}} ناموفق بود",
+      "pastDueTitle": "پرداخت {{provider}} معوق است",
+      "pastDueMessage": "پرداخت خودکار {{provider}} شما معوق است. لطفاً روش پرداخت را بررسی کنید.",
+      "cancelledTitle": "پرداخت خودکار {{provider}} غیرفعال شد",
+      "cancelledMessage": "پرداخت خودکار {{provider}} غیرفعال شده است"
+    },
+    "payhotRecurring": {
+      "chargedTitle": "پرداخت خودکار PayHot انجام شد",
+      "chargedMessage": "پرداخت خودکار PayHot دریافت شد",
+      "chargedAmountMessage": "مبلغ {{amount}} {{currency}} با موفقیت برداشت شد"
     },
     "account": {
       "bannedTitle": "حساب مسدود شد",
@@ -293,7 +311,9 @@
     "continueWithDiscord": "ادامه با Discord",
     "continueWithVk": "ادامه با VK",
     "oauthError": "مجوز رد شد یا ناموفق بود",
-    "oauthExpired": "نشست OAuth منقضی شده است. لطفاً دوباره امتحان کنید."
+    "oauthExpired": "نشست OAuth منقضی شده است. لطفاً دوباره امتحان کنید.",
+    "emailConfirmedSetPassword": "ایمیل تأیید شد. رمز عبور قبلی دیگر کار نمی‌کند؛ از «فراموشی رمز عبور» رمز جدید تعیین کنید.",
+    "passwordResetSessionsClosed": "رمز عبور تغییر کرد. همهٔ ورودهای حساب بسته شد؛ در همهٔ دستگاه‌ها دوباره وارد شوید."
   },
   "emailVerification": {
     "title": "تایید ایمیل",
@@ -303,7 +323,8 @@
     "successMessage": "ایمیل شما با موفقیت تایید شد. اکنون می‌توانید با ایمیل و رمز عبور وارد شوید.",
     "redirecting": "در حال انتقال به داشبورد...",
     "failed": "تایید ناموفق",
-    "goToLogin": "رفتن به صفحه ورود"
+    "goToLogin": "رفتن به صفحه ورود",
+    "signInAgain": "ورود با تلگرام یا شبکهٔ اجتماعی"
   },
   "dashboard": {
     "title": "داشبورد",
@@ -386,6 +407,19 @@
     "daysRemaining": "روزهای باقی‌مانده"
   },
   "subscription": {
+    "copies": {
+      "title": "شما هم‌اکنون {{name}} را دارید",
+      "description": "اشتراک فعلی را تمدید کنید یا یکی دیگر بخرید — هر اشتراک دستگاه‌ها، ترافیک و لینک اتصال خودش را دارد.",
+      "renewUntil": "تمدید: تا {{date}}",
+      "renew": "تمدید",
+      "buyAnother": "خرید یکی دیگر",
+      "choose": "تمدید یا خرید بیشتر",
+      "owned": "دارید",
+      "activationQuestion": "شما هم‌اکنون این تعرفه را دارید. روزها به اشتراک فعلی اضافه شود یا به‌صورت اشتراکی جداگانه با دستگاه‌ها، ترافیک و لینک خودش فعال شود؟",
+      "addToExisting": "افزودن به اشتراک موجود",
+      "addToUntil": "افزودن به اشتراک: تا {{date}}",
+      "separate": "به‌صورت اشتراک جداگانه"
+    },
     "accounting": {
       "label": "ترافیک در دسترس",
       "available": "مجموع باقی‌مانده",
@@ -425,7 +459,8 @@
       "DAY": "بازنشانی روزانه",
       "WEEK": "بازنشانی هفتگی",
       "MONTH": "بازنشانی ماهانه",
-      "MONTH_ROLLING": "بازنشانی هر ۳۰ روز"
+      "MONTH_ROLLING": "بازنشانی هر ۳۰ روز",
+      "MONTH_PAID_PERIOD": "بازنشانی ماهانه از آغاز دورهٔ پرداخت‌شده"
     },
     "traffic": "ترافیک",
     "unlimited": "نامحدود",
@@ -637,7 +672,13 @@
       "confirm": "تأیید تغییر طرح",
       "preview": "پیش‌نمایش",
       "notEnoughBalance": "موجودی ناکافی",
-      "switched": "تعرفه تغییر کرد"
+      "switched": "تعرفه تغییر کرد",
+      "limitsAfter": "محدودیت‌ها پس از تغییر",
+      "keptTraffic": "شامل {{gb}} گیگابایت خریداری‌شده",
+      "keptDevices": "شامل خریداری‌شده: {{devices}}",
+      "fewerDevices": "تعداد دستگاه‌ها کمتر می‌شود: اکنون {{from}}، پس از تغییر {{to}}.",
+      "addonsKept": "ترافیک و دستگاه‌های خریداری‌شده به طرح جدید منتقل می‌شوند و ترافیک تا پایان مهلت خود معتبر می‌ماند. با تغییر طرح، دستگاه‌های ثبت‌شده بازنشانی می‌شوند.",
+      "extraDevicesLater": "هزینهٔ دستگاه‌های خریداری‌شده از تمدید بعدی در قیمت لحاظ می‌شود."
     },
     "promoGroup": {
       "yourGroup": "گروه شما: {{name}}",
@@ -793,7 +834,7 @@
       "addSlots": "افزودن ظرفیت",
       "limitExplained": "طرح «{{name}}» ‏{{count}} ظرفیت دارد و همه پر است. یکی را آزاد کنید یا ظرفیت اضافه کنید.",
       "limitExplainedNoTopup": "طرح «{{name}}» ‏{{count}} ظرفیت دارد و همه پر است. یک ظرفیت را آزاد کنید.",
-      "noTopupHint": "روی اشتراک آزمایشی نمی‌توان ظرفیت خرید — یکی را آزاد کنید یا طرح پولی بگیرید.",
+      "noTopupHint": "روی اشتراک آزمایشی نمی‌توان ظرفیت خرید — یکی را آزاد کنید یا اشتراک کامل بگیرید.",
       "limitExplained_one": "طرح «{{name}}» ‏{{count}} ظرفیت دارد و همه پر است. یکی را آزاد کنید یا ظرفیت اضافه کنید.",
       "limitExplainedNoTopup_one": "طرح «{{name}}» ‏{{count}} ظرفیت دارد و همه پر است. یک ظرفیت را آزاد کنید.",
       "limitExplained_other": "طرح «{{name}}» ‏{{count}} ظرفیت دارد و همه پر است. یکی را آزاد کنید یا ظرفیت اضافه کنید.",
@@ -1021,6 +1062,12 @@
     }
   },
   "balance": {
+    "savedCardMasked": "کارت ذخیره‌شده •• {{last4}}",
+    "sbpLabel": "SBP",
+    "otherPaymentMethod": "روش پرداخت دیگر",
+    "payAndLinkMethod": "پرداخت و ذخیرهٔ روش پرداخت",
+    "yooMoneyLabel": "YooMoney",
+    "topUpByAmount": "افزایش موجودی به مبلغ {{amount}} {{currency}}",
     "paymentEmail": "ایمیل پرداخت",
     "paymentEmailHelp": "Antilopay به اطلاعات تماس خریدار نیاز دارد. ایمیل حساب شما تغییر نمی‌کند.",
     "paymentEmailInvalid": "یک ایمیل معتبر برای پرداخت وارد کنید.",
@@ -1167,6 +1214,7 @@
         "trial_subscription_exists": "شما در حال حاضر اشتراک دارید، بنابراین این کد آزمایشی قابل اعمال نیست",
         "trial_provisioning_failed": "در حال حاضر امکان فعال‌سازی نسخه آزمایشی نیست، لطفاً بعداً تلاش کنید",
         "user_not_found": "کاربر یافت نشد",
+        "too_many_attempts": "تلاش‌های زیادی برای کد تخفیف انجام شد. لطفاً بعداً دوباره امتحان کنید",
         "server_error": "خطای سرور"
       },
       "daysLeft": "روزهای باقی‌مانده: {{count}}",
@@ -1199,18 +1247,18 @@
       "checking": "درحال بررسی..."
     },
     "savedCards": {
-      "title": "کارت‌های ذخیره شده",
+      "title": "روش‌های پرداخت ذخیره‌شده",
       "card": "کارت",
       "unlink": "حذف",
-      "confirmUnlink": "آیا مطمئن هستید که می‌خواهید این کارت را حذف کنید؟ شارژ خودکار موجودی دیگر امکان‌پذیر نخواهد بود.",
-      "unlinkSuccess": "کارت با موفقیت حذف شد",
-      "unlinkError": "خطا در حذف کارت",
-      "linkedAt": "متصل شده {{date}}",
-      "noCards": "کارت به طور خودکار در شارژ بعدی ذخیره می‌شود",
-      "pageTitle": "کارت‌های ذخیره شده",
+      "confirmUnlink": "این روش پرداخت حذف شود؟ پس از آن برای شارژ خودکار در دسترس نخواهد بود.",
+      "unlinkSuccess": "روش پرداخت حذف شد",
+      "unlinkError": "حذف روش پرداخت ناموفق بود",
+      "linkedAt": "متصل شده در {{date}}",
+      "noCards": "هنگام شارژ از طریق YooKassa یک روش پرداخت متصل کنید.",
+      "pageTitle": "روش‌های پرداخت ذخیره‌شده",
       "backToBalance": "بازگشت",
-      "empty": "کارتی ذخیره نشده است. کارت به طور خودکار در شارژ بعدی ذخیره می‌شود.",
-      "loadError": "خطا در بارگذاری کارت‌ها. لطفاً بعداً دوباره امتحان کنید.",
+      "empty": "هنوز روش پرداختی ذخیره نشده است.",
+      "loadError": "بارگذاری روش‌های پرداخت ممکن نشد. دوباره تلاش کنید.",
       "sbpSection": "پرداخت خودکار SBP",
       "sbpBinding": "اتصال SBP",
       "sbpUnlink": "غیرفعال کردن پرداخت خودکار SBP"
@@ -1406,7 +1454,14 @@
         "completed": "تکمیل شده",
         "rejected": "رد شده",
         "cancelled": "لغو شده"
-      }
+      },
+      "holdNotice": "این مبلغ تا زمان تصمیم‌گیری از موجودی شما نگه داشته می‌شود. در صورت رد یا لغو درخواست، به موجودی بازمی‌گردد.",
+      "heldToast": "مبلغ تا تصمیم دربارهٔ درخواست نگه داشته شد",
+      "pendingHeld": "نگه‌داشته‌شده برای درخواست: {{amount}}",
+      "maturing": "در حال آزادسازی: {{amount}} — {{days}} روز پس از واریز قابل برداشت می‌شود",
+      "amountHeld": "مبلغ نگه داشته شد",
+      "holdReleased": "مبلغ به موجودی بازگشت",
+      "cancelError": "لغو درخواست ممکن نشد"
     },
     "levelBadge": "سطح {{count}}",
     "days": "{{count}} روز",
@@ -1423,7 +1478,7 @@
       "kindHint": "یکی را انتخاب کنید. جایی اعمال می‌شود که سطح هم پول و هم روز می‌دهد؛ اگر سطح تنها یکی را بدهد، همان را دریافت می‌کنید.",
       "targetHeader": "روزها به کجا اضافه شود",
       "targetAuto": "انتخاب خودکار",
-      "targetAutoHint": "روزها به اشتراک پولی با دیرترین تاریخ پایان اضافه می‌شوند.",
+      "targetAutoHint": "روزها به اشتراک کامل با دیرترین تاریخ پایان اضافه می‌شوند.",
       "targetHint": "اگر برای سطحی تعرفه تعیین شده باشد، روزها باز هم به اشتراک همان تعرفه می‌روند — مدیر این‌طور تنظیم کرده است.",
       "targetNone": "هنوز اشتراکی برای انتخاب ندارید.",
       "subscription": "اشتراک",
@@ -1540,6 +1595,8 @@
   },
   "admin": {
     "backgrounds": {
+      "snow": "برف",
+      "snowDesc": "دانه‌های برف جلوی کابینت می‌بارند و روی کارت‌ها می‌نشینند. می‌توان برف را با ماوس یا انگشت برداشت، گلوله برفی ساخت و پرتاب کرد یا با سه گلوله آدم‌برفی ساخت.",
       "title": "پس‌زمینه متحرک",
       "description": "نوع را انتخاب کنید و تنظیمات انیمیشن را پیکربندی کنید",
       "selectType": "نوع پس‌زمینه",
@@ -1693,7 +1750,8 @@
       "systemErrors": "خطاهای سیستم",
       "dpichecker": "DPI//CHECKER",
       "coupons": "کوپن‌ها",
-      "bulkActions": "اقدامات گروهی"
+      "bulkActions": "اقدامات گروهی",
+      "raffles": "قرعه‌کشی‌ها"
     },
     "panel": {
       "title": "پنل مدیریت",
@@ -1702,7 +1760,7 @@
       "statsBot": "ربات",
       "statsCabinet": "کابینت",
       "statsTrials": "آزمایشی",
-      "statsPaid": "پولی",
+      "statsPaid": "کامل",
       "statsOnline": "آنلاین",
       "statsToday": "امروز",
       "searchPlaceholder": "جستجو...",
@@ -1770,7 +1828,7 @@
         "activeSubs": "اشتراک فعال",
         "activeTrials": "آزمایشی فعال",
         "newTrials": "آزمایشی جدید",
-        "newPaid": "اشتراک‌های پولی جدید",
+        "newPaid": "اشتراک‌های کامل جدید",
         "conversion": "تبدیل",
         "renewals": "تمدید",
         "addonRevenue": "درآمد خدمات اضافی",
@@ -1869,9 +1927,9 @@
         "campaignUser": "از کمپین",
         "partnerCampaignEdge": "شریک → کمپین",
         "campaignNode": "کمپین تبلیغاتی",
-        "paidActive": "اشتراک پرداختی",
+        "paidActive": "اشتراک کامل",
         "trialActive": "آزمایشی",
-        "paidExpired": "اشتراک پرداختی منقضی",
+        "paidExpired": "اشتراک کامل منقضی",
         "trialExpired": "آزمایشی منقضی"
       },
       "user": {
@@ -1894,9 +1952,9 @@
         "organic": "طبیعی",
         "subscriptionStatus": {
           "trial_active": "آزمایشی",
-          "paid_active": "پرداختی",
+          "paid_active": "کامل",
           "trial_expired": "آزمایشی منقضی",
-          "paid_expired": "پرداختی منقضی"
+          "paid_expired": "کامل منقضی"
         }
       },
       "campaign": {
@@ -2194,7 +2252,7 @@
         "expired": "منقضی‌شده",
         "subscriptionType": "نوع اشتراک",
         "trial": "آزمایشی",
-        "paid": "پرداختی",
+        "paid": "کامل",
         "tariff": "تعرفه",
         "trafficZero": "مصرف ترافیک برابر با صفر",
         "trafficGt": "مصرف ترافیک بیشتر از",
@@ -2438,13 +2496,13 @@
         "disableTrialOnUnsub": "غیرفعال‌سازی آزمایشی هنگام لغو عضویت",
         "disableTrialOnUnsubDesc": "لغو دسترسی آزمایشی هنگام لغو عضویت از هر کانال",
         "requiredForAll": "اجباری برای همه",
-        "requiredForAllDesc": "بررسی عضویت برای همه کاربران، از جمله پولی"
+        "requiredForAllDesc": "بررسی عضویت برای همه کاربران، از جمله کاربران دارای اشتراک کامل"
       },
       "perChannel": {
         "disableTrial": "غیرفعال‌سازی آزمایشی هنگام خروج",
         "disableTrialDesc": "لغو دسترسی آزمایشی هنگام خروج از این کانال",
-        "disablePaid": "غیرفعال‌سازی پولی هنگام خروج",
-        "disablePaidDesc": "لغو دسترسی پولی هنگام خروج از این کانال"
+        "disablePaid": "غیرفعال‌سازی اشتراک کامل هنگام خروج",
+        "disablePaidDesc": "غیرفعال‌سازی اشتراک کامل هنگام خروج از این کانال"
       }
     },
     "payments": {
@@ -2961,13 +3019,13 @@
         "Simple Subscription Period Days": "دوره (روز)",
         "Simple Subscription Squad Uuid": "شناسه UUID گروه سرورها",
         "Trial Activation Price": "قیمت فعال‌سازی",
-        "Trial Add Remaining Days To Paid": "افزودن روز به اشتراک پولی",
+        "Trial Add Remaining Days To Paid": "افزودن روز به اشتراک کامل",
         "Trial Duration Days": "مدت (روز)",
         "Trial Payment Enabled": "دوره آزمایشی پولی",
         "Trial Traffic Limit Gb": "سقف ترافیک (گیگابایت)",
         "Trial User Tag": "برچسب کاربر",
         "Trial Warning Hours": "هشدار (ساعت)",
-        "Paid Subscription User Tag": "برچسب اشتراک پولی",
+        "Paid Subscription User Tag": "برچسب اشتراک کامل",
         "Price 14 Days": "قیمت ۱۴ روز",
         "Price 180 Days": "قیمت ۱۸۰ روز",
         "Price 30 Days": "قیمت ۳۰ روز",
@@ -3324,6 +3382,7 @@
         "Yookassa Recurrent Required": "YooKassa — الزام پرداخت دوره‌ای",
         "Yookassa Test Mode": "YooKassa — حالت آزمایشی",
         "Nalogo Enabled": "یکپارچه‌سازی Nalogo",
+        "Nalogo Send Receipt To User": "ارسال رسید برای خریدار",
         "Nalogo Inn": "شناسه مالیاتی Nalogo",
         "Nalogo Password": "گذرواژه Nalogo",
         "Nalogo Device Id": "شناسه دستگاه Nalogo",
@@ -3780,7 +3839,10 @@
         "midnight": "نیمه‌شب",
         "turquoise": "فیروزه‌ای"
       },
-      "logoAlt": "نشان‌واره"
+      "logoAlt": "نشان‌واره",
+      "badgeCritical": "حیاتی",
+      "criticalHint": "این تنظیم بر زیرساخت یا اعتماد اثر می‌گذارد. تغییرات به مالکان فهرست‌شده در ADMIN_IDS/ADMIN_EMAILS اطلاع داده می‌شود.",
+      "criticalOwnerOnlyHint": "این تنظیم بر زیرساخت یا اعتماد اثر می‌گذارد: فقط مالکی که در ADMIN_IDS/ADMIN_EMAILS آمده می‌تواند آن را تغییر دهد."
     },
     "graceAccess": {
       "title": "دسترسی مهلت‌دار",
@@ -4268,6 +4330,8 @@
       "resetModeMonthlyDesc": "بازنشانی هر ماه",
       "resetModeMonthRolling": "ماه متحرک",
       "resetModeMonthRollingDesc": "بازنشانی هر ۳۰ روز از اولین اتصال",
+      "resetModeMonthPaidPeriod": "از آغاز دورهٔ پرداخت‌شده",
+      "resetModeMonthPaidPeriodDesc": "بازنشانی هر ماه در روز آغاز دورهٔ پرداخت‌شده",
       "resetModeNever": "هرگز",
       "resetModeNeverDesc": "ترافیک بازنشانی نمی‌شود",
       "cancelButton": "لغو",
@@ -4285,6 +4349,8 @@
       "isActiveHint": "تعرفه‌های غیرفعال به کاربران نمایش داده نمی‌شوند",
       "showInGiftLabel": "نمایش در هدایا",
       "showInGiftHint": "تعرفه برای خرید در بخش هدایا در دسترس خواهد بود",
+      "allowTrafficTopupLabel": "خرید از بسته‌های عمومی",
+      "allowTrafficTopupHint": "برای حالت فروش کلاسیک: خرید ترافیک اضافی از بسته‌های عمومی ربات را مجاز می‌کند. بسته‌های تعرفه در بخش «ترافیک اضافی» تنظیم می‌شوند.",
       "giftBadge": "هدیه",
       "isTrialLabel": "تعرفه آزمایشی",
       "isTrialHint": "برای دوره آزمایشی رایگان در دسترس است",
@@ -4301,7 +4367,7 @@
       "lavaProductLabel": "محصول Lava (تمدید خودکار)",
       "lavaProductDesc": "شناسه UUID محصول از پنل Lava: قیمت و دوره کسر در آنجا تنظیم می‌شود. خالی — تمدید خودکار برای این تعرفه در دسترس نیست.",
       "panelTagLabel": "برچسب در پنل Remnawave",
-      "panelTagDesc": "حداکثر ۱۶ نویسه: حروف لاتین، ارقام و زیرخط. خالی — برچسب عمومی از تنظیمات (آزمایشی یا پولی). با این برچسب در پنل مشخص است کاربر روی کدام تعرفه است.",
+      "panelTagDesc": "حداکثر ۱۶ نویسه: حروف لاتین، ارقام و زیرخط. خالی — برچسب عمومی از تنظیمات (آزمایشی یا اشتراک کامل). با این برچسب در پنل مشخص است کاربر روی کدام تعرفه است.",
       "trialDaysLabel": "روزهای آزمایشی در این تعرفه",
       "trialDaysDesc": "خالی — تنظیم عمومی مدت دوره آزمایشی.",
       "devices_one": "{{count}} دستگاه",
@@ -4534,9 +4600,17 @@
       },
       "confirm": {
         "deleteTitle": "حذف کمپین؟",
-        "deleteText": "این عمل قابل بازگشت نیست. کمپین‌هایی که ثبت‌نام دارند قابل حذف نیستند.",
+        "deleteText": "این عمل قابل بازگشت نیست.",
+        "blockedTitle": "این کمپین قابل حذف نیست",
+        "blockedText": "این کمپین ثبت‌نام دارد: {{count}}. کمپین‌های دارای ثبت‌نام حذف نمی‌شوند تا پیوند کاربران با کمپین و آمار آن حفظ شود.",
+        "blockedDeactivateHint": "برای توقف کمپین، آن را غیرفعال کنید.",
+        "blockedAlreadyInactive": "این کمپین قبلاً غیرفعال شده است.",
         "cancel": "لغو",
-        "delete": "حذف"
+        "close": "بستن",
+        "delete": "حذف",
+        "deactivate": "غیرفعال کردن",
+        "deleteError": "حذف کمپین ناموفق بود",
+        "deactivateError": "غیرفعال کردن کمپین ناموفق بود"
       },
       "loadError": "بارگذاری کمپین ناموفق بود",
       "updateError": "ذخیره تغییرات ناموفق بود",
@@ -4633,7 +4707,14 @@
           "recentTitle": "۷ روز اخیر",
           "times_one": "· {{count}} بار",
           "times_other": "· {{count}} بار"
-        }
+        },
+        "riskConfirm": "ریسک {{score}}/100 کمتر از آستانهٔ {{threshold}} نیست. با وجود ریسک تأیید شود؟"
+      },
+      "hold": {
+        "held": "مبلغ نگه داشته شده",
+        "heldHint": "این مبلغ از قبل از موجودی کاربر کسر شده است. فقط پس از تأیید پرداخت کنید.",
+        "legacy": "بدون نگه‌داشت: هنگام تأیید کسر می‌شود",
+        "riskConfirmation": "نیاز به تأیید ریسک"
       }
     },
     "partners": {
@@ -4689,7 +4770,11 @@
         "requisitesTextDesc": "متن سفارشی برای توضیح به کاربران که هنگام برداشت چه اطلاعات پرداختی را وارد کنند",
         "requisitesTextPlaceholder": "اطلاعات حساب خود را وارد کنید...",
         "withdrawalEnabled": "برداشت مجاز است",
-        "withdrawalEnabledDesc": "اجازه دادن به همکاران برای درخواست برداشت موجودی معرفی"
+        "withdrawalEnabledDesc": "اجازه دادن به همکاران برای درخواست برداشت موجودی معرفی",
+        "earningHoldDays": "دورهٔ آزادسازی کمیسیون (روز)",
+        "earningHoldDaysDesc": "درآمدهای جوان‌تر از این مدت قابل خرج هستند اما قابل برداشت نیستند. ۰ یعنی بلافاصله در دسترس.",
+        "riskConfirmThreshold": "آستانهٔ ریسک برای تأیید صریح",
+        "riskConfirmThresholdDesc": "درخواستی با امتیاز ریسک برابر یا بالاتر از آستانه فقط با تأیید صریح قابل تأیید است. ۰ یعنی غیرفعال."
       },
       "settingsLoadError": "بارگذاری تنظیمات همکاری ناموفق بود",
       "settingsSection": {
@@ -5137,6 +5222,7 @@
           "deviceLimitHint": "حداکثر تعرفه: {{max}}",
           "removePackage": "حذف بسته",
           "purchasedExtra": "{{gb}} گیگ خریداری‌شده",
+          "panelCounter": "شمارنده پنل: {{gb}} GB",
           "periodDays": "{{count}} روز",
           "noNodeUsage": "در این بازه ترافیکی روی نودها نبود",
           "deviceSince": "از {{date}}",
@@ -5568,6 +5654,17 @@
             "deposit": "شارژها",
             "withdrawal": "برداشت‌ها",
             "subscription_payment": "خریدها"
+          },
+          "dispute": {
+            "action": "اعتراض به پرداخت",
+            "title": "اعتراض به پرداخت",
+            "warning": "کمیسیون‌های معرف‌ها از این پرداخت برگشت داده می‌شود. موجودی خود کاربر تغییر نمی‌کند.",
+            "reason": "دلیل (اختیاری)",
+            "reasonPlaceholder": "مثلاً: بانک اعتراض ثبت کرد",
+            "confirm": "اعتراض",
+            "result": "درآمدهای برگشتی: {{n}} مورد به مبلغ {{reversed}}، کسرشده {{debited}}",
+            "shortfall": "کسری موجودی: {{amount}}",
+            "badge": "مورد اعتراض {{date}}"
           }
         },
         "messages_one": "{{count}} پیام",
@@ -5766,7 +5863,13 @@
         "promoGroupNotFound": "گروه تبلیغاتی پیدا نشد",
         "subscriptionNotFound": "اشتراک پیدا نشد",
         "userNotFound": "کاربر پیدا نشد",
-        "trialBlockedBySubscription": "دوره آزمایشی همچنان در دسترس نیست: این کاربر اشتراک دیگری دارد. ابتدا آن را حذف کنید."
+        "trialBlockedBySubscription": "دوره آزمایشی همچنان در دسترس نیست: این کاربر اشتراک دیگری دارد. ابتدا آن را حذف کنید.",
+        "ownerProtected": "این مالکِ فهرست‌شده در ADMIN_IDS/ADMIN_EMAILS است و اینجا قابل تغییر نیست",
+        "roleLevel": "نقش این کاربر هم‌سطح یا بالاتر از شماست و قابل تغییر نیست",
+        "trafficPanelUnavailable": "ترافیک اضافه نشد: پنل در دسترس نیست. بعداً دوباره تلاش کنید",
+        "trafficAccountingConflict": "ترافیک اضافه نشد: حساب ترافیک اشتراک با پنل همخوانی ندارد. اشتراک را با پنل همگام کنید و دوباره تلاش کنید",
+        "subscriptionChanged": "اشتراک هنگام تمدید تغییر کرد. صفحه را بازخوانی کنید و دوباره تلاش کنید",
+        "panelMatchedByUnconfirmedEmail": "حساب پنل فقط از طریق ایمیلی که کاربر تأیید نکرده پیدا شد و ممکن است متعلق به شخص دیگری باشد."
       },
       "moreTariffs": "{{count}} مورد دیگر"
     },
@@ -6749,7 +6852,8 @@
           "reachability": "دسترس‌پذیری",
           "system_errors": "خطاهای سیستم",
           "user": "کاربر",
-          "dpichecker": "DPI//CHECKER"
+          "dpichecker": "DPI//CHECKER",
+          "raffle": "قرعه‌کشی‌ها"
         },
         "permissionActions": {
           "read": "خواندن",
@@ -6778,7 +6882,9 @@
           "referral": "درصد ارجاع",
           "execute": "اجرا",
           "run": "اجرا کردن",
-          "send_message": "ارسال پیام"
+          "send_message": "ارسال پیام",
+          "draw": "اجرای پخش زنده",
+          "pii": "اطلاعات تماس و خروجی"
         },
         "toggleSection": "تغییر وضعیت تمام مجوزهای {{section}}",
         "selectedPermissions_other": "{{count}} مجوز انتخاب شده",
@@ -6921,9 +7027,7 @@
         "removeIp": "حذف {{ip}}",
         "ipCount_other": "{{count}} IP",
         "rateLimit": "محدودیت نرخ",
-        "rateLimitValue": "مقدار محدودیت نرخ",
         "rateValue": "{{count}}/ساعت",
-        "perHour": "عملیات در ساعت",
         "weekdays": "روزهای هفته",
         "day0": "یکشنبه",
         "day1": "دوشنبه",
@@ -6933,7 +7037,10 @@
         "day5": "جمعه",
         "day6": "شنبه",
         "ipCount": "تعداد آی‌پی",
-        "ipCount_one": "{{count}} IP"
+        "ipCount_one": "{{count}} IP",
+        "unsupportedDropped": "این سیاست شرط‌هایی دارد که دیگر پشتیبانی نمی‌شوند و اعمال نمی‌شدند: {{keys}}. با ذخیره، حذف می‌شوند.",
+        "rateLimitValue": "مقدار محدودیت نرخ",
+        "perHour": "عملیات در ساعت"
       },
       "confirm": {
         "title": "حذف سیاست؟",
@@ -7282,8 +7389,8 @@
       "deleteSubscription": {
         "warning": "اشتراک‌های انتخاب شده برای همیشه از ربات و پنل Remnawave حذف خواهند شد!",
         "hint": "کاربران دسترسی VPN اشتراک‌های حذف شده را از دست خواهند داد. این عملیات قابل بازگشت نیست.",
-        "activePaidWarning": "{{count}} از {{total}} اشتراک انتخاب‌شده اشتراک‌های فعال پرداختی هستند",
-        "forceDeleteConfirm": "حذف اشتراک‌های فعال پرداختی را تأیید می‌کنم"
+        "activePaidWarning": "{{count}} از {{total}} اشتراک انتخاب‌شده اشتراک‌های فعال کامل هستند",
+        "forceDeleteConfirm": "حذف اشتراک‌های فعال کامل را تأیید می‌کنم"
       },
       "deleteUser": {
         "warning": "کاربران انتخاب شده برای همیشه از ربات حذف خواهند شد! تمام اشتراک‌ها، موجودی و داده‌های آن‌ها از بین خواهد رفت!",
@@ -7374,7 +7481,8 @@
         "offer": "پیشنهاد",
         "recurrent": "پرداخت‌های تکراری",
         "rules": "قوانین",
-        "faq": "پرسش‌های متداول"
+        "faq": "پرسش‌های متداول",
+        "raffleConsent": "رضایت داده‌های شخصی (قرعه‌کشی)"
       },
       "displayMode": "نمایش",
       "displayModes": {
@@ -7404,7 +7512,11 @@
       "delete": "حذف",
       "charCount": "تعداد نویسه‌ها: {{count}}",
       "botSplitEstimate_one": "⚠️ در ربات به‌صورت بخش‌بخش نمایش داده می‌شود: حدود {{count}} پیام",
-      "botSplitEstimate_other": "⚠️ در ربات به‌صورت بخش‌بخش نمایش داده می‌شود: حدود {{count}} پیام"
+      "botSplitEstimate_other": "⚠️ در ربات به‌صورت بخش‌بخش نمایش داده می‌شود: حدود {{count}} پیام",
+      "hints": {
+        "raffle-pd-consent": "رضایت پردازش داده‌های شخصی برای فرم شرکت‌کنندگان قرعه‌کشی. یک متن برای همهٔ قرعه‌کشی‌ها؛ فقط در فرم نشان داده می‌شود. اگر خالی یا غیرفعال باشد، متن زبان پیش‌فرض و در نبود آن متن استاندارد پنل نمایش داده می‌شود."
+      },
+      "contentTooLong": "متن ({{language}}) از ۲۰٬۰۰۰ نویسه بیشتر است"
     },
     "referralLevels": {
       "title": "سطوح پاداش معرفی",
@@ -7448,7 +7560,7 @@
       "registrationNeedsTariff": "هنگام ثبت‌نام کاربر دعوت‌شده اشتراکی ندارد: بدون تعرفه روزها اعطا نمی‌شوند",
       "invalidValue": "مقدار نامعتبر: {{field}}",
       "importLegacy": "انتقال تنظیمات فعلی به سطح ۱",
-      "noTariffHint": "بدون تعرفه، روزها به اشتراک پولی گیرنده می‌روند؛ در صورت وجود چند مورد، دیرترین انقضا.",
+      "noTariffHint": "بدون تعرفه، روزها به اشتراک کامل گیرنده می‌روند؛ در صورت وجود چند مورد، دیرترین انقضا.",
       "schemeOffWarning": "طرح پاداش کلاسیک است: قوانین زیر تنظیم شده‌اند اما اعمال نمی‌شوند.",
       "chainDepth": "عمق زنجیره",
       "chainDepthHint": "چند حلقه به بالا پاداش می‌گیرند. سطح ۱ معرف مستقیم است، سطح ۲ معرفِ اوست. قوانین عمیق‌تر پرداختی ندارند. حداکثر: {{max}}.",
@@ -8035,7 +8147,392 @@
     "dashboard": {
       "nodeUptime": "مدت کارکرد: {{uptime}}"
     },
-    "tariffSummary": "{{name}} ({{traffic}} گیگابایت، دستگاه‌ها: {{devices}})"
+    "tariffSummary": "{{name}} ({{traffic}} گیگابایت، دستگاه‌ها: {{devices}})",
+    "syncUnconfirmedEmailWarning": "حساب پنل فقط از طریق ایمیلی که کاربر تأیید نکرده پیدا شد و ممکن است متعلق به شخص دیگری باشد.",
+    "syncBindAnyway": "با این حال متصل کن",
+    "raffles": {
+      "title": "قرعه‌کشی‌ها",
+      "history": "تاریخچه",
+      "historyEmpty": "هنوز قرعه‌کشی پایان‌یافته‌ای نیست",
+      "empty": "هنوز قرعه‌کشی وجود ندارد",
+      "loadFailed": "بارگیری داده‌ها ممکن نشد",
+      "create": "ایجاد قرعه‌کشی",
+      "createSubmit": "ایجاد پیش‌نویس",
+      "createHint": "ابتدا پیش‌نویس، سپس بلیت برای شارژ، جوایز و شروع",
+      "saved": "ذخیره شد",
+      "published": "منتشر شده",
+      "unpublished": "پنهان",
+      "openLive": "باز کردن پنل پخش زنده",
+      "sections": "بخش‌های قرعه‌کشی",
+      "period": "تخصیص {{from}} — {{to}}",
+      "listCounters": "شرکت‌کنندگان: {{participants}} · بلیت‌ها: {{tickets}}",
+      "needsRedraw_one": "{{count}} جایگاه منتظر قرعه‌کشی مجدد است",
+      "needsRedraw_other": "{{count}} جایگاه منتظر قرعه‌کشی مجدد هستند",
+      "entries_one": "{{count}} شماره",
+      "entries_other": "{{count}} شماره",
+      "completed": "قرعه‌کشی پایان یافت. بلیت‌های منتقل‌شده: {{moved}}، سوخته: {{burned}}",
+      "tabs": {
+        "settings": "تنظیمات",
+        "stats": "آمار",
+        "participants": "شرکت‌کنندگان",
+        "accruals": "تخصیص‌ها",
+        "draw": "پخش زنده و برندگان"
+      },
+      "editTabs": {
+        "settings": "عمومی",
+        "thresholds": "بلیت‌ها",
+        "prizes": "جوایز",
+        "notifications": "اعلان‌ها"
+      },
+      "counters": {
+        "participants": "شرکت‌کنندگان",
+        "tickets": "بلیت‌ها",
+        "late": "پرداخت‌های دیرهنگام",
+        "redraw": "منتظر قرعه‌کشی مجدد"
+      },
+      "actions": {
+        "publish": "انتشار",
+        "unpublish": "پنهان کردن",
+        "activate": "شروع",
+        "complete": "پایان",
+        "cancel": "لغو قرعه‌کشی",
+        "freeze": "انجماد و اختصاص شماره‌ها",
+        "unfreeze": "رفع انجماد"
+      },
+      "confirm": {
+        "activate": "قرعه‌کشی شروع شود؟ تخصیص بلیت آغاز می‌شود.",
+        "complete": "قرعه‌کشی پایان یابد؟ بلیت‌ها می‌سوزند یا به قرعه‌کشی انتخاب‌شده منتقل می‌شوند.",
+        "cancel": "قرعه‌کشی لغو شود؟ این کار برگشت‌پذیر نیست.",
+        "freeze": "فهرست منجمد و شماره‌های پخش زنده اختصاص یابد؟",
+        "unfreeze": "انجماد قرعه‌کشی رفع شود؟ شماره‌ها بازنشانی می‌شوند.",
+        "revoke": "برد لغو شود؟ جایگاه جایزه باید دوباره قرعه‌کشی شود."
+      },
+      "form": {
+        "basics": "عمومی",
+        "title": "عنوان",
+        "description": "توضیحات",
+        "rules": "قوانین شرکت",
+        "htmlHint": "می‌توانید از HTML استفاده کنید: p، b، i، a، ul/ol، h2–h4 و غیره.",
+        "language": "زبان متن",
+        "banner": "بنر",
+        "uploadBanner": "بارگذاری بنر",
+        "removeBanner": "حذف بنر",
+        "streamUrl": "پیوند پخش زنده",
+        "dates": "تاریخ‌ها",
+        "timezone": "منطقه زمانی قرعه‌کشی",
+        "timezoneHint": "IANA، مثلاً Europe/Moscow",
+        "accrual_starts_at": "شروع تخصیص",
+        "accrual_ends_at": "پایان تخصیص",
+        "draw_at": "پخش زنده",
+        "datesInZone": "تاریخ‌ها در منطقه {{tz}} هستند",
+        "profile": "فرم",
+        "profileMode": "فرم چه زمانی لازم است",
+        "field": "فیلد",
+        "enabled": "فعال",
+        "required": "الزامی",
+        "carry": "انتقال و برندگان",
+        "carry_over_mode": "بلیت‌ها پس از قرعه‌کشی",
+        "winner_carry_over_mode": "بلیت‌های برنده پس از قرعه‌کشی",
+        "carryTarget": "قرعه‌کشی بعدی برای انتقال",
+        "carryTargetNone": "انتخاب نشده — بلیت‌ها می‌سوزند",
+        "carryTargetHint": "قرعه‌کشی پیش‌نویس یا فعال.",
+        "onePrizePerUser": "حداکثر یک جایزه برای هر شرکت‌کننده",
+        "other": "سایر",
+        "excludeAdmins": "مدیران شرکت نکنند",
+        "publishNumbers": "انتشار فهرست شماره‌ها پس از پخش زنده",
+        "autoFreeze": "انجماد خودکار پیش از پخش زنده",
+        "autoFreezeMinutes": "چند دقیقه پیش از پخش زنده",
+        "excludedMethods": "روش‌های پرداخت بدون بلیت",
+        "consentPageHint": "متن رضایت پردازش داده‌های شخصی برای همهٔ قرعه‌کشی‌ها مشترک است.",
+        "consentPageLink": "ویرایش در صفحات سیستمی",
+        "accrual": "صدور بلیت",
+        "countRecurrent": "بلیت برای پرداخت‌های خودکار",
+        "countRecurrentHint": "پرداخت‌های خودکار ارائه‌دهندگان (SBP Platega، Lava، Cashera، CisPay، HOT Pay، Tribute، کارت ذخیره‌شدهٔ YooKassa)؛ نخستین پرداخت اشتراک همیشه حساب می‌شود",
+        "maxTicketsPerUser": "سقف بلیت هر شرکت‌کننده",
+        "maxTicketsUnlimited": "بدون سقف",
+        "maxTicketsPerUserHint": "خالی — بدون سقف. از ۱ تا ۱٬۰۰۰٬۰۰۰. کاهش سقف بلیت‌های صادرشده را پس نمی‌گیرد.",
+        "publishNumbersHint": "پس از پایان، فهرست «شماره ← کد بلیت» با پیوند و بدون ورود باز می‌شود.",
+        "pickDate": "تاریخ",
+        "time": "زمان",
+        "excludedMethodsHint": "شارژ با روش‌های انتخاب‌شده بلیت نمی‌دهد."
+      },
+      "formError": {
+        "title_required": "عنوان را دست‌کم به یک زبان وارد کنید",
+        "dates_required": "همه تاریخ‌ها را پر کنید",
+        "accrual_window_invalid": "پایان تخصیص باید بعد از شروع باشد",
+        "draw_before_accrual_end": "پخش زنده نمی‌تواند قبل از پایان تخصیص باشد",
+        "stream_url_must_be_https": "پیوند پخش باید با https:// شروع شود",
+        "invalid_auto_freeze_minutes": "انجماد خودکار عدد صحیح دقیقه از ۰ تا ۱۰۰۸۰ است",
+        "invalid_max_tickets_per_user": "سقف بلیت باید عددی صحیح از ۱ تا ۱٬۰۰۰٬۰۰۰ یا خالی باشد"
+      },
+      "profileMode": {
+        "none": "لازم نیست",
+        "before_draw": "پیش از قرعه‌کشی",
+        "at_handover": "هنگام تحویل جایزه"
+      },
+      "profileModeHint": {
+        "none": "بلیت‌ها بلافاصله فعال‌اند و فرم نمایش داده نمی‌شود.",
+        "before_draw": "بدون فرم کامل، بلیت‌ها منتظر می‌مانند و وارد قرعه‌کشی نمی‌شوند.",
+        "at_handover": "بلیت‌ها بلافاصله فعال‌اند؛ برنده برای تحویل به فرم نیاز دارد."
+      },
+      "carryMode": {
+        "burn": "می‌سوزند",
+        "carry": "به قرعه‌کشی بعدی منتقل می‌شوند"
+      },
+      "thresholds": {
+        "hint": "برای هر شارژ بر اساس بالاترین آستانه رسیده بلیت صادر می‌شود. مبالغ به روبل است.",
+        "empty": "آستانه‌ای نیست",
+        "amount": "از مبلغ، ₽",
+        "tickets": "بلیت‌ها",
+        "amountRow": "مبلغ آستانه {{n}}",
+        "ticketsRow": "بلیت‌های آستانه {{n}}",
+        "remove": "حذف آستانه {{n}}",
+        "add": "افزودن آستانه",
+        "error": {
+          "invalid": "مبلغ و تعداد بلیت باید بیشتر از صفر باشد",
+          "duplicate": "این مبلغ از قبل وجود دارد",
+          "too_many": "حداکثر ۱۰۰۰۰ بلیت"
+        },
+        "title": "بلیت برای شارژ"
+      },
+      "prizes": {
+        "empty": "جایزه‌ای نیست",
+        "n": "جایزه {{n}}",
+        "title": "نام",
+        "description": "توضیحات",
+        "quantity": "تعداد",
+        "add": "افزودن جایزه",
+        "remove": "حذف جایزه",
+        "up": "بالا",
+        "down": "پایین"
+      },
+      "notifications": {
+        "placeholders": "جایگزین‌ها: {{list}}",
+        "reminderN": "یادآوری {{days}} روز قبل",
+        "daysBefore": "{{days}} روز قبل",
+        "event": {
+          "tickets_accrued": "بلیت‌ها صادر شد",
+          "reminder": "یادآوری",
+          "numbers_assigned": "شماره‌ها اختصاص یافت",
+          "winner": "به برنده",
+          "ticket_annulled": "بلیت‌ها باطل شد",
+          "profile_missing": "فرم وجود ندارد"
+        },
+        "enabled": "فعال",
+        "offset": "زمان",
+        "time": "ساعت (منطقه قرعه‌کشی)",
+        "text": "متن دلخواه",
+        "textHint": "خالی — متن استاندارد به زبان کاربر.",
+        "test": "ارسال به من",
+        "testSent": "ارسال شد",
+        "remove": "حذف یادآوری",
+        "addReminder": "افزودن یادآوری"
+      },
+      "stats": {
+        "realPayments": "شارژهای دوره",
+        "paymentsCount_one": "{{count}} پرداخت",
+        "paymentsCount_other": "{{count}} پرداخت",
+        "realPaymentsHint": "همه دریافتی‌های واقعی دوره، شامل مبالغ کمتر از آستانه، بدون روش‌های مستثنی.",
+        "awarded": "مبلغی که بلیت داد",
+        "byStatus": "بلیت‌ها بر اساس وضعیت",
+        "byMethod": "بر اساس روش پرداخت",
+        "method": "روش",
+        "count": "پرداخت‌ها",
+        "amount": "مبلغ",
+        "daily": "تخصیص روزانه",
+        "date": "تاریخ",
+        "awards": "تخصیص‌ها"
+      },
+      "awardStatus": {
+        "active": "محاسبه شده",
+        "annulled": "باطل شده",
+        "late": "دیرهنگام"
+      },
+      "participants": {
+        "search": "شناسه کاربر یا کد بلیت",
+        "searchPii": "شناسه، کد بلیت، ‎@نام کاربری، تلفن یا نام خانوادگی کامل",
+        "find": "یافتن",
+        "status": "وضعیت بلیت‌ها",
+        "profile": "فرم",
+        "profileAny": "فرم: همه",
+        "profileYes": "دارد",
+        "profileNo": "ندارد",
+        "user": "کاربر",
+        "amount": "پرداخت‌های محاسبه‌شده",
+        "contacts": "اطلاعات تماس",
+        "noPii": "اطلاعات تماس پنهان است: مجوز «قرعه‌کشی‌ها: اطلاعات تماس و خروجی» لازم است.",
+        "empty": "شرکت‌کننده‌ای پیدا نشد",
+        "searchPiiPlaceholder": "42, K7QM-2XAB, @ivan, +79991234567, Ivanov",
+        "searchExactHint": "تلفن، واتس‌اپ و نام خانوادگی فقط با تطابق دقیق جست‌وجو می‌شوند؛ قالب تلفن مهم نیست."
+      },
+      "export": {
+        "csv": "CSV: {{kind}}",
+        "kind": {
+          "participants": "شرکت‌کنندگان",
+          "tickets": "بلیت‌ها",
+          "accruals": "تخصیص‌ها",
+          "winners": "برندگان"
+        },
+        "xlsx": "XLSX: {{kind}}"
+      },
+      "accruals": {
+        "status": "وضعیت",
+        "reason": "دلیل ابطال",
+        "payment": "پرداخت",
+        "annul": "ابطال",
+        "annulConfirm": "بلیت‌های این پرداخت باطل شوند؟",
+        "annulled": "بلیت‌های باطل‌شده: {{tickets}}، بردهای لغوشده: {{winners}}",
+        "empty": "تخصیصی نیست",
+        "reasons": {
+          "admin": "تصمیم مدیر",
+          "payment_refund": "بازپرداخت",
+          "payment_disputed": "اعتراض به پرداخت"
+        },
+        "capReached": "سقف پر شده"
+      },
+      "draw": {
+        "snapshot": "انجماد",
+        "notFrozen": "شماره‌ها هنوز اختصاص نیافته‌اند",
+        "frozen": "منجمد شد. شماره‌ها: {{count}}، شرکت‌کنندگان مستثنی: {{excluded}}",
+        "unfrozen": "انجماد قرعه‌کشی رفع شد",
+        "liveHint": "پنل پخش زنده در زبانه جداگانه بدون منو باز می‌شود و می‌توان آن را به بینندگان نشان داد.",
+        "unpublishedFreeze": "قرعه‌کشی پنهان است: فقط پس از انتشار می‌توان آن را منجمد کرد. انجماد خودکار هم از آن می‌گذرد."
+      },
+      "winners": {
+        "title": "برندگان",
+        "none": "هنوز برنده‌ای نیست",
+        "prize": "جایزه",
+        "number": "شماره",
+        "handover": "تحویل",
+        "slot": "جایگاه {{n}}",
+        "needsRedraw": "نیاز به قرعه‌کشی مجدد",
+        "profileMissing": "بدون فرم",
+        "handedOverRefunded": "جایزه تحویل شده، پرداخت بازگردانده شده",
+        "revoke": "لغو برد",
+        "status": {
+          "confirmed": "تأییدشده",
+          "revoked": "لغوشده"
+        },
+        "revokedReason": {
+          "payment_refund": "بازپرداخت",
+          "payment_disputed": "اعتراض به پرداخت",
+          "admin_mistake": "اشتباه مجری",
+          "profile_deleted": "فرم حذف شد",
+          "account_deleted": "حساب حذف شد"
+        }
+      },
+      "handoverStatus": {
+        "pending": "در انتظار",
+        "contacted": "تماس گرفته شد",
+        "handed_over": "تحویل شد",
+        "refused": "رد شد"
+      },
+      "log": {
+        "title": "گزارش پخش زنده",
+        "empty": "رکوردی نیست",
+        "chainOk": "زنجیره سالم است",
+        "chainBroken": "زنجیره آسیب دیده است",
+        "result": {
+          "found": "پیدا شد",
+          "out_of_range": "خارج از محدوده",
+          "not_a_number": "عدد نیست",
+          "excluded": "حذف‌شده",
+          "ticket_already_won": "بلیت قبلاً برنده شده",
+          "owner_already_won": "صاحب بلیت قبلاً برنده شده",
+          "owner_deleted": "حساب حذف شده",
+          "not_frozen": "منجمد نشده"
+        },
+        "action": {
+          "freeze": "انجماد",
+          "unfreeze": "رفع انجماد",
+          "lookup": "جستجو",
+          "contacts_shown": "نمایش اطلاعات تماس",
+          "profile_opened": "باز کردن پروفایل",
+          "winner_fixed": "ثبت برنده",
+          "winner_revoked": "لغو برد",
+          "redraw_required": "نیاز به قرعه‌کشی مجدد",
+          "handover_changed": "وضعیت تحویل",
+          "export": "خروجی",
+          "participants_contacts": "مشاهده اطلاعات تماس شرکت‌کنندگان",
+          "complete": "پایان",
+          "cancel": "لغو",
+          "refund_restored": "بازپرداخت لغو شد"
+        }
+      },
+      "live": {
+        "loadFailed": "بارگیری پنل پخش زنده ممکن نشد",
+        "total_one": "{{count}} بلیت",
+        "total_other": "{{count}} بلیت",
+        "range": "شماره‌ها: {{min}}–{{max}}",
+        "noEntries": "بلیت پذیرفته‌شده‌ای نیست",
+        "notFrozen": "قرعه‌کشی منجمد نیست: شماره‌ها هنوز اختصاص نیافته‌اند.",
+        "inputLabel": "شماره بلیت",
+        "inputPlaceholder": "شماره را وارد کنید",
+        "find": "یافتن بلیت",
+        "winnerCard": "کارت برنده",
+        "showContacts": "نمایش اطلاعات تماس",
+        "hideContacts": "پنهان کردن اطلاعات تماس",
+        "openProfile": "باز کردن پروفایل",
+        "prize": "جایزه",
+        "choosePrize": "جایزه را انتخاب کنید",
+        "fix": "ثبت برنده",
+        "fixed": "برنده ثبت شد: شماره {{number}}",
+        "prizes": "جوایز",
+        "freeSlot": "خالی",
+        "redraw": "قرعه‌کشی مجدد",
+        "numbers": "شماره‌ها",
+        "hash": "چک‌سام",
+        "desktopHint": "پنل برای مرورگر رایانه طراحی شده است؛ در Telegram پنجره‌های اطلاعات تماس متفاوت باز می‌شوند.",
+        "contactsTitle": "اطلاعات تماس برنده",
+        "contactsHidden": "اطلاعات تماس پنهان است. می‌توانید این پنجره را ببندید.",
+        "noProfile": "شرکت‌کننده فرم را پر نکرده است",
+        "contact": "تماس",
+        "preferred": "ترجیحی",
+        "result": {
+          "found": "بلیت پیدا شد",
+          "out_of_range": "شماره {{number}} در محدوده نیست. عدد جدیدی انتخاب کنید",
+          "not_a_number": "این شماره نیست. یک عدد وارد کنید",
+          "excluded": "شماره {{number}} خارج شده است. عدد جدیدی انتخاب کنید",
+          "ticket_already_won": "بلیت شماره {{number}} قبلاً برنده شده است. عدد جدیدی انتخاب کنید",
+          "owner_already_won": "مالک بلیت قبلاً جایزه برده است — یک جایزه برای هر شرکت‌کننده. عدد جدیدی انتخاب کنید",
+          "owner_deleted": "مالک بلیت حساب خود را حذف کرده است. عدد جدیدی انتخاب کنید",
+          "not_frozen": "قرعه‌کشی منجمد نیست"
+        },
+        "fixError": {
+          "excluded": "شماره خارج شده است. عدد جدیدی انتخاب کنید",
+          "ticket_already_won": "این بلیت قبلاً برنده شده است. عدد جدیدی انتخاب کنید",
+          "owner_already_won": "یک جایزه برای هر شرکت‌کننده: مالک بلیت قبلاً برنده شده است. عدد جدیدی انتخاب کنید",
+          "owner_deleted": "مالک حساب خود را حذف کرده است. عدد جدیدی انتخاب کنید",
+          "out_of_range": "شماره خارج از محدوده است. عدد جدیدی انتخاب کنید",
+          "lookup_without_owner": "شماره مالک ندارد. عدد جدیدی انتخاب کنید",
+          "ticket_not_active": "بلیت دیگر فعال نیست. عدد جدیدی انتخاب کنید"
+        }
+      },
+      "catchUp": {
+        "title": "پرداخت‌های دوران پنهان بودن",
+        "question_one": "در مدتی که قرعه‌کشی پنهان بود، {{count}} پرداخت رسید. برای آن بلیت صادر شود؟",
+        "question_other": "در مدتی که قرعه‌کشی پنهان بود، {{count}} پرداخت رسید. برای آن‌ها بلیت صادر شود؟",
+        "window": "قرعه‌کشی از {{from}} تا {{to}} پنهان بود.",
+        "yes": "صدور بلیت",
+        "no": "صادر نشود",
+        "yesHint": "صدور بلیت — تطبیق بعدی برای این پرداخت‌ها بلیت صادر می‌کند.",
+        "noHint": "صادر نشود — برای این بازه نه اکنون و نه هنگام انجماد بلیتی صادر نمی‌شود."
+      },
+      "notices": {
+        "piiKeyTitle": "کلیدهای رمزنگاری فرم‌ها بارگذاری نشدند",
+        "missedWhileUnpublished_one": "در مدت پنهان بودن قرعه‌کشی، {{count}} پرداخت بدون بلیت رسیده است. هنگام انتشار می‌توانید دربارهٔ صدور بلیت برای آن تصمیم بگیرید.",
+        "missedWhileUnpublished_other": "در مدت پنهان بودن قرعه‌کشی، {{count}} پرداخت بدون بلیت رسیده است. هنگام انتشار می‌توانید دربارهٔ صدور بلیت برای آن‌ها تصمیم بگیرید.",
+        "accrualGaps": "بازه‌های بدون صدور بلیت:",
+        "piiKeyFailed": "ربات نتوانست کلیدهای فرم را از پایگاه داده بخواند — فرم‌های شرکت‌کنندگان اکنون ذخیره یا باز نمی‌شوند. اتصال پایگاه داده و گزارش ربات را بررسی کنید."
+      },
+      "completedOverCap_one": "از این تعداد {{count}} بلیت سوخت: در سقف بلیت قرعه‌کشی بعدی جا نشد.",
+      "completedOverCap_other": "از این تعداد {{count}} بلیت سوخت: در سقف بلیت قرعه‌کشی بعدی جا نشدند.",
+      "subtitle": "بلیت برای شارژ، جوایز و پخش زنده",
+      "createShort": "ایجاد",
+      "filter": "وضعیت قرعه‌کشی",
+      "emptyFilter": "قرعه‌کشی با این وضعیت وجود ندارد",
+      "historySubtitle": "قرعه‌کشی‌های پایان‌یافته و برندگان"
+    }
   },
   "adminUpdates": {
     "title": "به‌روزرسانی‌ها",
@@ -8088,13 +8585,13 @@
       "subtitle": "آمار اشتراک",
       "active": "فعال",
       "trial": "آزمایشی",
-      "paid": "پرداخت شده",
+      "paid": "کامل",
       "expired": "منقضی شده",
       "newSubscriptions": "اشتراک‌های جدید",
       "today": "امروز",
       "week": "هفته",
       "month": "ماه",
-      "conversion": "تبدیل آزمایشی به پولی"
+      "conversion": "تبدیل آزمایشی به کامل"
     },
     "servers": {
       "title": "سرورها",
@@ -8246,7 +8743,7 @@
       "returnToTelegram": "برای ادامه به تلگرام بازگردید",
       "openTelegram": "باز کردن تلگرام",
       "continueInBrowser": "ادامه احراز هویت در مرورگر باز شده",
-      "pollingTimeout": "بررسی احراز هویت منقضی شد. اگر اتصال را تکمیل کرده‌اید صفحه را بارگذاری مجدد کنید.",
+      "pollingTimeout": "زمان تأیید اتصال تمام شد. اتصال را دوباره شروع کنید.",
       "providers": {
         "telegram": "تلگرام",
         "email": "ایمیل",
@@ -8255,14 +8752,30 @@
         "discord": "دیسکورد",
         "vk": "VK"
       },
-      "backToAccounts": "بازگشت به فهرست حساب‌ها"
+      "backToAccounts": "بازگشت به فهرست حساب‌ها",
+      "linkConfirmCodeTitle": "کد تأیید اتصال",
+      "linkConfirmCodeText": "به برنامه‌ای که اتصال را از آن شروع کردید برگردید و این کد را وارد کنید. اگر اتصال {{email}} را شروع نکرده‌اید، این صفحه را ببندید و کد را به کسی ندهید.",
+      "linkConfirmCodeTextNoEmail": "به برنامه‌ای که اتصال را از آن شروع کردید برگردید و این کد را وارد کنید. اگر اتصال را شروع نکرده‌اید، این صفحه را ببندید و کد را به کسی ندهید.",
+      "linkConfirmEnterCode": "کد نمایش‌داده‌شده در مرورگر را وارد کنید",
+      "linkConfirm": "تأیید",
+      "linkConfirmInvalid": "کد نادرست است یا منقضی شده. اتصال را دوباره شروع کنید."
     },
     "emailMergePasswordRequired": "این ایمیل قبلاً به حساب دیگری تعلق دارد. برای ادغام حساب‌ها، رمز عبور آن حساب را وارد کنید.",
     "emailMergeCodeSent": "کد تأیید به آن ایمیل ارسال شد.",
     "emailMergeCodeDescription": "این ایمیل قبلاً به حساب دیگری تعلق دارد. کدی به آن ارسال کردیم — برای تأیید مالکیت و ادغام حساب‌ها آن را وارد کنید.",
     "emailMergeCodeLabel": "کد ارسال‌شده در ایمیل",
     "emailMergeConfirm": "تأیید و ادغام",
-    "emailMergeCodeInvalid": "کد نامعتبر یا منقضی‌شده"
+    "emailMergeCodeInvalid": "کد نامعتبر یا منقضی‌شده",
+    "sessions": {
+      "title": "نشست‌ها",
+      "logoutAll": "خروج از همهٔ نشست‌ها",
+      "logoutAllDescription": "ورود به پنل در همهٔ دستگاه‌ها، از جمله همین دستگاه، پایان می‌یابد. بعداً می‌توانید دوباره وارد شوید.",
+      "logoutAllConfirm": "از پنل در همهٔ دستگاه‌ها، از جمله همین دستگاه، خارج شوید؟"
+    },
+    "confirmEmail": "تأیید ایمیل",
+    "emailNotProven": "تأیید نشده",
+    "emailNotProvenHint": "می‌توانید با این نشانی وارد شوید، اما هنوز تأیید نشده است. آن را با پیوند داخل ایمیل تأیید کنید.",
+    "resendTooOften": "ایمیل چند بار ارسال شده است. بعداً دوباره تلاش کنید."
   },
   "theme": {
     "colors": "رنگ‌های تم",
@@ -8307,7 +8820,10 @@
     "enterAnswer": "پاسخ خود را وارد کنید",
     "submit": "ارسال",
     "imHere": "من اینجام!",
-    "days_one": "{{count}} روز"
+    "days_one": "{{count}} روز",
+    "gameError": "بازی باز نشد",
+    "answerError": "پاسخ ارسال نشد",
+    "sendAgain": "ارسال دوباره"
   },
   "polls": {
     "title": "نظرسنجی‌ها",
@@ -8854,6 +9370,7 @@
     "giftSentTo": "هدیه به {{contact}} ارسال شد",
     "purchaseFailed": "پرداخت ناموفق",
     "purchaseFailedDesc": "پرداخت انجام نشد. دوباره تلاش کنید.",
+    "purchaseRefunded": "مبلغ پرداخت بازگردانده شد",
     "subscriptionLink": "لینک اشتراک",
     "daysAccess": "روز دسترسی",
     "error": "خطا",
@@ -8916,7 +9433,17 @@
       "hours": "ساعت",
       "minutes": "دقیقه",
       "seconds": "ثانیه"
-    }
+    },
+    "accountLoginRequiredTitle": "وارد پنل شوید",
+    "accountLoginRequiredText": "این خرید به یک حساب موجود اضافه شد. برای دیدن اشتراک وارد پنل شوید.",
+    "accountLoginRequiredPendingText": "این خرید به یک حساب موجود اضافه شد و در انتظار فعال‌سازی است. برای فعال‌سازی وارد پنل شوید.",
+    "separateAccountText": "این خرید روی یک حساب جداگانه ثبت شد. با دکمهٔ زیر وارد شوید و در پروفایل تلگرام یا یک شبکهٔ اجتماعی را متصل کنید تا بعداً هم بتوانید وارد شوید.",
+    "signIn": "ورود",
+    "signInToActivate": "فعال‌سازی خرید",
+    "pendingPurchasesTitle": "خریدهای در انتظار فعال‌سازی",
+    "pendingPurchasePeriod": "مدت: {{days}} روز",
+    "activate": "فعال‌سازی",
+    "purchaseActivated": "خرید فعال شد"
   },
   "gift": {
     "title": "هدیه اشتراک",
@@ -8965,7 +9492,7 @@
     "period": "مدت",
     "giftMessageLabel": "پیام",
     "recipientLabel": "گیرنده",
-    "featureDisabled": "قابلیت هدیه موقتاً در دسترس نیست",
+    "featureDisabled": "قابلیت هدیه در دسترس نیست",
     "redirecting": "در حال انتقال...",
     "pending": {
       "title": "شما یک هدیه دریافت کردید!",
@@ -9032,7 +9559,9 @@
     "codeCopied": "کد کپی شد!",
     "sharePreview": "پیام برای ارسال",
     "deviceCount_other": "{{count}} دستگاه",
-    "devicesShort_other": "دستگاه"
+    "devicesShort_other": "دستگاه",
+    "accountLoginRequired": "این ایمیل قبلاً ثبت شده است. وارد پنل یا ربات شوید و هدیه را آنجا فعال کنید.",
+    "activateSignedIn": "فعال‌سازی هدیه"
   },
   "news": {
     "title": "اخبار و به‌روزرسانی‌ها",
@@ -9266,11 +9795,12 @@
     "registrationUnavailable": "بررسی امکان ثبت‌نام انجام نشد. بعداً دوباره تلاش کنید.",
     "legalConsent": "پذیرش اسناد حقوقی الزامی است",
     "channelSubscription": "برای ادامه در کانال‌های الزامی عضو شوید",
-    "emailUnverifiedLocal": "حسابی با این ایمیل وجود دارد اما ایمیل تأیید نشده است. پیش از پیوند ورود اجتماعی، تأیید ایمیل را تکمیل کنید یا از ربات تلگرام استفاده کنید.",
+    "emailUnverifiedLocal": "حسابی با این ایمیل وجود دارد که با روش دیگری وارد می‌شود (تلگرام یا شبکهٔ اجتماعی دیگر). اگر متعلق به شماست، از همان راه وارد شوید و این شبکهٔ اجتماعی را در پروفایل متصل کنید. اگر نه، با پشتیبانی تماس بگیرید.",
     "checkoutProcessed": "این خرید قبلاً پذیرفته شده است. پیش از خرید دوباره، فهرست اشتراک‌ها را بررسی کنید.",
     "tariffMismatch": "اشتراک انتخاب‌شده به تغییر طرح نیاز دارد. صفحه را تازه کنید و «تغییر طرح» را انتخاب کنید.",
     "subscriptionSelection": "یک اشتراک انتخاب کنید",
     "tariffRequired": "اشتراک طرح ندارد. ابتدا یک طرح انتخاب کنید.",
+    "maxSubscriptionsReached": "به حداکثر تعداد اشتراک رسیده‌اید. یکی از اشتراک‌های موجود را تمدید کنید.",
     "validation": {
       "missing": "این فیلد الزامی است",
       "integer": "یک عدد صحیح وارد کنید",
@@ -9475,7 +10005,7 @@
     "purchase146": "اشتراک شما غیرفعال است",
     "purchase147": "خرید ترافیک اضافی در دوره آزمایشی در دسترس نیست",
     "purchase148": "ترافیک شما از قبل نامحدود است",
-    "purchase149": "مدیریت ترافیک فقط برای اشتراک‌های پولی در دسترس است",
+    "purchase149": "مدیریت ترافیک فقط برای اشتراک‌های کامل در دسترس است",
     "purchase150": "مدیریت ترافیک برای این اشتراک در دسترس نیست",
     "purchase151": "این بسته ترافیک از قبل در حال استفاده است",
     "purchase152": "بسته ترافیک نامعتبر است",
@@ -9645,7 +10175,7 @@
     "admin037": "شناسه Remnawave به چند اشتراک متصل است",
     "admin038": "به‌روزرسانی موجودی ناموفق بود",
     "admin039": "کاربر اشتراک ندارد",
-    "admin040": "اشتراک فعال و پرداخت‌شده است؛ برای حذف اجباری force=true را ارسال کنید",
+    "admin040": "اشتراک کامل فعال است؛ برای حذف اجباری force=true را ارسال کنید",
     "admin041": "کاربر یافت نشد یا مسدودسازی ناموفق بود",
     "admin042": "کاربر یافت نشد یا رفع مسدودی ناموفق بود",
     "admin043": "مدیر نمی‌تواند کمیسیون معرفی خود را تغییر دهد",
@@ -9868,6 +10398,7 @@
     "service055": "همگام‌سازی کامل در حال اجرا است",
     "service056": "API سرویس Remnawave پیکربندی نشده است",
     "service057": "API سرویس RemnaWave پیکربندی نشده است",
+    "service058": "اشتراک انتخاب‌شده دیگر در دسترس نیست. دوباره انتخاب کنید.",
     "accountDeleted": "حساب به دلیل عدم فعالیت غیرفعال شده است. برای بازیابی دسترسی، ربات را باز کنید و /start را بفرستید.",
     "noTelegramId": "کاربر فقط با ایمیل ثبت‌نام کرده و نمی‌تواند پیام‌های Telegram را دریافت کند",
     "botNotConfigured": "توکن ربات تنظیم نشده است",
@@ -10083,7 +10614,26 @@
     "plategaSubscriptionCreateFailed": "ایجاد اشتراک Platega ناموفق بود",
     "cartUnavailable": "سبد خرید در دسترس نیست",
     "tariffServersUnavailable": "سرورهای این تعرفه اکنون در دسترس نیستند. تعرفه دیگری انتخاب کنید یا با پشتیبانی تماس بگیرید.",
-    "subscriptionNotActive": "اشتراک فعال نیست (وضعیت: {{status}}). تغییر تعرفه ممکن نیست."
+    "subscriptionNotActive": "اشتراک فعال نیست (وضعیت: {{status}}). تغییر تعرفه ممکن نیست.",
+    "user091": "قالب پاسخ نامعتبر است",
+    "user092": "پاسخ پردازش نشد، لطفاً دوباره تلاش کنید",
+    "auth042": "حساب‌های مدیر نمی‌توانند با پیوند ربات وارد شوند. لطفاً از طریق تلگرام وارد شوید.",
+    "template095": "تنظیم «{{param1}}» بر زیرساخت یا اعتماد اثر می‌گذارد و فقط مالکی که در ADMIN_IDS/ADMIN_EMAILS آمده می‌تواند آن را تغییر دهد.",
+    "admin206": "فقط مالکان فهرست‌شده در ADMIN_IDS/ADMIN_EMAILS می‌توانند سیاست‌های سراسری را مدیریت کنند",
+    "admin207": "نمی‌توان سیاست‌های نقشی هم‌سطح یا بالاتر از سطح خودتان را مدیریت کرد",
+    "user093": "اشتراک توسط مدیر غیرفعال شده و قابل ازسرگیری نیست",
+    "user094": "پیوست پیدا نشد، دوباره بارگذاری کنید",
+    "user095": "پیوست‌ها موقتاً در دسترس نیستند، بعداً دوباره تلاش کنید",
+    "accountLoginRequired": "این خرید به یک حساب موجود اضافه شده است. برای فعال‌سازی وارد پنل شوید.",
+    "emailInUseLinkInProfile": "حسابی با این ایمیل وجود دارد. از راه دیگری وارد شوید و این شبکهٔ اجتماعی را در پروفایل متصل کنید.",
+    "loginRequiredToVerify": "این حساب با تلگرام یا یک شبکهٔ اجتماعی هم وارد می‌شود. از همان راه وارد شوید و دوباره پیوند ایمیل را باز کنید.",
+    "loginRequiredToChangeEmail": "برای تغییر ایمیل این حساب، با تلگرام یا شبکهٔ اجتماعی متصل‌شده وارد شوید.",
+    "auth043": "از این نشانی ایمیل نمی‌توان برای خرید استفاده کرد",
+    "auth044": "از این نشانی ایمیل نمی‌توان برای دریافت هدیه استفاده کرد",
+    "auth045": "اتصال موقتاً در دسترس نیست. بعداً دوباره تلاش کنید.",
+    "auth046": "کد نادرست است یا منقضی شده. اتصال را دوباره شروع کنید.",
+    "purchaseRefunded": "مبلغ پرداخت بازگردانده شده است و این خرید یا هدیه دیگر قابل فعال‌سازی نیست.",
+    "switchTermsChanged": "شرایط تغییر طرح عوض شده است. مبلغ و محدودیت‌های جدید را بررسی و دوباره تأیید کنید."
   },
   "apiResults": {
     "emptyNode": "گره خالی",
@@ -10121,6 +10671,205 @@
     "testUnlimited": "دسترسی آزمایشی بدون تاریخ انقضا فعال شد",
     "testUntil": "دسترسی آزمایشی تا {{until}} فعال شد",
     "discount": "تخفیف {{percent}}% فعال شد!",
-    "discountUntil": "تخفیف {{percent}}% فعال شد! معتبر تا {{until}}"
+    "discountUntil": "تخفیف {{percent}}% فعال شد! معتبر تا {{until}}",
+    "prizeAutopayBlocked": "جایزه واریز نشد: پرداخت خودکار روی اشتراک شما فعال است. لطفاً با پشتیبانی تماس بگیرید.",
+    "prizeNotCredited": "جایزه واریز نشد. لطفاً با پشتیبانی تماس بگیرید."
+  },
+  "raffle": {
+    "title": "قرعه‌کشی",
+    "empty": "در حال حاضر قرعه‌کشی وجود ندارد",
+    "loadFailed": "بارگیری قرعه‌کشی ممکن نشد",
+    "drawAt": "پخش زنده: {{date}}",
+    "timezoneNote": "زمان در منطقه شما ({{browser}})؛ منطقه قرعه‌کشی — {{raffle}}",
+    "accrualPeriod": "بلیت‌ها از {{from}} تا {{to}} صادر می‌شوند",
+    "myTickets": "بلیت‌های من",
+    "myTicketsCount_one": "{{count}} بلیت",
+    "myTicketsCount_other": "{{count}} بلیت",
+    "pendingProfileCount_one": "{{count}} بلیت منتظر فرم است",
+    "pendingProfileCount_other": "{{count}} بلیت منتظر فرم هستند",
+    "description": "درباره قرعه‌کشی",
+    "prizes": "جوایز",
+    "rules": "قوانین شرکت",
+    "stream": "تماشای پخش زنده",
+    "howToGet": "چگونه بلیت بگیریم",
+    "howToGetText": "برای هر شارژ موجودی در دوره تخصیص، بر اساس بالاترین آستانه رسیده بلیت دریافت می‌کنید. بلیت‌های پرداخت‌های مختلف جمع می‌شوند.",
+    "ticketLimit": "سقف بلیت برای هر شرکت‌کننده: {{limit}}",
+    "topUp": "شارژ موجودی",
+    "snapshot": "شماره‌ها اختصاص یافت",
+    "snapshotEntries_one": "قرعه‌کشی {{count}} شماره دارد. چک‌سام فهرست:",
+    "snapshotEntries_other": "قرعه‌کشی {{count}} شماره دارد. چک‌سام فهرست:",
+    "status": {
+      "draft": "پیش‌نویس",
+      "active": "در جریان",
+      "frozen": "شماره‌ها اختصاص یافت",
+      "completed": "پایان یافته",
+      "cancelled": "لغو شده"
+    },
+    "ticketStatus": {
+      "active": "فعال",
+      "pending_profile": "منتظر فرم",
+      "won": "برنده",
+      "burned": "سوخته",
+      "annulled": "باطل شده",
+      "carried": "منتقل شده",
+      "unknown": "نامشخص"
+    },
+    "countdown": {
+      "days": "روز",
+      "hours": "ساعت",
+      "minutes": "دقیقه",
+      "seconds": "ثانیه",
+      "started": "پخش زنده شروع شده است"
+    },
+    "thresholds": {
+      "amount": "مبلغ شارژ",
+      "tickets": "بلیت برای هر پرداخت",
+      "from": "از {{amount}}"
+    },
+    "tickets": {
+      "number": "شماره {{number}}",
+      "numberLater": "شماره پیش از پخش زنده اختصاص می‌یابد",
+      "issued": "دریافت در {{date}}",
+      "expires": "معتبر تا {{date}}",
+      "carryOver": "به قرعه‌کشی بعدی منتقل می‌شود",
+      "empty": "هنوز بلیتی ندارید",
+      "burnedHint": "بلیت‌های سوخته در قرعه‌کشی زنده شرکت ندارند: یا به قرعه‌کشی بعدی منتقل نشده‌اند یا برای پرداختی صادر شده‌اند که پس از اختصاص شماره‌ها رسیده است."
+    },
+    "contact": {
+      "telegram": "Telegram",
+      "whatsapp": "WhatsApp",
+      "phone": "تلفن"
+    },
+    "profile": {
+      "title": "فرم شرکت‌کننده",
+      "modeBeforeDraw": "بلیت‌ها فقط با فرم کامل در قرعه‌کشی شرکت می‌کنند.",
+      "modeAtHandover": "برای تحویل جایزه فرم لازم است.",
+      "complete": "فرم کامل است — شما شرکت دارید",
+      "missing": "کم است: {{fields}}",
+      "fields": {
+        "last_name": "نام خانوادگی",
+        "first_name": "نام",
+        "middle_name": "نام پدر",
+        "phone": "تلفن",
+        "telegram_username": "نام کاربری Telegram",
+        "whatsapp": "WhatsApp",
+        "preferred_contact": "روش ترجیحی تماس"
+      },
+      "placeholders": {
+        "last_name": "محمدی",
+        "first_name": "علی",
+        "middle_name": "رضا",
+        "phone": "+98 912 000 0000",
+        "telegram_username": "username",
+        "whatsapp": "+98 912 000 0000"
+      },
+      "noPreference": "فرقی نمی‌کند",
+      "consent": "با پردازش داده‌های شخصی موافقم",
+      "consentDefault": "داده‌های فرم فقط برای تماس با برنده و تحویل جایزه استفاده می‌شود و فقط مدیران با دسترسی ویژه آن را می‌بینند.",
+      "consentRequired": "موافقت با پردازش داده‌های شخصی لازم است",
+      "rules": "قوانین قرعه‌کشی را می‌پذیرم",
+      "rulesRequired": "پذیرش قوانین قرعه‌کشی لازم است",
+      "save": "ذخیره فرم",
+      "saved": "فرم ذخیره شد",
+      "delete": "حذف فرم",
+      "deleteConfirm": "فرم حذف و موافقت لغو شود؟ بلیت‌ها در قرعه‌کشی‌هایی که فرم لازم دارند دوباره منتظر فرم می‌مانند.",
+      "fieldError": {
+        "required": "فیلد الزامی",
+        "invalid": "قالب نامعتبر",
+        "disabled": "این فیلد اکنون استفاده نمی‌شود",
+        "unknown_field": "فیلد ناشناخته",
+        "channel_disabled": "این روش تماس در دسترس نیست"
+      }
+    },
+    "errors": {
+      "raffle_not_found": "قرعه‌کشی پیدا نشد",
+      "raffles_disabled": "قرعه‌کشی‌ها غیرفعال هستند",
+      "version_mismatch": "قرعه‌کشی در زبانه دیگری تغییر کرد. دوباره بارگیری شد — ویرایش را تکرار کنید",
+      "field_locked_in_status": "این فیلد در وضعیت فعلی قرعه‌کشی قابل تغییر نیست",
+      "accrual_start_locked": "شروع تخصیص قابل تغییر نیست: بلیت‌ها قبلاً صادر شده‌اند",
+      "date_only_forward": "تاریخ‌های قرعه‌کشی فعال فقط به جلو جابه‌جا می‌شوند",
+      "raffle_not_draft": "فقط برای پیش‌نویس در دسترس است",
+      "raffle_not_active": "قرعه‌کشی فعال نیست",
+      "raffle_not_frozen": "قرعه‌کشی منجمد نیست",
+      "raffle_cancelled": "قرعه‌کشی لغو شده است",
+      "raffle_not_cancellable": "این قرعه‌کشی قابل لغو نیست",
+      "raffle_has_winners": "قرعه‌کشی برنده دارد",
+      "thresholds_required": "ابتدا حداقل یک آستانه اضافه کنید",
+      "thresholds_locked": "آستانه‌ها پس از انجماد قفل هستند",
+      "prizes_locked": "جوایز پس از انجماد قفل هستند",
+      "prize_has_winners": "این جایزه برنده دارد",
+      "prize_quantity_below_taken_slots": "تعداد کمتر از جایگاه‌های قرعه‌کشی‌شده است",
+      "freeze_too_early": "انجماد فقط پس از پایان دوره تخصیص ممکن است",
+      "unfreeze_after_lookup": "رفع انجماد ممکن نیست: پس از انجماد جستجو یا برد انجام شده است",
+      "carry_over_target_invalid": "قرعه‌کشی مقصد باید پیش‌نویس یا فعال باشد",
+      "carry_over_target_self": "انتقال بلیت به همین قرعه‌کشی ممکن نیست",
+      "lookup_expired": "جستجو منقضی شد. بلیت را دوباره پیدا کنید",
+      "lookup_superseded": "جستجوی جدیدی انجام شد — اطلاعات تماس این شماره بسته شد",
+      "lookup_without_owner": "این شماره مالک ندارد",
+      "lookup_not_found": "جستجو پیدا نشد",
+      "slot_taken": "این جایگاه جایزه پر است",
+      "no_free_slot": "جایگاه خالی برای این جایزه نمانده است",
+      "slot_out_of_range": "این جایزه چنین جایگاهی ندارد",
+      "ticket_not_active": "بلیت فعال نیست",
+      "winner_conflict": "برنده هم‌زمان در زبانه دیگری ثبت شد",
+      "winner_not_confirmed": "برد قبلاً لغو شده است",
+      "excluded": "شماره از قرعه‌کشی خارج شده است",
+      "ticket_already_won": "این بلیت قبلاً برنده شده است",
+      "owner_already_won": "مالک بلیت قبلاً جایزه برده است",
+      "owner_deleted": "مالک بلیت حساب خود را حذف کرده است",
+      "out_of_range": "شماره خارج از محدوده است",
+      "invalid_field": "فیلدهای فرم را بررسی کنید",
+      "title_required": "عنوان را وارد کنید",
+      "accrual_window_invalid": "پایان تخصیص باید بعد از شروع باشد",
+      "draw_before_accrual_end": "پخش زنده نمی‌تواند قبل از پایان تخصیص باشد",
+      "invalid_timezone": "منطقه زمانی ناشناخته",
+      "stream_url_must_be_https": "پیوند پخش باید با https:// شروع شود",
+      "invalid_threshold": "آستانه نامعتبر",
+      "duplicate_threshold_amount": "مبالغ آستانه تکراری است",
+      "too_many_thresholds": "آستانه‌ها بیش از حد است (حداکثر ۵۰)",
+      "too_many_tickets": "بلیت‌های هر آستانه بیش از حد است (حداکثر ۱۰۰۰۰)",
+      "prize_title_required": "نام جایزه را وارد کنید",
+      "invalid_prize_quantity": "تعداد جایزه از ۱ تا ۱۰۰۰ است",
+      "invalid_send_time": "زمان ارسال نامعتبر",
+      "reminder_d0_after_draw": "یادآوری روز پخش باید دست‌کم یک ساعت قبل از پخش ارسال شود",
+      "duplicate_rule": "این قانون از قبل وجود دارد",
+      "unknown_payment_method": "روش پرداخت ناشناخته",
+      "invalid_auto_freeze_minutes": "انجماد خودکار از ۰ تا ۱۰۰۸۰ دقیقه است",
+      "file_too_large": "فایل خیلی بزرگ است",
+      "unsupported_media_type": "از تصویر JPEG، PNG یا WebP استفاده کنید",
+      "media_processing_failed": "پردازش تصویر ممکن نشد",
+      "generic": "خطا: {{code}}",
+      "unknown": "مشکلی پیش آمد. دوباره تلاش کنید",
+      "invalid_max_tickets_per_user": "سقف بلیت باید عددی صحیح از ۱ تا ۱٬۰۰۰٬۰۰۰ یا خالی باشد",
+      "catch_up_choice_required": "تصمیم بگیرید که برای پرداخت‌های دوران پنهان بودن قرعه‌کشی بلیت صادر شود یا نه",
+      "numbers_not_published": "فهرست شماره‌ها منتشر نشده است",
+      "rate_limited": "درخواست‌ها بیش از حد است. یک دقیقه صبر کنید و صفحه را تازه کنید",
+      "invalid_export_format": "قالب خروجی ناشناخته است",
+      "raffle_unpublished": "قرعه‌کشی پنهان است. ابتدا آن را منتشر کنید (با تصمیم دربارهٔ پرداخت‌های جامانده) و سپس منجمد کنید"
+    },
+    "publicNumbers": {
+      "kicker": "شماره‌های قرعه‌کشی",
+      "title": "فهرست شماره‌ها",
+      "open": "فهرست شماره‌های پخش زنده",
+      "notPublished": "فهرست شماره‌های این قرعه‌کشی منتشر نشده است.",
+      "loadFailed": "بارگذاری فهرست شماره‌ها ممکن نشد",
+      "hashOk": "جمع کنترلی با فهرست مطابقت دارد",
+      "hashMismatch": "جمع کنترلی با فهرست مطابقت ندارد",
+      "hashHint": "جمع کنترلی SHA-256 سطرهای «شماره:کد» به ترتیب صعودی شماره است — می‌توانید آن را با مقدار نشان‌داده‌شده در پخش زنده مقایسه کنید.",
+      "search": "جست‌وجو با کد بلیت یا شماره",
+      "empty": "چیزی یافت نشد",
+      "number": "شماره",
+      "code": "کد بلیت",
+      "excluded": "حذف‌شده"
+    },
+    "banner": {
+      "active": "بلیت تا {{date}} · پخش زنده {{draw}}",
+      "frozen": "شماره‌ها اختصاص یافت، پخش زنده {{date}}",
+      "tickets_one": "شما {{count}} بلیت دارید",
+      "tickets_other": "شما {{count}} بلیت دارید",
+      "noTickets": "برای دریافت بلیت موجودی خود را افزایش دهید",
+      "noTicketsFrozen": "پخش زنده را تماشا کنید و نتایج را دنبال کنید",
+      "dismiss": "پنهان کردن بنر قرعه‌کشی"
+    }
   }
 }

@@ -79,8 +79,8 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
               <DialogPrimitive.Content
                 ref={ref}
                 className={cn(
-                  'fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2',
-                  'max-h-[85vh] w-full max-w-lg',
+                  'fixed left-1/2 top-1/2 z-50',
+                  'max-h-[85vh] w-[calc(100%-2rem)] max-w-lg',
                   'grid gap-4 overflow-auto',
                   'rounded-linear-lg border border-dark-700/50 bg-dark-900/95 backdrop-blur-linear',
                   'p-6 shadow-linear-lg',
@@ -91,6 +91,8 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
                 {...props}
               >
                 <motion.div
+                  // Центрирование — через motion: его inline-transform затирает классы -translate-*.
+                  style={{ x: '-50%', y: '-50%' }}
                   variants={scale}
                   initial="initial"
                   animate="animate"

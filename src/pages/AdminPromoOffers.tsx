@@ -1,3 +1,4 @@
+import { usePermissionStore } from '@/store/permissions';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -57,6 +58,8 @@ const getOfferTypeLabel = (offerType: string): string => {
 };
 
 export default function AdminPromoOffers() {
+  const canEdit = usePermissionStore((state) => state.hasPermission('promo_offers:edit'));
+  const canSend = usePermissionStore((state) => state.hasPermission('promo_offers:send'));
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { capabilities } = usePlatform();
@@ -97,13 +100,15 @@ export default function AdminPromoOffers() {
             <p className="text-sm text-dark-400">{t('admin.promoOffers.subtitle')}</p>
           </div>
         </div>
-        <button
-          onClick={() => navigate('/admin/promo-offers/send')}
-          className="flex items-center justify-center gap-2 rounded-lg bg-accent-500 px-4 py-2 text-on-accent transition-colors hover:bg-accent-600"
-        >
-          <SendIcon />
-          {t('admin.promoOffers.sendButton')}
-        </button>
+        {canSend && (
+          <button
+            onClick={() => navigate('/admin/promo-offers/send')}
+            className="flex items-center justify-center gap-2 rounded-lg bg-accent-500 px-4 py-2 text-on-accent transition-colors hover:bg-accent-600"
+          >
+            <SendIcon />
+            {t('admin.promoOffers.sendButton')}
+          </button>
+        )}
       </div>
 
       {/* Tabs */}
@@ -158,12 +163,16 @@ export default function AdminPromoOffers() {
                         </span>
                       </div>
                     </div>
-                    <button
-                      onClick={() => navigate(`/admin/promo-offers/templates/${template.id}/edit`)}
-                      className="rounded-lg bg-dark-700 p-2 text-dark-300 transition-colors hover:bg-dark-600 hover:text-dark-100"
-                    >
-                      <EditIcon />
-                    </button>
+                    {canEdit && (
+                      <button
+                        onClick={() =>
+                          navigate(`/admin/promo-offers/templates/${template.id}/edit`)
+                        }
+                        className="rounded-lg bg-dark-700 p-2 text-dark-300 transition-colors hover:bg-dark-600 hover:text-dark-100"
+                      >
+                        <EditIcon />
+                      </button>
+                    )}
                   </div>
 
                   <div className="space-y-2 text-sm">

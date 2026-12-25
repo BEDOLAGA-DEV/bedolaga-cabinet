@@ -375,6 +375,8 @@
     @apply bg-champagne-200 font-sans text-champagne-900 antialiased;
     overscroll-behavior-y: contain;
     -webkit-overflow-scrolling: touch;
+    /* Как и в тёмной теме: слой сугробов растянут по body, а не по экрану. */
+    position: relative;
   }
 
   /* Light theme: swap dark palette → dynamic champagne palette from API.
@@ -682,6 +684,25 @@ img.twemoji {
   .input {
     @apply w-full rounded-xl border border-dark-700/50 bg-dark-800/50 px-4 py-3 text-sm text-dark-100 placeholder-dark-500 duration-200 focus:border-accent-500/50 focus:outline-none focus:ring-2 focus:ring-accent-500/20;
     transition-property: color, background-color, border-color, box-shadow;
+  }
+
+  /* iOS рисует поля даты и времени своей шириной и без высоты у пустых: они вылезали
+     за карточку и страница ездила вбок. */
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  input[type="date"]::-webkit-date-and-time-value,
+  input[type="time"]::-webkit-date-and-time-value,
+  input[type="datetime-local"]::-webkit-date-and-time-value {
+    min-height: 1.25rem;
+    margin: 0;
+    text-align: inherit;
   }
 
   .input-error {
