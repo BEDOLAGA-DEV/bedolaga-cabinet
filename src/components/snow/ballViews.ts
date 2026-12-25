@@ -1,5 +1,8 @@
+import { GRAB_MARGIN } from './snowWorld';
 import { type Ball, hasFace, radiusOf, standingOn } from './snowBalls';
 import { drawArms, drawBall, drawFace, type SnowPalette } from './snowPaint';
+
+import { keepFromBrowser } from './snowTouch';
 
 interface BallView {
   hit: HTMLDivElement;
@@ -10,8 +13,10 @@ interface BallView {
   outfit: string;
 }
 
-/** Пальцем маленький снежок не поймать: зона касания не меньше этой. */
-const TOUCH_SIZE = 44;
+/** Маленький снежок не поймать: зона захвата шире него и не меньше этой. */
+const TOUCH_SIZE = 64;
+const MOUSE_SIZE = 36;
+const TOUCH_PAD = 16;
 /** Руки и шарф выходят за край кома. */
 const REACH = 2.1;
 const GREETING_SECONDS = 2.4;
@@ -95,7 +100,8 @@ export class BallViews {
   }
 
   private sizeOf(ball: Ball): number {
-    return Math.max(radiusOf(ball) * 2, this.coarse ? TOUCH_SIZE : 14);
+    const pad = this.coarse ? TOUCH_PAD : GRAB_MARGIN;
+    return Math.max((radiusOf(ball) + pad) * 2, this.coarse ? TOUCH_SIZE : MOUSE_SIZE);
   }
 
   private create(ball: Ball): BallView {
@@ -109,6 +115,7 @@ export class BallViews {
       // Палец на снежке тащит снежок, а не страницу.
       touchAction: 'none',
     });
+    keepFromBrowser(hit, () => true);
     const view = { hit, canvas: makeCanvas(), dress: makeCanvas(), snow: '', outfit: '' };
     hit.append(view.canvas, view.dress);
     hit.addEventListener('pointerdown', (event) => this.onPress(event, ball));

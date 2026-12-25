@@ -1,5 +1,6 @@
 import { drawField, LIP, OVERHANG, type SnowPalette } from './snowPaint';
 import type { SnowField } from './snowField';
+import { keepFromBrowser } from './snowTouch';
 import type { Surface } from './surfaceTracker';
 
 interface PileView {
@@ -12,6 +13,8 @@ interface PileView {
   band: string;
 }
 
+/** Тонкий слой пальцем не поймать: полоска под палец не ниже этой. */
+const TOUCH_BAND = 44;
 const TOP_ROOM = 4;
 const MAX_SPARE = 6;
 /** Тень зависит от соседних столбцов: рисуем с запасом. */
@@ -32,6 +35,8 @@ export class PileViews {
     private readonly dpr: number,
     private palette: SnowPalette,
     private readonly onPress: (event: PointerEvent) => void,
+    /** Палец занят снегом: страница под ним не едет. */
+    private readonly isBusy: () => boolean,
   ) {}
 
   /** На слабом устройстве снег только лежит: полоски не должны перехватывать касания. */
@@ -103,6 +108,7 @@ export class PileViews {
         // Вверх-вниз палец листает страницу, вбок — катает снег.
         touchAction: 'pan-y',
       });
+      keepFromBrowser(hit, this.isBusy);
       hit.addEventListener('pointerdown', this.onPress);
       view = { canvas, ctx, hit, above: 0, place: '', band: '' };
     }
@@ -165,9 +171,10 @@ export class PileViews {
   }
 
   private placeBand(view: PileView, { field, left, top }: Surface): void {
-    const height = Math.ceil(field.peak() / 3) * 3 + 3;
     // Полоска чуть заходит на карточку: под палец. Простое нажатие проходит сквозь неё.
-    const inside = this.coarse ? 10 : 2;
+    const inside = this.coarse ? 14 : 4;
+    const snow = Math.ceil(field.peak() / 3) * 3 + 6;
+    const height = this.coarse ? Math.max(snow, TOUCH_BAND - inside) : snow;
     const band = `${Math.round(left)}|${Math.round(top)}|${height}|${field.width}`;
     if (band === view.band) return;
     view.band = band;

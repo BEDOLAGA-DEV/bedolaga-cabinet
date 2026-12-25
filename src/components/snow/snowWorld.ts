@@ -19,8 +19,17 @@ const DEEP = 14;
 /** Быстрый взмах снег сметает, а не скатывает. */
 const CURL_SPEED = 600;
 const STEP = 2;
+/** Медленно подведённая рука ком не толкает: его хотят взять. */
+const PUSH_SPEED = 140;
+/** Горсть, которую зачерпывают сразу. */
+const SCOOP = 45;
+/** Вал тяжелее этого можно поднять целиком. */
+const LIFTABLE = 40;
 /** Дальше за одно событие рука не двигается. */
 const LEAP = 260;
+
+/** Ком берётся и чуть мимо него. */
+export const GRAB_MARGIN = 14;
 
 export interface WorldOptions extends BallLimits {
   crumbs: number;
@@ -87,8 +96,18 @@ export class SnowWorld {
   }
 
   /** Есть ли под указателем снег, за который можно взяться. */
-  graspable(at: Point): boolean {
-    return this.balls.near(at, 5) !== undefined || this.snowAt(at) !== null;
+  graspable(at: Point, margin = GRAB_MARGIN): boolean {
+    return this.balls.near(at, margin) !== undefined || this.snowAt(at) !== null;
+  }
+
+  /** Высота, на которой рука сгребает снег карточки под этой точкой. */
+  snowLine(at: Point): number | null {
+    const shelf = this.shelves.find(
+      ({ field, left, top }) =>
+        field.has(at.x - left) && field.room > 0 && Math.abs(at.y - top) < field.peak() + 30,
+    );
+    if (!shelf) return null;
+    return shelf.top - Math.min(12, Math.max(3, shelf.field.depthAt(at.x - shelf.left) * 0.6));
   }
 
   private snowAt(at: Point): Shelf | null {
@@ -104,16 +123,28 @@ export class SnowWorld {
     return null;
   }
 
-  /** Нажали: берём ком под рукой или горсть снега. */
-  grab(at: Point, ball: Ball | undefined = this.balls.near(at, 5)): boolean {
+  /** Нажали: берём ком под рукой, нагребённый вал или горсть снега. */
+  grab(at: Point, ball: Ball | undefined = this.balls.near(at, GRAB_MARGIN)): boolean {
     this.pointer = at;
-    const target =
-      ball ?? this.balls.pushed ?? (this.snowAt(at) ? this.balls.make(at, 0.01) : null);
+    const target = ball ?? this.balls.pushed ?? this.liftRidge(at) ?? this.scoop(at);
     if (!target) return false;
-    this.handful = target.mass < 1 ? target : null;
     this.leaveRidge();
     this.balls.hold(target, at);
     return true;
+  }
+
+  private liftRidge(at: Point): Ball | null {
+    const { ridge } = this;
+    if (!ridge || ridge.amount < LIFTABLE) return null;
+    const mass = ridge.amount + SCOOP;
+    ridge.clear();
+    this.ridge = null;
+    return this.balls.make(at, mass);
+  }
+
+  private scoop(at: Point): Ball | null {
+    this.handful = this.snowAt(at) ? this.balls.make(at, SCOOP) : null;
+    return this.handful;
   }
 
   /** Отпустили. `tapped` — просто нажали: слепленная за миг горсть рассыпается. */
@@ -195,7 +226,7 @@ export class SnowWorld {
       if (level && close) return;
       balls.pushed = null;
     }
-    if (Math.abs(move.x) <= Math.abs(move.y)) return;
+    if (Math.abs(move.x) <= Math.abs(move.y) || this.speed < PUSH_SPEED) return;
     const way = move.x < 0 ? -1 : 1;
     const next = balls.all.find((ball) => {
       const r = radiusOf(ball);

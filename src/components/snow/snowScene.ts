@@ -25,6 +25,7 @@ import {
   type SnowPalette,
 } from './snowPaint';
 import { createSurfaceTracker, type SurfaceTracker } from './surfaceTracker';
+import { heldAt, nextTouchMode, SCOOP_AFTER_MS, type TouchMode } from './snowTouch';
 import { SnowWorld } from './snowWorld';
 
 const COMPACT_WIDTH = 768;
@@ -55,6 +56,10 @@ interface Press {
   y: number;
   time: number;
   holding: boolean;
+  /** Чем занят палец; у мыши — null. */
+  touch: TouchMode | null;
+  /** На этой высоте палец катит снег, даже если сам идёт чуть выше или ниже. */
+  line: number | null;
 }
 
 export interface SceneLayers {
@@ -86,6 +91,7 @@ export class SnowScene {
   private lastBlow: { x: number; y: number; time: number } | null = null;
   private pointerKnown = false;
   private press: Press | null = null;
+  private scoopTimer: ReturnType<typeof setTimeout> | undefined;
   private time = 0;
   private width = 0;
   private height = 0;
@@ -116,7 +122,13 @@ export class SnowScene {
       most: this.compact ? 9 : 12,
       crumbs: this.compact ? 140 : 420,
     });
-    this.piles = new PileViews(layers.page, dpr, this.palette, (event) => this.onPress(event));
+    this.piles = new PileViews(
+      layers.page,
+      dpr,
+      this.palette,
+      (event) => this.onPress(event),
+      () => this.press?.touch === 'roll' || this.press?.touch === 'hold',
+    );
     this.balls = new BallViews(layers.page, dpr, this.palette, (event, ball) =>
       this.onPress(event, ball),
     );
@@ -160,7 +172,9 @@ export class SnowScene {
     // Касание — через touch-события: pointermove обрывается, как только страница поехала.
     const onTouch = (event: TouchEvent) => {
       const touch = event.touches[0];
-      if (event.touches.length === 1) this.onMove(touch.clientX, touch.clientY);
+      if (event.touches.length !== 1) return;
+      this.guideTouch(touch.clientX, touch.clientY);
+      this.onMove(touch.clientX, touch.clientY);
     };
     this.listen('touchstart', (event) => {
       this.forgetPointer();
@@ -173,6 +187,7 @@ export class SnowScene {
     this.listen('scroll', () => this.forgetPointer());
     this.listen('blur', () => {
       this.press = null;
+      clearTimeout(this.scoopTimer);
       this.world.release();
       this.forgetPointer();
     });
@@ -185,6 +200,7 @@ export class SnowScene {
 
   dispose() {
     this.sleep();
+    clearTimeout(this.scoopTimer);
     for (const stop of this.teardown) stop();
     this.layers.canvas.width = 0;
     this.layers.canvas.height = 0;
@@ -454,13 +470,44 @@ export class SnowScene {
     return { x: x - origin.left, y: y - origin.top };
   }
 
+  /** Где рука на снегу: палец закрывает снег собой, поэтому ком держится над ним. */
+  private aim(x: number, y: number): Point {
+    const at = this.toPage(x, y);
+    const { press } = this;
+    if (press?.touch === 'hold') return { x: at.x, y: heldAt(at.y, press.line) };
+    if (press?.touch === 'roll' && press.line !== null) return { x: at.x, y: press.line };
+    return at;
+  }
+
+  private guideTouch(x: number, y: number): void {
+    const { press } = this;
+    if (!press?.touch) return;
+    const mode = nextTouchMode(press.touch, press, { x, y });
+    if (mode === press.touch) return;
+    clearTimeout(this.scoopTimer);
+    if (mode === 'hold') this.pickUp(press, x, y);
+    else press.touch = mode;
+  }
+
+  /** Взять в руку то, что под пальцем: скатанный ком, вал или горсть снега. */
+  private pickUp(press: Press, x: number, y: number): void {
+    const at = this.toPage(x, y);
+    const from = press.line === null ? at : { x: at.x, y: press.line };
+    if (!this.world.grab(from)) return;
+    press.touch = 'hold';
+    press.holding = true;
+    this.pointerKnown = true;
+    this.world.point(this.aim(x, y));
+    this.startLoop();
+  }
+
   private onMove(x: number, y: number) {
     if (!isAnimated(this.level) || !this.activity.active) return;
     const at = { x, y, time: performance.now() };
     const last = this.lastBlow;
     if (!last || at.time - last.time > 250) this.lastBlow = at;
     else if (blow(this.gusts, last, at, this.compact ? 30 : 90)) this.lastBlow = at;
-    this.world.point(this.toPage(x, y), !this.pointerKnown);
+    this.world.point(this.aim(x, y), !this.pointerKnown);
     this.pointerKnown = true;
     this.startLoop();
   }
@@ -477,10 +524,11 @@ export class SnowScene {
     if (this.press || event.button !== 0 || !isAnimated(this.level)) return;
     // Без этого браузер начал бы выделять текст под снегом.
     event.preventDefault();
-    // Палец по сугробу катает снег, как мышь; хватают им только готовый ком.
-    const holding =
-      (ball !== undefined || event.pointerType !== 'touch') &&
-      this.world.grab(this.toPage(event.clientX, event.clientY), ball);
+    const at = this.toPage(event.clientX, event.clientY);
+    const finger = event.pointerType === 'touch';
+    // Палец по сугробу катает снег, как мышь; задержался — зачерпнул горсть.
+    const waits = finger && ball === undefined;
+    const holding = !waits && this.world.grab(at, this.world.balls.near(at, 0) ?? ball);
     if (holding) (event.currentTarget as Element).setPointerCapture?.(event.pointerId);
     this.pointerKnown ||= holding;
     this.press = {
@@ -489,7 +537,16 @@ export class SnowScene {
       y: event.clientY,
       time: performance.now(),
       holding,
+      touch: waits ? 'wait' : finger ? 'hold' : null,
+      line: waits ? this.world.snowLine(at) : null,
     };
+    if (waits) {
+      const { press } = this;
+      clearTimeout(this.scoopTimer);
+      this.scoopTimer = setTimeout(() => {
+        if (this.press === press && press.touch === 'wait') this.pickUp(press, press.x, press.y);
+      }, SCOOP_AFTER_MS);
+    }
     this.startLoop();
   }
 
@@ -497,6 +554,7 @@ export class SnowScene {
     const { press } = this;
     if (!press || press.id !== event.pointerId) return;
     this.press = null;
+    clearTimeout(this.scoopTimer);
     const moved = Math.hypot(event.clientX - press.x, event.clientY - press.y);
     const tapped = moved < TAP_MOVE && performance.now() - press.time < TAP_MS;
     if (press.holding) this.world.release(tapped);
