@@ -6,6 +6,7 @@ import { AxiosError, AxiosHeaders } from 'axios';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Login from './Login';
 import type { BrandingInfo } from '../api/branding';
+import type { OAuthProvider } from '../types';
 
 const logo = vi.hoisted(() => ({
   cached: null as BrandingInfo | null,
@@ -18,6 +19,7 @@ const telegram = vi.hoisted(() => ({ active: false, initData: '', t: (key: strin
 
 const auth = vi.hoisted(() => ({
   emailEnabled: true,
+  providers: [] as OAuthProvider[],
   isAuthenticated: false,
   isLoading: false,
   loginWithTelegram: vi.fn(),
@@ -51,9 +53,12 @@ vi.mock('../api/branding', () => ({
     getBranding: () => logo.fetch(),
     getEmailAuthEnabled: async () => ({ enabled: auth.emailEnabled }),
     getFooterEnabled: async () => false,
+    getTelegramWidgetConfig: async () => ({ bot_username: '' }),
   },
 }));
-vi.mock('../api/auth', () => ({ authApi: { getOAuthProviders: async () => ({ providers: [] }) } }));
+vi.mock('../api/auth', () => ({
+  authApi: { getOAuthProviders: async () => ({ providers: auth.providers }) },
+}));
 vi.mock('../api/info', () => ({
   infoApi: { getLegalConsentConfig: async () => ({ documents: [] }) },
 }));
@@ -62,6 +67,7 @@ let client: QueryClient;
 beforeEach(() => {
   vi.clearAllMocks();
   auth.emailEnabled = true;
+  auth.providers = [];
   telegram.active = false;
   telegram.initData = '';
   auth.loginWithTelegram.mockReset();
@@ -187,6 +193,7 @@ it.each([
       </MemoryRouter>
     </QueryClientProvider>,
   );
+  fireEvent.click(await screen.findByRole('button', { name: 'auth.loginWithEmail' }));
   if (mode === 'register') fireEvent.click(screen.getByRole('button', { name: 'auth.register' }));
   fireEvent.change(screen.getByLabelText('auth.email'), {
     target: { value: 'reader@example.com' },
@@ -219,6 +226,35 @@ it.each([true, false])(
     await waitFor(() => expect(client.isFetching()).toBe(0));
     expect(Boolean(screen.queryByRole('button', { name: 'auth.loginWithEmail' }))).toBe(enabled);
     expect(auth.loginWithTelegram).not.toHaveBeenCalled();
+  },
+);
+
+it.each([
+  { emailEnabled: true, oauthEnabled: false },
+  { emailEnabled: true, oauthEnabled: true },
+  { emailEnabled: false, oauthEnabled: true },
+])(
+  'shows configured methods with email=$emailEnabled and OAuth=$oauthEnabled',
+  async ({ emailEnabled, oauthEnabled }) => {
+    auth.emailEnabled = emailEnabled;
+    auth.providers = oauthEnabled ? [{ name: 'google', display_name: 'Google' }] : [];
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter>
+          <Login />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    await waitFor(() => expect(client.isFetching()).toBe(0));
+    const disclosure = screen.queryByText('auth.otherLoginMethods')?.closest('details');
+    const provider = screen.queryByText('Google')?.closest('button');
+    expect(Boolean(disclosure)).toBe(emailEnabled && oauthEnabled);
+    expect(Boolean(provider)).toBe(oauthEnabled);
+    if (disclosure) {
+      expect(disclosure.open).toBe(false);
+      expect(disclosure.contains(provider ?? null)).toBe(true);
+    }
   },
 );
 

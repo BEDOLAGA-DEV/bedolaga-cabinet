@@ -237,6 +237,7 @@
     }
   },
   "auth": {
+    "otherLoginMethods": "Other sign-in methods",
     "login": "Login",
     "register": "Register",
     "logout": "Logout",

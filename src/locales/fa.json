@@ -237,6 +237,7 @@
     }
   },
   "auth": {
+    "otherLoginMethods": "روش‌های دیگر ورود",
     "login": "ورود",
     "register": "ثبت نام",
     "logout": "خروج",

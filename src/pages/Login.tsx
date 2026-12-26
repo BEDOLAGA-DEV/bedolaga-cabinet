@@ -61,6 +61,8 @@ export default function Login() {
   const [authMode, setAuthMode] = useState<'login' | 'register'>(() =>
     referralCode ? 'register' : 'login',
   );
+  const [emailOpen, setEmailOpen] = useState(Boolean(referralCode));
+  const [botOpen, setBotOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -75,7 +77,6 @@ export default function Login() {
   const [forgotPasswordSent, setForgotPasswordSent] = useState(false);
   const [forgotPasswordLoading, setForgotPasswordLoading] = useState(false);
   const [forgotPasswordError, setForgotPasswordError] = useState('');
-  const [showEmailForm, setShowEmailForm] = useState(true);
 
   // Гейт согласия с офертой/политикой для НОВОГО пользователя. Конфиг публичный:
   // нужен до авторизации, чтобы нарисовать чекбоксы ещё на экране входа.
@@ -149,6 +150,16 @@ export default function Login() {
     staleTime: 60000,
   });
   const oauthProviders = Array.isArray(oauthData?.providers) ? oauthData.providers : [];
+
+  const { data: telegramConfig } = useQuery({
+    queryKey: ['telegram-widget-config'],
+    queryFn: brandingApi.getTelegramWidgetConfig,
+    staleTime: 60000,
+  });
+  const telegramBot = telegramConfig?.bot_username || import.meta.env.VITE_TELEGRAM_BOT_USERNAME;
+  const hasTelegramLogin = Boolean(telegramBot && telegramBot !== 'your_bot');
+  const hasBotLogin = hasTelegramLogin && !telegramConfig?.endpoint_missing && !isTelegramWebApp;
+  const hasPrimaryLogin = isEmailAuthEnabled || hasTelegramLogin || isTelegramWebApp;
 
   const [oauthLoading, setOauthLoading] = useState<string | null>(null);
 
@@ -402,6 +413,36 @@ export default function Login() {
     setForgotPasswordError('');
   };
 
+  const providerButtons = (
+    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      {oauthProviders.map((provider) => (
+        <button
+          key={provider.name}
+          type="button"
+          onClick={() => handleOAuthLogin(provider.name)}
+          disabled={oauthLoading !== null}
+          className="btn-secondary min-h-11 min-w-0"
+        >
+          {oauthLoading === provider.name ? (
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-dark-400 border-t-transparent" />
+          ) : (
+            <OAuthProviderIcon provider={provider.name} className="h-4 w-4" />
+          )}
+          <span className="truncate">{provider.display_name}</span>
+        </button>
+      ))}
+    </div>
+  );
+  const botButton = (
+    <button
+      type="button"
+      onClick={() => setBotOpen(true)}
+      className="btn-ghost mt-1 min-h-11 w-full"
+    >
+      {t('auth.loginWithBot')}
+    </button>
+  );
+
   return (
     <div
       className="flex min-h-[100dvh] items-center justify-center px-4 sm:px-6 lg:px-8"
@@ -476,7 +517,6 @@ export default function Login() {
               setEmail(registeredEmail);
               setRegisteredEmail(null);
               setAuthMode('register');
-              setShowEmailForm(true);
             }}
           />
         ) : (
@@ -491,346 +531,320 @@ export default function Login() {
               </div>
             )}
 
-            {/* Telegram auth section */}
-            <div className="space-y-3">
-              {isLoading && isTelegramWebApp ? (
-                <div className="py-6 text-center">
-                  <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-2 border-accent-500 border-t-transparent" />
-                  <p className="text-sm text-dark-400">{t('auth.authenticating')}</p>
-                </div>
-              ) : isTelegramWebApp && error ? (
-                <div className="space-y-3 text-center">
-                  <button
-                    onClick={handleRetryTelegramAuth}
-                    className="btn-primary mx-auto flex items-center gap-2 px-5 py-2.5"
-                  >
-                    <RefreshIcon className="h-4 w-4" />
-                    {t('auth.tryAgain')}
-                  </button>
-                  <p className="text-xs text-dark-500">
-                    {t(
-                      'auth.telegramReopenHint',
-                      'If the problem persists, close and reopen the app',
-                    )}
-                  </p>
-                </div>
-              ) : (
-                <TelegramLoginButton referralCode={referralCode || undefined} />
-              )}
-            </div>
-
-            {/* OAuth providers - compact icon row */}
-            {oauthProviders.length > 0 && (
-              <>
-                <div className="my-4 flex items-center gap-3">
-                  <div className="h-px flex-1 bg-dark-700" />
-                  <span className="text-xs text-dark-500">{t('auth.or', 'or')}</span>
-                  <div className="h-px flex-1 bg-dark-700" />
-                </div>
-                <div className="flex items-stretch gap-2">
-                  {oauthProviders.map((provider) => (
-                    <button
-                      key={provider.name}
-                      type="button"
-                      onClick={() => handleOAuthLogin(provider.name)}
-                      disabled={oauthLoading !== null}
-                      className="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-xl border border-dark-700 bg-dark-800/80 py-2.5 transition-all hover:border-dark-600 hover:bg-dark-700 disabled:opacity-50"
-                      title={provider.display_name}
-                    >
-                      {oauthLoading === provider.name ? (
-                        <span className="h-5 w-5 animate-spin rounded-full border-2 border-dark-400 border-t-white" />
-                      ) : (
-                        <OAuthProviderIcon provider={provider.name} className="h-5 w-5" />
-                      )}
-                      <span className="text-[10px] leading-none text-dark-500">
-                        {provider.display_name}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-
-            {/* Email auth section - collapsible */}
-            {isEmailAuthEnabled && (
-              <>
-                <div className="my-4 flex items-center gap-3">
-                  <div className="h-px flex-1 bg-dark-700" />
+            {isEmailAuthEnabled && emailOpen ? (
+              <div className="space-y-4">
+                {!showForgotPassword && (
                   <button
                     type="button"
-                    onClick={() => setShowEmailForm(!showEmailForm)}
-                    className="flex items-center gap-1.5 rounded-full border border-dark-700 bg-dark-800/60 px-3.5 py-1.5 text-xs font-medium text-dark-300 transition-all hover:border-dark-600 hover:bg-dark-700 hover:text-dark-200"
+                    className="text-sm text-dark-400 hover:text-dark-200"
+                    onClick={() => {
+                      setError('');
+                      setEmailOpen(false);
+                      setAuthMode('login');
+                      setPassword('');
+                      setConfirmPassword('');
+                    }}
                   >
-                    <EmailIcon className="h-3.5 w-3.5 text-dark-400" />
-                    <span>{t('auth.loginWithEmail')}</span>
-                    <ChevronDownIcon
-                      className={`h-3 w-3 text-dark-400 transition-transform duration-300 ${showEmailForm ? 'rotate-180' : ''}`}
-                    />
+                    {t('common.back')}
                   </button>
-                  <div className="h-px flex-1 bg-dark-700" />
-                </div>
-
-                {/* Collapsible email form */}
-                <div
-                  className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${
-                    showEmailForm ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
-                  }`}
-                  style={{ transform: 'translateZ(0)' }}
-                >
-                  <div className="overflow-hidden">
-                    <div className="space-y-4 pb-1 pt-1">
-                      {showForgotPassword ? (
-                        /* Forgot password screen - replaces login/register */
-                        forgotPasswordSent ? (
-                          <div className="space-y-4 text-center">
-                            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-success-500/20">
-                              <EmailIcon className="h-6 w-6 text-success-400" />
-                            </div>
-                            <p className="text-sm font-medium text-dark-100">
-                              {t('auth.checkEmail', 'Check your email')}
-                            </p>
-                            <p className="text-xs text-dark-400">
-                              {t(
-                                'auth.passwordResetSent',
-                                'If an account exists with this email, we sent password reset instructions.',
-                              )}
-                            </p>
-                            {/* Тот же тупик, что и после регистрации: письма нет,
+                )}
+                {showForgotPassword ? (
+                  /* Forgot password screen - replaces login/register */
+                  forgotPasswordSent ? (
+                    <div className="space-y-4 text-center">
+                      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-success-500/20">
+                        <EmailIcon className="h-6 w-6 text-success-400" />
+                      </div>
+                      <p className="text-sm font-medium text-dark-100">
+                        {t('auth.checkEmail', 'Check your email')}
+                      </p>
+                      <p className="text-xs text-dark-400">
+                        {t(
+                          'auth.passwordResetSent',
+                          'If an account exists with this email, we sent password reset instructions.',
+                        )}
+                      </p>
+                      {/* Тот же тупик, что и после регистрации: письма нет,
                                 и человек не знает, где смотреть. */}
-                            <p className="rounded-xl border border-dark-700 bg-dark-800/60 p-3 text-left text-xs leading-relaxed text-dark-400">
-                              {t('auth.spamHint')}
-                            </p>
-                            <button
-                              type="button"
-                              onClick={closeForgotPasswordModal}
-                              className="text-sm text-accent-400 transition-colors hover:text-accent-300"
-                            >
-                              {t('common.back', 'Back')}
-                            </button>
-                          </div>
-                        ) : (
-                          <div className="space-y-4">
-                            <p className="text-center text-sm text-dark-400">
-                              {t(
-                                'auth.forgotPasswordHint',
-                                'Enter your email and we will send you instructions to reset your password.',
-                              )}
-                            </p>
-                            <form onSubmit={handleForgotPassword} className="space-y-3">
-                              <div>
-                                <label htmlFor="forgotEmail" className="label">
-                                  {t('auth.email')}
-                                </label>
-                                <input
-                                  id="forgotEmail"
-                                  type="email"
-                                  value={forgotPasswordEmail}
-                                  onChange={(e) => setForgotPasswordEmail(e.target.value)}
-                                  placeholder="you@example.com"
-                                  className="input"
-                                  autoFocus
-                                />
-                              </div>
-                              {forgotPasswordError && (
-                                <p className="text-sm text-error-400">{forgotPasswordError}</p>
-                              )}
-                              <button
-                                type="submit"
-                                disabled={forgotPasswordLoading}
-                                className="btn-primary w-full py-2.5"
-                              >
-                                {forgotPasswordLoading ? (
-                                  <span className="flex items-center justify-center gap-2">
-                                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                                    {t('common.loading')}
-                                  </span>
-                                ) : (
-                                  t('auth.sendResetLink', 'Send reset link')
-                                )}
-                              </button>
-                            </form>
-                            <div className="text-center">
-                              <button
-                                type="button"
-                                onClick={closeForgotPasswordModal}
-                                className="text-sm text-dark-400 transition-colors hover:text-dark-200"
-                              >
-                                {t('common.back', 'Back')}
-                              </button>
-                            </div>
-                          </div>
-                        )
-                      ) : (
-                        /* Normal login / register */
-                        <>
-                          <div className="flex rounded-lg bg-dark-800 p-1">
-                            <button
-                              type="button"
-                              className={`flex-1 rounded-md py-2 text-sm font-medium transition-all ${
-                                authMode === 'login'
-                                  ? 'bg-accent-500 text-on-accent'
-                                  : 'text-dark-400 hover:text-dark-200'
-                              }`}
-                              onClick={() => setAuthMode('login')}
-                            >
-                              {t('auth.login')}
-                            </button>
-                            <button
-                              type="button"
-                              className={`flex-1 rounded-md py-2 text-sm font-medium transition-all ${
-                                authMode === 'register'
-                                  ? 'bg-accent-500 text-on-accent'
-                                  : 'text-dark-400 hover:text-dark-200'
-                              }`}
-                              onClick={() => setAuthMode('register')}
-                            >
-                              {t('auth.register', 'Register')}
-                            </button>
-                          </div>
-
-                          <form className="space-y-3" onSubmit={handleEmailSubmit}>
-                            {authMode === 'register' && (
-                              <div>
-                                <label htmlFor="firstName" className="label">
-                                  {t('auth.firstName', 'First Name')}
-                                </label>
-                                <input
-                                  id="firstName"
-                                  name="firstName"
-                                  type="text"
-                                  autoComplete="given-name"
-                                  className="input"
-                                  placeholder={t(
-                                    'auth.firstNamePlaceholder',
-                                    'Your name (optional)',
-                                  )}
-                                  value={firstName}
-                                  onChange={(e) => setFirstName(e.target.value)}
-                                />
-                              </div>
-                            )}
-
-                            <div>
-                              <label htmlFor="email" className="label">
-                                {t('auth.email')}
-                              </label>
-                              <input
-                                id="email"
-                                name="email"
-                                type="email"
-                                autoComplete="email"
-                                required
-                                className="input"
-                                placeholder="you@example.com"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                              />
-                            </div>
-
-                            <div>
-                              <label htmlFor="password" className="label">
-                                {t('auth.password')}
-                              </label>
-                              <input
-                                id="password"
-                                name="password"
-                                type="password"
-                                autoComplete={
-                                  authMode === 'login' ? 'current-password' : 'new-password'
-                                }
-                                required
-                                className="input"
-                                placeholder="••••••••"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                              />
-                              {authMode === 'register' &&
-                                password.length > 0 &&
-                                password.length < 8 && (
-                                  <p className="mt-1.5 text-xs text-error-400">
-                                    {t(
-                                      'auth.passwordTooShort',
-                                      'Password must be at least 8 characters',
-                                    )}
-                                  </p>
-                                )}
-                            </div>
-
-                            {authMode === 'register' && (
-                              <div>
-                                <label htmlFor="confirmPassword" className="label">
-                                  {t('auth.confirmPassword', 'Confirm Password')}
-                                </label>
-                                <input
-                                  id="confirmPassword"
-                                  name="confirmPassword"
-                                  type="password"
-                                  autoComplete="new-password"
-                                  required
-                                  className="input"
-                                  placeholder="••••••••"
-                                  value={confirmPassword}
-                                  onChange={(e) => setConfirmPassword(e.target.value)}
-                                />
-                              </div>
-                            )}
-
-                            {authMode === 'register' && (
-                              <LegalConsent
-                                documents={consent.documents}
-                                accepted={consent.accepted}
-                                onChange={consent.toggle}
-                                disabled={isLoading}
-                                className="pt-1"
-                              />
-                            )}
-
-                            <button
-                              type="submit"
-                              disabled={
-                                isLoading || (authMode === 'register' && !consent.allAccepted)
-                              }
-                              className="btn-primary w-full py-2.5"
-                            >
-                              {isLoading ? (
-                                <span className="flex items-center justify-center gap-2">
-                                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                                  {t('common.loading')}
-                                </span>
-                              ) : authMode === 'login' ? (
-                                t('auth.login')
-                              ) : (
-                                t('auth.register', 'Register')
-                              )}
-                            </button>
-                          </form>
-
-                          {authMode === 'register' && (
-                            <p className="text-center text-xs text-dark-500">
-                              {t(
-                                'auth.verificationEmailNotice',
-                                'After registration, a verification email will be sent to your address',
-                              )}
-                            </p>
-                          )}
-
-                          {authMode === 'login' && (
-                            <div className="text-center">
-                              <button
-                                type="button"
-                                onClick={() => setShowForgotPassword(true)}
-                                className="text-sm text-accent-400 transition-colors hover:text-accent-300"
-                              >
-                                {t('auth.forgotPassword', 'Forgot password?')}
-                              </button>
-                            </div>
-                          )}
-                        </>
-                      )}
+                      <p className="rounded-xl border border-dark-700 bg-dark-800/60 p-3 text-left text-xs leading-relaxed text-dark-400">
+                        {t('auth.spamHint')}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={closeForgotPasswordModal}
+                        className="text-sm text-accent-400 transition-colors hover:text-accent-300"
+                      >
+                        {t('common.back', 'Back')}
+                      </button>
                     </div>
+                  ) : (
+                    <div className="space-y-4">
+                      <p className="text-center text-sm text-dark-400">
+                        {t(
+                          'auth.forgotPasswordHint',
+                          'Enter your email and we will send you instructions to reset your password.',
+                        )}
+                      </p>
+                      <form onSubmit={handleForgotPassword} className="space-y-3">
+                        <div>
+                          <label htmlFor="forgotEmail" className="label">
+                            {t('auth.email')}
+                          </label>
+                          <input
+                            id="forgotEmail"
+                            type="email"
+                            value={forgotPasswordEmail}
+                            onChange={(e) => setForgotPasswordEmail(e.target.value)}
+                            placeholder="you@example.com"
+                            className="input"
+                            autoFocus
+                          />
+                        </div>
+                        {forgotPasswordError && (
+                          <p className="text-sm text-error-400">{forgotPasswordError}</p>
+                        )}
+                        <button
+                          type="submit"
+                          disabled={forgotPasswordLoading}
+                          className="btn-primary w-full py-2.5"
+                        >
+                          {forgotPasswordLoading ? (
+                            <span className="flex items-center justify-center gap-2">
+                              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                              {t('common.loading')}
+                            </span>
+                          ) : (
+                            t('auth.sendResetLink', 'Send reset link')
+                          )}
+                        </button>
+                      </form>
+                      <div className="text-center">
+                        <button
+                          type="button"
+                          onClick={closeForgotPasswordModal}
+                          className="text-sm text-dark-400 transition-colors hover:text-dark-200"
+                        >
+                          {t('common.back', 'Back')}
+                        </button>
+                      </div>
+                    </div>
+                  )
+                ) : (
+                  /* Normal login / register */
+                  <>
+                    <h2 className="text-xl font-semibold text-dark-50">
+                      {authMode === 'login' ? t('auth.loginTitle') : t('auth.register')}
+                    </h2>
+
+                    <form className="space-y-3" onSubmit={handleEmailSubmit}>
+                      {authMode === 'register' && (
+                        <div>
+                          <label htmlFor="firstName" className="label">
+                            {t('auth.firstName', 'First Name')}
+                          </label>
+                          <input
+                            id="firstName"
+                            name="firstName"
+                            type="text"
+                            autoComplete="given-name"
+                            className="input"
+                            placeholder={t('auth.firstNamePlaceholder', 'Your name (optional)')}
+                            value={firstName}
+                            onChange={(e) => setFirstName(e.target.value)}
+                          />
+                        </div>
+                      )}
+
+                      <div>
+                        <label htmlFor="email" className="label">
+                          {t('auth.email')}
+                        </label>
+                        <input
+                          id="email"
+                          name="email"
+                          type="email"
+                          autoComplete="email"
+                          required
+                          className="input"
+                          placeholder="you@example.com"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                        />
+                      </div>
+
+                      <div>
+                        <label htmlFor="password" className="label">
+                          {t('auth.password')}
+                        </label>
+                        <input
+                          id="password"
+                          name="password"
+                          type="password"
+                          autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}
+                          required
+                          className="input"
+                          placeholder="••••••••"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                        />
+                        {authMode === 'register' && password.length > 0 && password.length < 8 && (
+                          <p className="mt-1.5 text-xs text-error-400">
+                            {t('auth.passwordTooShort', 'Password must be at least 8 characters')}
+                          </p>
+                        )}
+                      </div>
+
+                      {authMode === 'register' && (
+                        <div>
+                          <label htmlFor="confirmPassword" className="label">
+                            {t('auth.confirmPassword', 'Confirm Password')}
+                          </label>
+                          <input
+                            id="confirmPassword"
+                            name="confirmPassword"
+                            type="password"
+                            autoComplete="new-password"
+                            required
+                            className="input"
+                            placeholder="••••••••"
+                            value={confirmPassword}
+                            onChange={(e) => setConfirmPassword(e.target.value)}
+                          />
+                        </div>
+                      )}
+
+                      {authMode === 'register' && (
+                        <LegalConsent
+                          documents={consent.documents}
+                          accepted={consent.accepted}
+                          onChange={consent.toggle}
+                          disabled={isLoading}
+                          className="pt-1"
+                        />
+                      )}
+
+                      <button
+                        type="submit"
+                        disabled={isLoading || (authMode === 'register' && !consent.allAccepted)}
+                        className="btn-primary w-full py-2.5"
+                      >
+                        {isLoading ? (
+                          <span className="flex items-center justify-center gap-2">
+                            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                            {t('common.loading')}
+                          </span>
+                        ) : authMode === 'login' ? (
+                          t('auth.login')
+                        ) : (
+                          t('auth.register', 'Register')
+                        )}
+                      </button>
+                    </form>
+
+                    {authMode === 'register' && (
+                      <p className="text-center text-xs text-dark-500">
+                        {t(
+                          'auth.verificationEmailNotice',
+                          'After registration, a verification email will be sent to your address',
+                        )}
+                      </p>
+                    )}
+
+                    {authMode === 'login' && (
+                      <div className="text-center">
+                        <button
+                          type="button"
+                          onClick={() => setShowForgotPassword(true)}
+                          className="text-sm text-accent-400 transition-colors hover:text-accent-300"
+                        >
+                          {t('auth.forgotPassword')}
+                        </button>
+                      </div>
+                    )}
+
+                    <div className="text-center text-sm text-dark-400">
+                      {authMode === 'login' ? t('auth.noAccount') : t('auth.hasAccount')}{' '}
+                      <button
+                        type="button"
+                        onClick={() => setAuthMode(authMode === 'login' ? 'register' : 'login')}
+                        className="font-medium text-accent-400 hover:text-accent-300"
+                      >
+                        {authMode === 'login' ? t('auth.register') : t('auth.login')}
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-5">
+                <h2 className="text-center text-xl font-semibold text-dark-50">
+                  {t('auth.loginTitle')}
+                </h2>
+                {(hasPrimaryLogin || oauthProviders.length === 0) && (
+                  <div className="space-y-2.5">
+                    {isLoading && isTelegramWebApp ? (
+                      <div className="py-6 text-center">
+                        <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-2 border-accent-500 border-t-transparent" />
+                        <p className="text-sm text-dark-400">{t('auth.authenticating')}</p>
+                      </div>
+                    ) : isTelegramWebApp && error ? (
+                      <div className="space-y-3 text-center">
+                        <button
+                          onClick={handleRetryTelegramAuth}
+                          className="btn-primary mx-auto flex items-center gap-2 px-5 py-2.5"
+                        >
+                          <RefreshIcon className="h-4 w-4" />
+                          {t('auth.tryAgain')}
+                        </button>
+                        <p className="text-xs text-dark-500">
+                          {t(
+                            'auth.telegramReopenHint',
+                            'If the problem persists, close and reopen the app',
+                          )}
+                        </p>
+                      </div>
+                    ) : (
+                      <TelegramLoginButton
+                        referralCode={referralCode || undefined}
+                        hideUnavailable={isEmailAuthEnabled || oauthProviders.length > 0}
+                        wide
+                        botMode={{ active: botOpen, onBack: () => setBotOpen(false) }}
+                      />
+                    )}
+                    {isEmailAuthEnabled && !botOpen && (
+                      <button
+                        type="button"
+                        className="btn-secondary min-h-11 w-full"
+                        onClick={() => {
+                          setError('');
+                          setEmailOpen(true);
+                        }}
+                      >
+                        <EmailIcon className="h-4 w-4" />
+                        {t('auth.loginWithEmail')}
+                      </button>
+                    )}
                   </div>
-                </div>
-              </>
+                )}
+
+                {!botOpen &&
+                  oauthProviders.length > 0 &&
+                  (hasPrimaryLogin ? (
+                    <details className="group border-t border-dark-700/70 pt-2">
+                      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-2 text-sm text-dark-300 hover:bg-dark-800 focus-visible:outline focus-visible:outline-accent-500 [&::-webkit-details-marker]:hidden">
+                        {t('auth.otherLoginMethods', 'Other sign-in methods')}
+                        <ChevronDownIcon className="h-4 w-4 text-dark-400 group-open:rotate-180" />
+                      </summary>
+                      <div className="mt-2 space-y-1">
+                        {providerButtons}
+                        {hasBotLogin && botButton}
+                      </div>
+                    </details>
+                  ) : (
+                    providerButtons
+                  ))}
+                {!botOpen && hasBotLogin && oauthProviders.length === 0 && botButton}
+              </div>
             )}
           </div>
         )}

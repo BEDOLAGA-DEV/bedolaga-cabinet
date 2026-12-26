@@ -245,6 +245,7 @@
     }
   },
   "auth": {
+    "otherLoginMethods": "Другие способы входа",
     "login": "Вход",
     "register": "Регистрация",
     "logout": "Выход",

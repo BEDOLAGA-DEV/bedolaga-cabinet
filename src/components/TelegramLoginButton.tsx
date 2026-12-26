@@ -16,12 +16,20 @@ import LegalConsentGate from './LegalConsentGate';
 
 interface TelegramLoginButtonProps {
   referralCode?: string;
+  hideUnavailable?: boolean;
+  wide?: boolean;
+  botMode?: { active: boolean; onBack: () => void };
 }
 
 const SCRIPT_LOAD_TIMEOUT_MS = 2000;
 const DEEPLINK_POLL_INTERVAL_MS = 2500;
 
-export default function TelegramLoginButton({ referralCode }: TelegramLoginButtonProps) {
+export default function TelegramLoginButton({
+  referralCode,
+  hideUnavailable,
+  wide,
+  botMode,
+}: TelegramLoginButtonProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -36,7 +44,7 @@ export default function TelegramLoginButton({ referralCode }: TelegramLoginButto
   // Lets the user opt into deep-link auth manually, without waiting for the
   // Telegram widget script to fail. See #<issue-number>.
   const [manualDeepLink, setManualDeepLink] = useState(false);
-  const showDeepLinkUI = scriptFailed || manualDeepLink;
+  const showDeepLinkUI = scriptFailed || manualDeepLink || botMode?.active;
   const loginWithTelegramOIDC = useAuthStore((s) => s.loginWithTelegramOIDC);
 
   // Deep link auth state
@@ -306,6 +314,7 @@ export default function TelegramLoginButton({ referralCode }: TelegramLoginButto
       const capturedCampaign = capturedCampaignRef.current;
 
       const response = await authApi.requestDeepLinkToken();
+      if (!mountedRef.current) return;
       const { token, bot_username, expires_in } = response;
       setDeepLinkToken(token);
       setDeepLinkBotUsername(bot_username || botUsername);
@@ -474,7 +483,10 @@ export default function TelegramLoginButton({ referralCode }: TelegramLoginButto
     };
   }, [deepLinkPolling, deepLinkToken, loginWithDeepLink, navigate, t]);
 
+  if (!widgetConfig) return null;
+
   if (!botUsername || botUsername === 'your_bot') {
+    if (hideUnavailable) return null;
     // 404 on the config route = the bot build predates the cabinet endpoints,
     // which reads as "not configured" but is actually a version mismatch (#345).
     return (
@@ -508,14 +520,6 @@ export default function TelegramLoginButton({ referralCode }: TelegramLoginButto
 
         {deepLinkToken && deepLinkUrl ? (
           <>
-            {/* QR Code */}
-            <div className="flex flex-col items-center space-y-2">
-              <div className="rounded-2xl bg-white p-4">
-                <QRCodeSVG value={deepLinkUrl} size={180} level="M" includeMargin={false} />
-              </div>
-              <p className="text-[11px] text-dark-500">{t('auth.scanQrToLogin')}</p>
-            </div>
-
             {/* Open bot button */}
             <a
               href={deepLinkUrl}
@@ -529,9 +533,25 @@ export default function TelegramLoginButton({ referralCode }: TelegramLoginButto
               {t('auth.openBotToLogin')}
             </a>
 
+            {/* QR Code */}
+            <div
+              className={
+                wide
+                  ? 'hidden flex-col items-center space-y-2 sm:flex'
+                  : 'flex flex-col items-center space-y-2'
+              }
+            >
+              <div className="rounded-2xl bg-white p-4">
+                <QRCodeSVG value={deepLinkUrl} size={180} level="M" includeMargin={false} />
+              </div>
+              <p className="text-[11px] text-dark-500">{t('auth.scanQrToLogin')}</p>
+            </div>
+
             {/* Manual command */}
-            <div className="flex w-full max-w-xs flex-col items-center space-y-1.5">
-              <p className="text-[11px] text-dark-500">{t('auth.orSendCommand')}</p>
+            <details className="w-full max-w-xs text-center">
+              <summary className="cursor-pointer rounded-lg py-2 text-xs text-dark-400 hover:text-dark-200">
+                {t('auth.orSendCommand')}
+              </summary>
               <button
                 type="button"
                 onClick={() => {
@@ -550,7 +570,7 @@ export default function TelegramLoginButton({ referralCode }: TelegramLoginButto
                   {copied ? t('auth.commandCopied') : t('common.copy')}
                 </span>
               </button>
-            </div>
+            </details>
 
             {/* Polling status */}
             {deepLinkPolling && (
@@ -580,7 +600,7 @@ export default function TelegramLoginButton({ referralCode }: TelegramLoginButto
 
         {/* Only offer a way back if the widget actually works — if the
             script failed there is nothing to go back to. */}
-        {!scriptFailed && (
+        {(!scriptFailed || botMode?.active) && (
           <button
             type="button"
             onClick={() => {
@@ -592,10 +612,11 @@ export default function TelegramLoginButton({ referralCode }: TelegramLoginButto
               setDeepLinkPolling(false);
               setDeepLinkError('');
               setManualDeepLink(false);
+              botMode?.onBack();
             }}
             className="text-xs text-dark-400 underline decoration-dotted transition-colors hover:text-dark-300"
           >
-            {t('auth.backToWidget')}
+            {t(scriptFailed ? 'common.back' : 'auth.backToWidget')}
           </button>
         )}
       </div>
@@ -606,7 +627,7 @@ export default function TelegramLoginButton({ referralCode }: TelegramLoginButto
   return (
     <div className="flex flex-col items-center space-y-4">
       {isOIDC ? (
-        <div className="flex flex-col items-center space-y-2">
+        <div className="flex w-full flex-col items-center space-y-2">
           <button
             type="button"
             onClick={() => {
@@ -619,7 +640,11 @@ export default function TelegramLoginButton({ referralCode }: TelegramLoginButto
               }
             }}
             disabled={oidcLoading || !scriptLoaded}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#54a9eb] px-6 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#4a96d2] disabled:opacity-50"
+            className={
+              wide
+                ? 'btn-primary min-h-11 w-full shadow-none'
+                : 'inline-flex items-center gap-2 rounded-lg bg-[#54a9eb] px-6 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#4a96d2] disabled:opacity-50'
+            }
           >
             <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
               <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
@@ -653,25 +678,18 @@ export default function TelegramLoginButton({ referralCode }: TelegramLoginButto
         </a>
       )}
 
-      <div className="flex w-full max-w-xs items-center gap-3">
-        <div className="h-px flex-1 bg-dark-700" />
-        <span className="text-[11px] text-dark-500">{t('common.or')}</span>
-        <div className="h-px flex-1 bg-dark-700" />
-      </div>
-
-      {/* Manual opt-in: same deep-link flow used as the anti-block fallback,
-          offered here as an explicit equal alternative to the widget for
-          users who'd rather confirm in the bot than type a phone number. */}
-      <button
-        type="button"
-        onClick={() => setManualDeepLink(true)}
-        className="inline-flex items-center gap-2 rounded-lg border border-dark-700 bg-dark-800/50 px-6 py-3 text-sm font-medium text-dark-200 transition-colors hover:border-dark-600 hover:bg-dark-800"
-      >
-        <svg className="h-5 w-5 text-telegram-blue" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
-        </svg>
-        {t('auth.loginWithBot')}
-      </button>
+      {!botMode && (
+        <button
+          type="button"
+          onClick={() => setManualDeepLink(true)}
+          className="inline-flex items-center gap-1.5 text-xs text-dark-400 transition-colors hover:text-dark-200"
+        >
+          <svg className="h-4 w-4 text-telegram-blue" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+          </svg>
+          {t('auth.loginWithBot')}
+        </button>
+      )}
     </div>
   );
 }

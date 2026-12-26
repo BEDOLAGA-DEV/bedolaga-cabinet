@@ -226,6 +226,7 @@
     }
   },
   "auth": {
+    "otherLoginMethods": "其他登录方式",
     "login": "登录",
     "register": "注册",
     "logout": "退出",
