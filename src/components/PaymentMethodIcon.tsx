@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import payredSymbol from '@/assets/payred-symbol.webp';
 
 interface PaymentMethodIconProps {
   method: string;
@@ -54,6 +55,16 @@ export default function PaymentMethodIcon({
             fill="#00E68A"
           />
         </svg>
+      );
+
+    case 'payred':
+      return (
+        <span
+          aria-hidden="true"
+          className={`${className} inline-grid place-items-center rounded-full bg-[#19191B]`}
+        >
+          <img src={payredSymbol} alt="" className="h-3/5 w-3/5 object-contain" />
+        </span>
       );
 
     case 'mulenpay':
