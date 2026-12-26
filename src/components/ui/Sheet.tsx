@@ -375,7 +375,7 @@ export function Sheet({
         {/* Title + close: жест не единственный способ закрыть полноэкранный шит */}
         {title && (
           <div className="flex shrink-0 items-center justify-between gap-3 border-b border-dark-700/50 pb-3 pl-6 pr-3">
-            <h2 className="min-w-0 truncate text-lg font-semibold text-dark-100">{title}</h2>
+            <h2 className="min-w-0 break-words text-lg font-semibold text-dark-100">{title}</h2>
             <button
               type="button"
               onClick={onClose}
