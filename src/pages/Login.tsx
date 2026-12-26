@@ -232,6 +232,7 @@ export default function Login() {
       if (!isInTelegramWebApp() || !initialInitData) return;
 
       setIsTelegramWebApp(true);
+      setEmailOpen(false);
       setIsLoading(true);
 
       const MAX_RETRIES = 1;

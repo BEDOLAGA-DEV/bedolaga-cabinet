@@ -258,6 +258,33 @@ it.each([
   },
 );
 
+it('keeps Telegram retry visible when a Mini App referral preselects email registration', async () => {
+  telegram.active = true;
+  telegram.initData = 'auth_date=1&hash=example';
+  auth.loginWithTelegram.mockRejectedValue(error(403, 'Telegram login failed'));
+  localStorage.setItem('referral_code', 'example');
+  localStorage.setItem('referral_code_ttl', String(Date.now() + 60_000));
+
+  try {
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter>
+          <Login />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByRole('button', { name: 'auth.tryAgain' })).toBeTruthy();
+    expect(screen.queryByLabelText('auth.email')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'auth.loginWithEmail' }));
+    expect(screen.getByLabelText('auth.confirmPassword')).toBeTruthy();
+  } finally {
+    localStorage.removeItem('referral_code');
+    localStorage.removeItem('referral_code_ttl');
+  }
+});
+
 it('reads refreshed Telegram credentials after a rejected first attempt', async () => {
   telegram.active = true;
   telegram.initData = 'auth_date=1&hash=stale';
