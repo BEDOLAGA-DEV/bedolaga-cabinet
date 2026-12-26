@@ -228,4 +228,8 @@ export const ADMIN_ERROR_LITERAL_KEYS: readonly (readonly [string, string])[] = 
   ['Failed to fetch squads from RemnaWave', 'admin205'],
   ['Only owners listed in ADMIN_IDS/ADMIN_EMAILS can manage global policies', 'admin206'],
   ['Cannot manage policies of a role at or above your own level', 'admin207'],
+  [
+    'Upload folder is not writable. Check its permissions and free space on the server.',
+    'admin208',
+  ],
 ];

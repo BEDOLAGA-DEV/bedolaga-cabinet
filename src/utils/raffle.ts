@@ -219,6 +219,7 @@ export const RAFFLE_ERROR_CODES = [
   'file_too_large',
   'unsupported_media_type',
   'media_processing_failed',
+  'media_storage_unavailable',
 ] as const;
 
 const KNOWN = new Set<string>(RAFFLE_ERROR_CODES);
