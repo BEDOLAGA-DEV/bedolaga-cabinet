@@ -23,10 +23,27 @@ describe('FrameWatch', () => {
     expect(run(new FrameWatch(), rare, MINUTE)).toBe('ok');
   });
 
-  it('рваные кадры — медленно', () => {
-    expect(run(new FrameWatch(), [16.7, 16.7, 16.7, 33.4], MINUTE)).toBe('slow');
-    expect(run(new FrameWatch(), [16.7, 50], 3500)).toBe('slow');
-    expect(run(new FrameWatch(), [70], 5000)).toBe('slow');
+  it('рваные кадры, без снега ровно — виноват снег', () => {
+    for (const frames of [[16.7, 16.7, 16.7, 33.4], [16.7, 50], [70]]) {
+      const watch = new FrameWatch();
+      expect(run(watch, frames, 6000)).toBe('probe');
+      expect(run(watch, [16.7], 1000)).toBe('slow');
+    }
+  });
+
+  it('рваные кадры и без снега — тормозит страница, снег остаётся', () => {
+    const watch = new FrameWatch();
+    expect(run(watch, [16.7, 16.7, 33.4], MINUTE)).toBe('probe');
+    expect(run(watch, [16.7, 16.7, 33.4], 1000)).toBe('resume');
+    expect(run(watch, [16.7, 16.7, 33.4], MINUTE)).toBe('ok');
+  });
+
+  it('со снегом стало заметно хуже, чем без него, — проверяем снова', () => {
+    const watch = new FrameWatch();
+    run(watch, [16.7, 16.7, 16.7, 33.4], MINUTE);
+    run(watch, [16.7, 16.7, 16.7, 33.4], 1000);
+    expect(run(watch, [16.7, 50], MINUTE)).toBe('probe');
+    expect(run(watch, [16.7], 1000)).toBe('slow');
   });
 
   it('ровные 30 кадров: пауза снега не помогла — такой экран, больше не проверяем', () => {
@@ -42,11 +59,11 @@ describe('FrameWatch', () => {
     expect(run(watch, [16.7], 1000)).toBe('slow');
   });
 
-  it('экран на 30 Гц, где кадры ещё и рвутся, — медленно', () => {
+  it('экран на 30 Гц, где кадры ещё и рвутся, — проверяем снег', () => {
     const watch = new FrameWatch();
     run(watch, [33.3], MINUTE);
     run(watch, [33.3], 1000);
-    expect(run(watch, [33.3, 33.3, 66.7], MINUTE)).toBe('slow');
+    expect(run(watch, [33.3, 33.3, 66.7], MINUTE)).toBe('probe');
   });
 
   it('возврат из фона не считается', () => {
