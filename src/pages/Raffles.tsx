@@ -32,38 +32,66 @@ export default function Raffles() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <TicketIcon className="h-6 w-6 text-accent-400" />
-        <h1 className="text-2xl font-bold text-dark-50 sm:text-3xl">{t('raffle.title')}</h1>
+        <span
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-accent-400"
+          style={{ background: 'var(--bc-chip)' }}
+        >
+          <TicketIcon className="h-5 w-5" />
+        </span>
+        <h1 className="min-w-0 break-words text-2xl font-bold tracking-[-0.02em] text-dark-50 sm:text-3xl">
+          {t('raffle.title')}
+        </h1>
       </div>
-      {items.length === 0 && <p className="text-dark-400">{t('raffle.empty')}</p>}
-      <div className="space-y-3">
-        {items.map((raffle) => (
-          <Link
-            key={raffle.id}
-            to={`/raffles/${raffle.id}`}
-            className="bento-card flex items-center gap-4 transition-colors hover:border-accent-500/40"
-          >
-            {raffle.banner_url && (
-              <img
-                src={resolveNewsMediaUrl(raffle.banner_url, true)}
-                alt=""
-                className="h-16 w-24 shrink-0 rounded-xl object-cover"
-              />
-            )}
-            <div className="min-w-0 flex-1">
-              <div className="truncate font-semibold text-dark-50">{raffle.title}</div>
-              <div className="text-sm text-dark-400">
-                {t('raffle.drawAt', { date: formatDateTime(raffle.draw_at, i18n.language) })}
+      {items.length === 0 ? (
+        <div className="bc-card rounded-3xl border p-6 text-center text-sm text-dark-400">
+          {t('raffle.empty')}
+        </div>
+      ) : (
+        <div className="bc-tariff-list">
+          {items.map((raffle) => (
+            <Link
+              key={raffle.id}
+              to={`/raffles/${raffle.id}`}
+              className="bc-tariff-row group flex flex-wrap items-center gap-3.5 sm:flex-nowrap"
+            >
+              {raffle.banner_url ? (
+                <img
+                  src={resolveNewsMediaUrl(raffle.banner_url, true)}
+                  alt=""
+                  className="h-14 w-20 shrink-0 rounded-2xl object-cover sm:h-16 sm:w-24"
+                />
+              ) : (
+                <span
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-accent-400"
+                  style={{ background: 'var(--bc-chip)' }}
+                >
+                  <TicketIcon className="h-5 w-5" />
+                </span>
+              )}
+              <div className="min-w-0 flex-1 basis-[10em]">
+                <div className="font-semibold leading-snug text-dark-50 [overflow-wrap:anywhere]">
+                  {raffle.title}
+                </div>
+                <div className="mt-0.5 text-sm text-dark-400">
+                  {t('raffle.drawAt', { date: formatDateTime(raffle.draw_at, i18n.language) })}
+                </div>
+                <div className="mt-0.5 text-sm tabular-nums text-dark-300">
+                  {t('raffle.myTicketsCount', { count: raffle.my_tickets.total })}
+                </div>
               </div>
-              <div className="text-sm text-dark-300">
-                {t('raffle.myTicketsCount', { count: raffle.my_tickets.total })}
+              <div className="ml-auto flex shrink-0 items-center gap-2">
+                <span
+                  className="rounded-full px-2.5 py-0.5 text-xs font-medium text-dark-200"
+                  style={{ background: 'var(--bc-chip)' }}
+                >
+                  {t(`raffle.status.${raffle.status}`)}
+                </span>
+                <ChevronRightIcon className="h-5 w-5 text-dark-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-dark-100" />
               </div>
-            </div>
-            <span className="text-xs text-dark-400">{t(`raffle.status.${raffle.status}`)}</span>
-            <ChevronRightIcon className="h-5 w-5 text-dark-400" />
-          </Link>
-        ))}
-      </div>
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

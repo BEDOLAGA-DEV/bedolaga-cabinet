@@ -59,7 +59,9 @@ export default function ReferralPartnerApply() {
 
   return (
     <div className="animate-fade-in space-y-6">
-      <h1 className="text-2xl font-bold text-dark-50">{t('referral.partner.applyTitle')}</h1>
+      <h1 className="text-[22px] font-extrabold tracking-[-0.02em] text-dark-50 sm:text-[28px]">
+        {t('referral.partner.applyTitle')}
+      </h1>
       <p className="text-sm text-dark-400">{t('referral.partner.applyDesc')}</p>
 
       <form onSubmit={handleSubmit} className="space-y-4">

@@ -31,31 +31,45 @@ export function SavedCardPicker({ cards, card, active, disabled, onSelect }: Pro
         }
       }}
     >
-      <button
-        ref={trigger}
-        type="button"
-        disabled={disabled}
-        aria-pressed={active}
-        aria-expanded={hasOthers ? open : undefined}
-        onClick={() => {
-          onSelect(card.id);
-          setOpen(hasOthers && !open);
-        }}
-        className={`flex min-h-12 w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-accent-400 ${active ? 'border-accent-500/60 bg-accent-500/10' : 'border-dark-700/50 bg-dark-800/70'}`}
-      >
-        <SavedMethodIcon method={card} />
-        <span className="min-w-0 flex-1 text-sm font-semibold text-dark-100 [overflow-wrap:anywhere]">
-          <SavedMethodLabel method={card} />
-        </span>
-        {active && <CheckIcon className="h-4 w-4 shrink-0 text-success-400" />}
-        {hasOthers && (
-          <ChevronDownIcon
-            className={`h-4 w-4 shrink-0 text-dark-400 transition-transform ${open ? 'rotate-180' : ''}`}
-          />
-        )}
-      </button>
+      <div className="bc-tariff-list">
+        <button
+          ref={trigger}
+          type="button"
+          disabled={disabled}
+          aria-pressed={active}
+          aria-expanded={hasOthers ? open : undefined}
+          onClick={() => {
+            onSelect(card.id);
+            setOpen(hasOthers && !open);
+          }}
+          className={`bc-tariff-row flex min-h-12 w-full items-center gap-3 text-left ${active ? 'is-on' : ''}`}
+        >
+          <span
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+            style={{ background: 'var(--bc-chip)' }}
+          >
+            <SavedMethodIcon method={card} />
+          </span>
+          <span className="min-w-0 flex-1 text-sm font-semibold text-dark-50 [overflow-wrap:anywhere]">
+            <SavedMethodLabel method={card} />
+          </span>
+          <span
+            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
+              active ? 'bg-accent-500 text-white' : 'border border-dark-600'
+            }`}
+            aria-hidden="true"
+          >
+            {active && <CheckIcon className="h-3 w-3" />}
+          </span>
+          {hasOthers && (
+            <ChevronDownIcon
+              className={`h-4 w-4 shrink-0 text-dark-400 transition-transform ${open ? 'rotate-180' : ''}`}
+            />
+          )}
+        </button>
+      </div>
       {open && hasOthers && (
-        <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-56 overflow-y-auto rounded-xl border border-dark-700 bg-dark-900 p-1 shadow-xl">
+        <div className="bc-card absolute inset-x-0 top-full z-20 mt-1.5 max-h-56 overflow-y-auto rounded-3xl border p-1.5 shadow-xl">
           {cards
             .filter((item) => item.id !== card.id)
             .map((item) => (
@@ -68,10 +82,17 @@ export function SavedCardPicker({ cards, card, active, disabled, onSelect }: Pro
                   trigger.current?.focus();
                   setOpen(false);
                 }}
-                className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left text-sm text-dark-100 hover:bg-dark-700 focus-visible:bg-dark-700"
+                className="flex min-h-11 w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left text-sm font-medium text-dark-100 transition-colors hover:bg-white/[0.06] focus-visible:bg-white/[0.06]"
               >
-                <SavedMethodIcon method={item} />
-                <SavedMethodLabel method={item} />
+                <span
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+                  style={{ background: 'var(--bc-chip)' }}
+                >
+                  <SavedMethodIcon method={item} />
+                </span>
+                <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                  <SavedMethodLabel method={item} />
+                </span>
               </button>
             ))}
         </div>

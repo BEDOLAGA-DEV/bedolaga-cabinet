@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { create } from 'zustand';
-import { BackgroundRenderer } from './BackgroundRenderer';
+import { BrandWallpaper } from './BrandWallpaper';
 
 /**
  * Держит анимированный фон смонтированным ПОВЕРХ смены роутов.
@@ -46,5 +46,8 @@ export function useBackgroundActive(): boolean {
 }
 
 export function BackgroundHost() {
-  return useBackgroundActive() ? <BackgroundRenderer /> : null;
+  // Везде фирменные обои; настройка анимированного фона в админке скрыта,
+  // чтобы два фона не спорили (BackgroundRenderer остаётся для лендингов
+  // покупки со своим фоном — см. QuickPurchase).
+  return useBackgroundActive() ? <BrandWallpaper /> : null;
 }

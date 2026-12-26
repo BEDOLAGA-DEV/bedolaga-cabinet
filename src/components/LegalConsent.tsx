@@ -1,13 +1,14 @@
 import { useTranslation } from 'react-i18next';
+import { useLegalLinks, type PublicLegalLinks } from '../api/legalLinks';
 
 // Галочки «ознакомлен» для НОВОГО пользователя. Набор документов приходит с бэка
 // (GET /cabinet/info/legal-consent) — там же решается, включён ли гейт вообще и
-// какие документы реально заполнены. Здесь только отрисовка и ссылки: адреса
-// публичных страниц знает фронт, бэк отдаёт лишь ключи.
-
+// какие документы реально заполнены. Здесь только отрисовка; ссылки — те же
+// брендовые адреса berlin-connection.ru, что и в футере Login.tsx, а не
+// заполняемые в админке /offer и /privacy.
 export const LEGAL_DOCUMENT_LINKS: Record<string, string> = {
-  public_offer: '/offer',
-  privacy_policy: '/privacy',
+  public_offer: 'https://berlin-connection.ru/docs/#agreement',
+  privacy_policy: 'https://berlin-connection.ru/docs/#policy',
 };
 
 const LEGAL_DOCUMENT_LABELS: Record<string, { key: string; fallback: string }> = {
@@ -31,6 +32,7 @@ export default function LegalConsent({
   className = '',
 }: LegalConsentProps) {
   const { t } = useTranslation();
+  const { links: legalLinks } = useLegalLinks();
 
   if (documents.length === 0) return null;
 
@@ -40,7 +42,9 @@ export default function LegalConsent({
         // Неизвестный ключ всё равно показываем: он обязателен на бэке, и молча
         // спрятанный чекбокс превратился бы в «кнопка не работает без объяснений».
         const label = LEGAL_DOCUMENT_LABELS[document];
-        const href = LEGAL_DOCUMENT_LINKS[document];
+        // Ссылка из админки (Системные страницы) важнее адреса по умолчанию.
+        const href =
+          legalLinks[document as keyof PublicLegalLinks] || LEGAL_DOCUMENT_LINKS[document];
         const title = label ? t(label.key, label.fallback) : document;
         const inputId = `legal-consent-${document}`;
 

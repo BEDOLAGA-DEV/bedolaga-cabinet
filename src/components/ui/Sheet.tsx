@@ -103,7 +103,14 @@ export function Sheet({
 
   const [currentSnapIndex, setCurrentSnapIndex] = useState(initialSnap);
   const [isAnimating, setIsAnimating] = useState(false);
-  const [translateY, setTranslateY] = useState(0);
+  const [translateY, setTranslateYState] = useState(0);
+  // Живое значение сдвига: обработчик mouseup замыкается на рендер нажатия,
+  // и из state он видел бы 0 — лист всегда возвращался бы на место.
+  const translateRef = useRef(0);
+  const setTranslateY = useCallback((value: number) => {
+    translateRef.current = value;
+    setTranslateYState(value);
+  }, []);
   const [isVisible, setIsVisible] = useState(false);
 
   const haptic = useHaptic();
@@ -223,27 +230,30 @@ export function Sheet({
   );
 
   // Handle drag move
-  const handleDragMove = useCallback((clientY: number) => {
-    const state = dragState.current;
-    if (!state.isDragging) return;
+  const handleDragMove = useCallback(
+    (clientY: number) => {
+      const state = dragState.current;
+      if (!state.isDragging) return;
 
-    const deltaY = clientY - state.startY;
-    const now = Date.now();
-    const timeDelta = now - state.lastTime;
+      const deltaY = clientY - state.startY;
+      const now = Date.now();
+      const timeDelta = now - state.lastTime;
 
-    // Calculate velocity
-    if (timeDelta > 0) {
-      state.velocity = (clientY - state.lastY) / timeDelta;
-    }
+      // Calculate velocity
+      if (timeDelta > 0) {
+        state.velocity = (clientY - state.lastY) / timeDelta;
+      }
 
-    state.lastY = clientY;
-    state.lastTime = now;
-    state.currentY = clientY;
+      state.lastY = clientY;
+      state.lastTime = now;
+      state.currentY = clientY;
 
-    // Only allow dragging down (positive translateY)
-    const newTranslateY = Math.max(0, deltaY);
-    setTranslateY(newTranslateY);
-  }, []);
+      // Only allow dragging down (positive translateY)
+      const newTranslateY = Math.max(0, deltaY);
+      setTranslateY(newTranslateY);
+    },
+    [setTranslateY],
+  );
 
   // Handle drag end
   const handleDragEnd = useCallback(() => {
@@ -253,7 +263,7 @@ export function Sheet({
     state.isDragging = false;
     setIsAnimating(true);
 
-    const targetSnap = findClosestSnap(translateY, state.velocity);
+    const targetSnap = findClosestSnap(translateRef.current, state.velocity);
 
     if (targetSnap === -1) {
       // Close the sheet
@@ -275,7 +285,7 @@ export function Sheet({
         setIsAnimating(false);
       }, ANIMATION_DURATION);
     }
-  }, [translateY, findClosestSnap, currentSnapIndex, haptic, onClose]);
+  }, [findClosestSnap, currentSnapIndex, haptic, onClose, setTranslateY]);
 
   // Touch event handlers
   const handleTouchStart = useCallback(
@@ -299,6 +309,8 @@ export function Sheet({
   // Mouse event handlers (for desktop)
   const handleMouseDown = useCallback(
     (e: React.MouseEvent) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
       handleDragStart(e.clientY);
 
       const handleMouseMove = (e: MouseEvent) => {
@@ -374,13 +386,29 @@ export function Sheet({
 
         {/* Title + close: жест не единственный способ закрыть полноэкранный шит */}
         {title && (
-          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-dark-700/50 pb-3 pl-6 pr-3">
+          <div
+            className={`flex shrink-0 items-center justify-between gap-3 border-b border-dark-700/50 pb-3 pl-6 pr-3 ${showHandle ? 'touch-none' : ''}`}
+            {...(showHandle
+              ? {
+                  onTouchStart: (e: React.TouchEvent) => {
+                    if ((e.target as HTMLElement).closest('button')) return;
+                    handleTouchStart(e);
+                  },
+                  onTouchMove: handleTouchMove,
+                  onTouchEnd: handleTouchEnd,
+                  onMouseDown: (e: React.MouseEvent) => {
+                    if ((e.target as HTMLElement).closest('button')) return;
+                    handleMouseDown(e);
+                  },
+                }
+              : {})}
+          >
             <h2 className="min-w-0 truncate text-lg font-semibold text-dark-100">{title}</h2>
             <button
               type="button"
               onClick={onClose}
               aria-label={t('common.close', 'Закрыть')}
-              className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-dark-400 transition-colors hover:bg-dark-800 hover:text-dark-200"
+              className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-dark-400 transition-colors hover:bg-dark-800 hover:text-dark-200"
             >
               <CloseIcon />
             </button>

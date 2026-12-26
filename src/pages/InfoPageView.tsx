@@ -362,7 +362,7 @@ export default function InfoPageView() {
         {!capabilities.hasBackButton && (
           <button
             onClick={() => navigate('/info')}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-dark-700 bg-dark-800 transition-colors hover:border-dark-600"
+            className="bc-back flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-dark-700 bg-dark-800 transition-colors hover:border-dark-600"
             aria-label={t('common.back')}
           >
             <BackIcon />
@@ -381,7 +381,7 @@ export default function InfoPageView() {
       {!capabilities.hasBackButton && (
         <button
           onClick={() => navigate(-1)}
-          className="flex min-h-[44px] items-center gap-2 rounded-xl border border-dark-700 bg-dark-800 px-4 text-sm text-dark-400 transition-colors hover:border-dark-600 hover:text-dark-200"
+          className="bc-back flex min-h-[44px] items-center gap-2 rounded-full border border-dark-700 bg-dark-800 px-4 text-sm text-dark-400 transition-colors hover:border-dark-600 hover:text-dark-200"
           aria-label={t('common.back')}
         >
           <BackIcon />

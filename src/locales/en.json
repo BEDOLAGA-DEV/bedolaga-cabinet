@@ -1,4 +1,77 @@
 {
+  "home": {
+    "status": {
+      "none": "No subscription",
+      "trial": "Trial",
+      "active": "Active",
+      "expiring": "Ending soon",
+      "limited": "Traffic used up",
+      "expired": "Ended"
+    },
+    "big": {
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "hours_one": "{{count}} hour",
+      "hours_other": "{{count}} hours",
+      "trialDays_one": "{{count}} day free",
+      "trialDays_other": "{{count}} days free",
+      "noSub": "No subscription",
+      "paused": "Paused",
+      "trafficOut": "Limit reached"
+    },
+    "sub": {
+      "until": "Until {{date}}",
+      "autopayOn": "autopay on",
+      "endedOn": "Ended on {{date}}.",
+      "devicesKept_one": "{{count}} device is saved and will work again once you renew.",
+      "devicesKept_other": "Your {{count}} devices are saved and will work again once you renew.",
+      "limited": "Your subscription runs until {{date}}. Change your plan to continue.",
+      "trialOffer": "Full access for the trial period. No card needed.",
+      "noSub": "Pick a plan to get connected."
+    },
+    "action": {
+      "connect": "Connect a device",
+      "renew": "Renew",
+      "switchTariff": "Change plan",
+      "autopay": "Autopay",
+      "buyTariff": "Buy a plan",
+      "plans": "Plans",
+      "tryFree": "Try for free",
+      "activating": "Activating…"
+    },
+    "tile": {
+      "devices": "Devices",
+      "devicesOf": "{{used}} of {{limit}}",
+      "devicesUnlimited": "no limit",
+      "addDevice": "Add a device",
+      "traffic": "Traffic",
+      "trafficLimit": "of {{limit}}",
+      "trafficUnlimited": "unlimited",
+      "balance": "Balance",
+      "topUp": "Top up",
+      "friends": "Referrals",
+      "invite": "Invite",
+      "earned": "+{{amount}} earned"
+    },
+    "steps": {
+      "title": "How to connect",
+      "trial": "Start the free trial",
+      "plan": "Pick a plan",
+      "app": "Install the app",
+      "connect": "Tap “Connect”"
+    }
+  },
+  "deviceCards": {
+    "countOf": "{{used}} of {{limit}}",
+    "countUnlimited": "{{count}} · unlimited",
+    "added": "Added {{date}}",
+    "connectFirst": "Connect your first device",
+    "connectMore": "Connect a device",
+    "freeSlots": "Free slots: {{count}}",
+    "freeUnlimited": "No limit on the number of devices",
+    "limitReached": "All slots are taken. To connect a new device, remove an old one.",
+    "deleteAll": "Remove all ({{count}})"
+  },
   "common": {
     "loading": "Loading...",
     "error": "Error",
@@ -348,6 +421,11 @@
     "currentBalance": "Current Balance",
     "activeUntil": "Active until",
     "noActiveSubscription": "No active subscription",
+    "linkAccountBanner": {
+      "title": "Add a sign-in method",
+      "subtitle": "You currently have only one way to sign in. Link an email or Telegram so you don't lose access to your account.",
+      "cta": "Link account"
+    },
     "devicesUsed": "Devices: {{used}} of {{total}}",
     "trafficUsed": "Traffic: {{used}} of {{total}} GB",
     "unlimitedTraffic": "Unlimited traffic",
@@ -532,6 +610,8 @@
     "extraDevicesIncluded_other": "Incl. {{count}} extra dev.",
     "baseTariff": "Tariff",
     "perMonth": "/mo",
+    "periodMonths_one": "{{count}} month",
+    "periodMonths_other": "{{count}} months",
     "summary": {
       "period": "Period: {{label}}",
       "traffic": "Traffic: {{gb}} GB"
@@ -614,7 +694,11 @@
       "qrTitle": "Subscription QR Code",
       "qrScanHint": "Scan to connect",
       "qrButton": "QR Code",
-      "openQr": "Open QR code"
+      "openQr": "Open QR code",
+      "thisDevice": "This device",
+      "change": "Change",
+      "showMore": "More",
+      "showLess": "Less"
     },
     "myDevices": "My Devices",
     "noDevices": "No connected devices",
@@ -695,6 +779,7 @@
       "totalNow": "Pay now",
       "balanceAfter": "Balance after switching: {{amount}}",
       "confirm": "Confirm plan change",
+      "switchTo": "Switch to {{name}}",
       "limitsAfter": "Limits after the switch",
       "keptTraffic": "including {{gb}} GB purchased",
       "keptDevices": "including purchased: {{devices}}",
@@ -762,7 +847,9 @@
       "newDeviceLimit": "New device limit"
     },
     "serverManagement": {
-      "statusLegend": "✅ — connected • ➕ — will be added (paid) • ➖ — will be disconnected",
+      "legendConnected": "connected",
+      "legendAdded": "will be added (paid)",
+      "legendRemoved": "will be disconnected",
       "discountBanner": "Your server discount: -{{percent}}%",
       "forDays": "(for {{days}} days)",
       "perMonth": "/mo",
@@ -796,7 +883,8 @@
     "tariff": {
       "perDay": "/ day",
       "flexiblePayment": "Flexible payment",
-      "selectForRenewal": "Select for renewal"
+      "selectForRenewal": "Select for renewal",
+      "dailyGroup": "Daily"
     },
     "customDays": {
       "title": "Custom number of days",
@@ -844,7 +932,7 @@
         "year": "yearly"
       },
       "autopayHint": "Your subscription will be charged automatically via SBP, no card required",
-      "purchaseButton": "⚡ Subscribe with SBP auto-payment",
+      "purchaseButton": "Subscribe with SBP auto-payment",
       "purchaseHint": "First charge confirms the binding in your bank app; renewals are charged automatically per the tariff cadence."
     },
     "lavaRecurring": {
@@ -871,7 +959,7 @@
         "year": "yearly"
       },
       "autopayHint": "The subscription will renew automatically via Lava",
-      "purchaseButton": "⚡ Subscribe with Lava auto-renewal",
+      "purchaseButton": "Subscribe with Lava auto-renewal",
       "purchaseHint": "The first invoice is paid via a Lava link; renewals are then charged automatically on the product’s schedule."
     },
     "backToList": "Back to subscriptions",
@@ -925,7 +1013,7 @@
         "yearly": "yearly"
       },
       "autopayHint": "Your subscription will renew automatically via Cashera",
-      "purchaseButton": "⚡ Subscribe with Cashera auto-pay",
+      "purchaseButton": "Subscribe with Cashera auto-pay",
       "purchaseHint": "Confirm auto-charges via the Cashera link; renewals are then charged automatically."
     },
     "purchaseDevices": {
@@ -1066,7 +1154,9 @@
       "title": "Connection address",
       "search": "Find address",
       "empty": "No address found"
-    }
+    },
+    "linkSection": "Subscription link",
+    "tariffs": "Plans"
   },
   "balance": {
     "savedCardMasked": "Saved card •• {{last4}}",
@@ -1179,6 +1269,7 @@
       }
     },
     "transactionHistory": "Transaction History",
+    "showAll": "Show all",
     "noTransactions": "No transactions",
     "date": "Date",
     "type": "Type",
@@ -1225,7 +1316,8 @@
         "server_error": "Server error"
       },
       "daysLeft": "Days left: {{count}}",
-      "selectSubscription": "Select a subscription"
+      "selectSubscription": "Select a subscription",
+      "hint": "A bonus, subscription days or a discount — applied right after activation."
     },
     "minAmountError": "Minimum amount: {{amount}} ₽",
     "maxAmountError": "Maximum amount: {{amount}} ₽",
@@ -1293,7 +1385,14 @@
     "scanQrToPay": "Scan the QR code in your banking app or open the payment page",
     "paymentPhone": "Phone number for SberPay",
     "paymentPhoneHelp": "Enter the number linked to SberBank Online. It is used only for this payment.",
-    "paymentPhoneInvalid": "Enter a phone number in the format +7XXXXXXXXXX."
+    "paymentPhoneInvalid": "Enter a phone number in the format +7XXXXXXXXXX.",
+    "hero": {
+      "hint": "Your balance pays for renewals, extra devices and traffic."
+    },
+    "autopay": {
+      "title": "Card autopay",
+      "on": "On"
+    }
   },
   "referral": {
     "title": "Referral Program",
@@ -1493,6 +1592,17 @@
       "saveError": "Could not save the setting",
       "kindMoneyHint": "The reward arrives as an amount on your balance",
       "kindDaysHint": "The reward extends your subscription"
+    },
+    "hero": {
+      "noneYet": "No referrals yet",
+      "invited_one": "{{count}} referral",
+      "invited_other": "{{count}} referrals",
+      "active_one": "{{count}} active",
+      "active_other": "{{count}} active",
+      "emptySub": "of every top-up your referrals make goes to your balance"
+    },
+    "qr": {
+      "toggle": "QR code: {{label}}"
     }
   },
   "support": {
@@ -1543,6 +1653,10 @@
       "alreadyOpenTicket": "You already have an open ticket. Please continue the conversation there — a new ticket can be created once the current one is closed.",
       "createFailed": "Could not create the ticket. Please try again.",
       "replyFailed": "Could not send the reply. Please try again."
+    },
+    "faq": {
+      "title": "FAQ",
+      "subtitle": "Service knowledge base"
     }
   },
   "wheel": {
@@ -1588,7 +1702,7 @@
     "starsPaymentRedirected": "Telegram will open for payment. Refresh the page after payment.",
     "starsNotAvailable": "Star payments are currently unavailable. Contact support.",
     "confirmStarsPayment": "You will be redirected to Telegram to pay for one wheel spin.",
-    "payStars": "Pay {{count}} ⭐",
+    "payStars": "Pay {{count}}",
     "youWon": "You won",
     "noPrize": "No luck this time...",
     "noHistory": "No spin history yet",
@@ -1598,7 +1712,8 @@
       "button": "Go to wheel"
     },
     "selectSubscription": "Select subscription",
-    "noPrizesConfigured": "No prizes configured"
+    "noPrizesConfigured": "No prizes configured",
+    "backHome": "Back to home"
   },
   "admin": {
     "backgrounds": {
@@ -3488,6 +3603,10 @@
       "logoAndName": "Logo & name",
       "notSpecified": "Not specified",
       "projectName": "Project name",
+      "projectNameColorTitle": "Coloring part of the name",
+      "projectNameColorDesc": "Put a {#HEX} marker before a word to tint it (#RGB or #RRGGBB). The color lasts until a space or the next marker. Tab titles and home-screen shortcuts show the name without markers.",
+      "projectNameColorExample": "Example — click to use it",
+      "projectNameColorPreview": "How the name looks in the header",
       "quickPresets": "Quick presets",
       "resetAllColors": "Reset all colors",
       "statusColors": "Status colors",
@@ -9047,6 +9166,7 @@
     "emailMergeCodeLabel": "Code from the email",
     "emailMergeConfirm": "Confirm and merge",
     "emailMergeCodeInvalid": "Invalid or expired code",
+    "documents": "Documents",
     "sessions": {
       "title": "Sessions",
       "logoutAll": "Sign out of all sessions",
@@ -9148,7 +9268,8 @@
     "trafficDiscount": "Traffic",
     "deviceDiscount": "Devices",
     "periodDiscount": "{{days}} days",
-    "noDiscounts": "No discounts"
+    "noDiscounts": "No discounts",
+    "noStatusYet": "None yet"
   },
   "onboarding": {
     "skip": "Skip",
@@ -9537,8 +9658,8 @@
     "tabBuy": "Buy",
     "tabActivate": "Activate",
     "tabMyGifts": "My Gifts",
-    "selectTariff": "SELECT TARIFF",
-    "selectPeriod": "SUBSCRIPTION PERIOD",
+    "selectTariff": "Select tariff",
+    "selectPeriod": "Subscription period",
     "deviceCount": "{{count}} device",
     "deviceCount_other": "{{count}} devices",
     "activateTitle": "Enter gift code",
@@ -9556,16 +9677,16 @@
     "activeGiftsTitle": "Active gifts",
     "activatedGiftsTitle": "Activated",
     "receivedGiftsTitle": "Received",
-    "statusAvailable": "AVAILABLE",
-    "statusActivated": "ACTIVATED",
-    "statusPending": "PENDING",
-    "statusDelivered": "DELIVERED",
-    "statusFailed": "FAILED",
-    "statusExpired": "EXPIRED",
-    "statusPendingActivation": "PENDING ACTIVATION",
-    "copyCode": "COPY",
+    "statusAvailable": "Available",
+    "statusActivated": "Activated",
+    "statusPending": "Pending",
+    "statusDelivered": "Delivered",
+    "statusFailed": "Failed",
+    "statusExpired": "Expired",
+    "statusPendingActivation": "Pending activation",
+    "copyCode": "Copy",
     "codeCopied": "Code copied!",
-    "shareGift": "SHARE",
+    "shareGift": "Share",
     "shareText": "I have a gift for you! Activate it here:",
     "codeReadyTitle": "Gift code is ready!",
     "codeLabel": "Gift code",
@@ -9581,13 +9702,14 @@
     "copyMessage": "Copy message",
     "shareToastCopied": "Message copied",
     "qrHint": "Scan to activate the gift",
-    "scanButton": "📷 Scan QR",
+    "scanButton": "Scan QR",
     "scanInProgress": "Scanning…",
     "scanCancel": "Stop scanning",
     "scanDescription": "Point the camera at the gift QR code",
     "scanNotRecognized": "No gift code in this QR",
     "scanError": "Could not scan",
     "scanNoCamera": "Camera unavailable — enter the code manually",
+    "topUpMissing": "Top up {{amount}}",
     "accountLoginRequired": "This email is already registered. Sign in to the cabinet or the bot and activate the gift there.",
     "activateSignedIn": "Activate the gift"
   },
@@ -10641,7 +10763,7 @@
     "invalidPrize": "Error: invalid prize value",
     "prizeNoSubscription": "Error: subscription not found",
     "prizeNoUser": "Error: user not found",
-    "contestWon": "🎉 Congratulations! You won! {{prize}}",
+    "contestWon": "Congratulations! You won! {{prize}}",
     "prizeDays": "Subscription extended by {{days}} days",
     "prizeBalance": "Balance increased by {{amount}}",
     "prizeUnsupported": "Prize type '{{type}}' not supported",

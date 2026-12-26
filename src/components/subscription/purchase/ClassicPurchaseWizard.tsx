@@ -1,3 +1,4 @@
+import { periodLabel } from '@/utils/periodLabel';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -207,15 +208,14 @@ export function ClassicPurchaseWizard({
 
   return (
     <div
-      className="relative overflow-hidden rounded-3xl"
+      className="relative overflow-hidden rounded-3xl p-4 sm:px-7 sm:py-6"
       style={{
         background: g.cardBg,
         border: `1px solid ${g.cardBorder}`,
         boxShadow: g.shadow,
-        padding: '24px 28px',
       }}
     >
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-bold tracking-tight text-dark-50">
           {subscription && !subscription.is_trial
             ? t('subscription.extend')
@@ -253,7 +253,7 @@ export function ClassicPurchaseWizard({
 
           {/* Step: Period Selection */}
           {currentStep === 'period' && (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="bc-period-grid gap-3">
               {classicOptions.periods.map((period) => {
                 const promoPeriod = applyPromoDiscount(
                   period.price_kopeks,
@@ -289,7 +289,7 @@ export function ClassicPurchaseWizard({
                         наезжал на «3 месяца». */}
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 text-lg font-semibold text-dark-100">
-                        {period.label}
+                        {periodLabel(t, period)}
                       </div>
                       {promoPeriod.percent != null && promoPeriod.percent > 0 && (
                         <div
@@ -319,7 +319,7 @@ export function ClassicPurchaseWizard({
 
           {/* Step: Traffic Selection */}
           {currentStep === 'traffic' && selectedPeriod?.traffic.options && (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="bc-period-preview-grid gap-3">
               {selectedPeriod.traffic.options.map((option) => {
                 const promoTraffic = applyPromoDiscount(
                   option.price_kopeks,
@@ -367,7 +367,7 @@ export function ClassicPurchaseWizard({
 
           {/* Step: Server Selection */}
           {currentStep === 'servers' && selectedPeriod?.servers.options && (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="bc-period-grid gap-3">
               {selectedPeriod.servers.options
                 .filter((server) => {
                   if (!server.is_available) return false;
@@ -504,9 +504,12 @@ export function ClassicPurchaseWizard({
                   )}
 
                   {preview.breakdown.map((item, idx) => (
-                    <div key={idx} className="flex justify-between text-dark-300">
-                      <span>{item.label}</span>
-                      <span>{item.value}</span>
+                    <div
+                      key={idx}
+                      className="flex flex-wrap justify-between gap-x-3 gap-y-0.5 text-dark-300"
+                    >
+                      <span className="min-w-0 break-words">{item.label}</span>
+                      <span className="ml-auto shrink-0">{item.value}</span>
                     </div>
                   ))}
 
@@ -517,12 +520,12 @@ export function ClassicPurchaseWizard({
                     );
 
                     return (
-                      <div className="flex items-center justify-between gap-3 border-t border-dark-700/50 pt-4">
+                      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-dark-700/50 pt-4">
                         <span className="text-lg font-semibold text-dark-100">
                           {t('subscription.total')}
                         </span>
-                        <div className="text-right">
-                          <div className="whitespace-nowrap text-2xl font-bold text-accent-400">
+                        <div className="ml-auto text-right">
+                          <div className="text-2xl font-bold leading-tight text-accent-400">
                             {formatPrice(promoTotal.price)}
                           </div>
                           {promoTotal.original && promoTotal.original > promoTotal.price && (
@@ -558,7 +561,7 @@ export function ClassicPurchaseWizard({
           )}
 
           {/* Navigation Buttons */}
-          <div className="flex gap-3 border-t border-dark-800/50 pt-4">
+          <div className="flex flex-wrap gap-3 border-t border-dark-800/50 pt-4">
             {!isFirstStep && (
               <button onClick={goToPrevStep} className="btn-secondary flex-1">
                 {t('common.back')}

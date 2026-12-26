@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { promoApi, type PromoOffer } from '../api/promo';
 
-import { ClockIcon, CheckIcon, XCircleIcon } from './icons';
+import { ClockIcon, CheckIcon, XCircleIcon, GiftIcon, RocketIcon, TagIcon } from './icons';
 import { useDestructiveConfirm } from '@/platform/hooks/useNativeDialog';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 
@@ -42,9 +42,9 @@ const formatTimeLeft = (
 };
 
 const getOfferIcon = (effectType: string, discountPercent?: number | null) => {
-  if (effectType === 'test_access') return <span className="text-2xl">🚀</span>;
-  if (discountPercent) return <span className="text-2xl">🏷️</span>;
-  return <span className="text-2xl">🎁</span>;
+  if (effectType === 'test_access') return <RocketIcon className="h-6 w-6" />;
+  if (discountPercent) return <TagIcon className="h-6 w-6" />;
+  return <GiftIcon className="h-6 w-6" />;
 };
 
 const getOfferTitle = (
@@ -204,21 +204,21 @@ export default function PromoOffersSection({ className = '' }: PromoOffersSectio
     <div className={`space-y-4 ${className}`}>
       {/* Active Discount Banner with actions */}
       {activeDiscount && activeDiscount.is_active && activeDiscount.discount_percent > 0 && (
-        <div className="card border-success-500/30 bg-gradient-to-br from-success-500/10 to-accent-500/5">
+        <div className="bc-offer rounded-3xl p-5 sm:p-6">
           <div className="flex flex-col gap-4">
             {/* Header */}
             <div className="flex items-center gap-4">
-              <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-success-500/20 text-success-400">
-                <span className="text-2xl">🏷️</span>
+              <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-success-500/15 text-success-400">
+                <TagIcon className="h-6 w-6" />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="mb-1 flex flex-wrap items-center gap-2">
-                  <h3 className="font-semibold text-dark-100">
+                  <h3 className="text-lg font-semibold text-dark-50">
                     {t('promo.offers.discountActiveTitle', {
                       percent: activeDiscount.discount_percent,
                     })}
                   </h3>
-                  <span className="rounded bg-success-500/20 px-2 py-0.5 text-xs font-bold text-success-400">
+                  <span className="rounded-full bg-success-500/15 px-2 py-0.5 text-xs font-semibold text-success-400">
                     -{activeDiscount.discount_percent}%
                   </span>
                 </div>
@@ -241,13 +241,13 @@ export default function PromoOffersSection({ className = '' }: PromoOffersSectio
             <div className="flex flex-col gap-2 sm:flex-row">
               <button
                 onClick={handleUseNow}
-                className="flex-1 rounded-xl bg-gradient-to-r from-success-500 to-success-600 px-4 py-2.5 font-semibold text-white shadow-lg shadow-success-500/25 transition-all hover:from-success-400 hover:to-success-500 active:from-success-600 active:to-success-700"
+                className="bc-btn-main h-12 w-full shrink-0 rounded-full sm:w-auto sm:flex-1 px-5 font-semibold transition-colors"
               >
                 {t('promo.useNow')}
               </button>
               <button
                 onClick={handleDeactivateClick}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-dark-600/50 bg-dark-900/50 px-4 py-2.5 text-sm text-dark-400 transition-colors hover:border-error-500/30 hover:bg-error-500/10 hover:text-error-400"
+                className="bc-btn-glass flex h-12 items-center justify-center gap-1.5 rounded-full px-5 text-sm font-medium transition-colors"
               >
                 <XCircleIcon className="h-4 w-4" />
                 <span>{t('promo.deactivate.button')}</span>
@@ -259,14 +259,14 @@ export default function PromoOffersSection({ className = '' }: PromoOffersSectio
 
       {/* Success/Error Messages */}
       {successMessage && (
-        <div className="flex items-center gap-3 rounded-xl border border-success-500/30 bg-success-500/10 p-4 text-success-400">
+        <div className="flex items-center gap-3 rounded-2xl border border-success-500/30 bg-success-500/10 p-4 text-success-400">
           <CheckIcon />
           <span>{localizeOwnedResultMessage(successMessage, 'promo', t)}</span>
         </div>
       )}
 
       {errorMessage && (
-        <div className="rounded-xl border border-error-500/30 bg-error-500/10 p-4 text-error-400">
+        <div className="rounded-2xl border border-error-500/30 bg-error-500/10 p-4 text-error-400">
           {errorMessage}
         </div>
       )}
@@ -275,26 +275,28 @@ export default function PromoOffersSection({ className = '' }: PromoOffersSectio
       {availableOffers.length > 0 && (
         <div className="space-y-3">
           {availableOffers.map((offer) => (
-            <div
-              key={offer.id}
-              className="card border-warning-500/30 bg-gradient-to-br from-warning-500/5 to-transparent transition-colors hover:border-warning-500/50"
-            >
+            <div key={offer.id} className="bc-offer rounded-3xl p-5 sm:p-6">
               <div className="flex items-start gap-4">
-                <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-warning-500/30 to-warning-500/20">
+                <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-accent-500/15 text-accent-400">
                   {getOfferIcon(offer.effect_type, offer.discount_percent)}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="mb-1 flex items-center gap-2">
-                    <h3 className="font-semibold text-dark-100">{getOfferTitle(offer, t)}</h3>
+                    <h3 className="text-lg font-semibold text-dark-50">
+                      {getOfferTitle(offer, t)}
+                    </h3>
                     {offer.effect_type === 'test_access' && (
-                      <span className="rounded bg-purple-500/20 px-2 py-0.5 text-xs text-purple-400">
+                      <span
+                        className="rounded-full px-2 py-0.5 text-xs text-dark-200"
+                        style={{ background: 'var(--bc-chip)' }}
+                      >
                         {t('promo.offers.test')}
                       </span>
                     )}
                   </div>
                   <p className="mb-3 text-sm text-dark-400">{getOfferDescription(offer, t)}</p>
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-center gap-1 text-xs text-dark-500">
+                    <div className="flex items-center gap-1.5 text-sm text-dark-400 [&>svg]:h-4 [&>svg]:w-4">
                       <ClockIcon />
                       <span>
                         {t('promo.offers.remaining', { time: formatTimeLeft(offer.expires_at, t) })}
@@ -303,20 +305,15 @@ export default function PromoOffersSection({ className = '' }: PromoOffersSectio
                     <button
                       onClick={() => handleClaim(offer.id)}
                       disabled={claimingId === offer.id}
-                      className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-lg bg-gradient-to-r from-warning-500 to-warning-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-warning-500/25 transition-all hover:scale-105 hover:shadow-xl hover:shadow-warning-500/30 active:scale-100 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100 sm:w-auto"
+                      className="btn-primary flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 font-semibold disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                     >
-                      {/* Shimmer effect */}
-                      <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-1000 group-hover:translate-x-full" />
                       {claimingId === offer.id ? (
                         <>
-                          <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                          <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                           <span>{t('promo.offers.activating')}</span>
                         </>
                       ) : (
-                        <>
-                          <span className="text-lg">🎁</span>
-                          <span>{t('promo.offers.activate')}</span>
-                        </>
+                        <span>{t('promo.offers.activate')}</span>
                       )}
                     </button>
                   </div>
@@ -329,7 +326,7 @@ export default function PromoOffersSection({ className = '' }: PromoOffersSectio
 
       {/* Loading State */}
       {offersLoading && (
-        <div className="card">
+        <div className="bc-offer rounded-3xl p-5">
           <SkeletonGroup className="flex items-center gap-4">
             <Skeleton className="h-12 w-12 shrink-0 rounded-xl" />
             <div className="flex-1 space-y-2">

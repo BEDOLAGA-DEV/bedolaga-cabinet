@@ -171,8 +171,8 @@ describe('выделенный тариф в списке', () => {
     const badges = await screen.findAllByText(ru('subscription.bestValue'));
     expect(badges).toHaveLength(1);
     expect(tariffCard('Про').contains(badges[0])).toBe(true);
-    expect(tariffCard('Про').className).toContain('border-2');
-    expect(tariffCard('Базовый').className).not.toContain('border-2');
+    expect(tariffCard('Про').className).toContain('is-best');
+    expect(tariffCard('Базовый').className).not.toContain('is-best');
   });
 
   it('текущий тариф важнее подсказки: двух рамок сразу не бывает', async () => {
@@ -180,6 +180,7 @@ describe('выделенный тариф в списке', () => {
     renderGrid([{ id: 2, name: 'Про', is_highlighted: true }], { currentTariffId: 2 });
 
     expect(screen.queryByText(ru('subscription.bestValue'))).toBeNull();
-    expect(tariffCard('Про').className).toContain('border-accent-500');
+    expect(tariffCard('Про').className).not.toContain('is-best');
+    expect(tariffCard('Про').textContent).toContain(ru('subscription.currentTariff'));
   });
 });

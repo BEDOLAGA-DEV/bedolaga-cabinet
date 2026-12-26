@@ -163,7 +163,7 @@ export function SwitchTariffSheet({
 
   return (
     <section
-      className="space-y-4 rounded-xl bg-dark-800/50 p-5"
+      className="bc-card space-y-4 rounded-3xl border p-5"
       aria-labelledby="switch-review-title"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -171,7 +171,7 @@ export function SwitchTariffSheet({
           id="switch-review-title"
           ref={ref}
           tabIndex={-1}
-          className="font-medium text-dark-100 outline-none"
+          className="text-[17px] font-bold tracking-[-0.01em] text-dark-50 outline-none"
         >
           {t('subscription.switchTariff.reviewTitle')}
         </h2>
@@ -300,7 +300,7 @@ export function SwitchTariffSheet({
               ` ${t('subscription.switchTariff.extraDevicesLater')}`}
           </p>
 
-          <div className="flex items-start justify-between gap-3 border-t border-dark-700/50 pt-3">
+          <div className="flex items-start justify-between gap-3 border-t border-white/[0.06] pt-3">
             <div className="min-w-0 space-y-1">
               <p className="font-medium text-dark-100">{t('subscription.switchTariff.totalNow')}</p>
               {switchPreview.has_enough_balance && (

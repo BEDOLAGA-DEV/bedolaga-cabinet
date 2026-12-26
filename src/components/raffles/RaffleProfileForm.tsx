@@ -213,7 +213,7 @@ export function RaffleProfileForm({ raffleId, rulesAccepted, onSaved }: RafflePr
         )}
       </div>
 
-      <div className="space-y-2 rounded-2xl bg-dark-800/50 p-4">
+      <div className="bc-step space-y-2.5 rounded-2xl p-4">
         {consentText ? (
           <RaffleHtml html={consentText} className="text-xs text-dark-300" />
         ) : (
@@ -265,14 +265,18 @@ export function RaffleProfileForm({ raffleId, rulesAccepted, onSaved }: RafflePr
         </p>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        <button type="submit" className="btn-primary" disabled={save.isPending}>
+      <div className="flex flex-wrap gap-2.5">
+        <button
+          type="submit"
+          className="bc-btn-main inline-flex min-h-11 items-center justify-center rounded-full px-6 py-2 text-sm font-semibold transition-colors disabled:opacity-50"
+          disabled={save.isPending}
+        >
           {t('raffle.profile.save')}
         </button>
         {profile.exists && (
           <button
             type="button"
-            className="btn-danger"
+            className="btn-danger min-h-11 rounded-full px-5"
             disabled={remove.isPending}
             onClick={confirmDelete}
           >

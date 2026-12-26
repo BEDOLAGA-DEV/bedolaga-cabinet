@@ -13,7 +13,7 @@ import { copyToClipboard } from '@/utils/clipboard';
 import { Spinner } from '@/components/ui/Spinner';
 import { AnimatedCheckmark } from '@/components/ui/AnimatedCheckmark';
 import { cn } from '@/lib/utils';
-import { CheckCircleIcon, CheckIcon, CopyIcon } from '@/components/icons';
+import { CheckCircleIcon, CheckIcon, CopyIcon, GiftIcon } from '@/components/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 import { TariffChoicePrompt } from '@/components/subscription/TariffChoicePrompt';
 import {
@@ -409,7 +409,9 @@ export default function GiftClaim() {
         animate={{ opacity: 1, scale: 1 }}
         className="flex flex-col items-center gap-5 text-center [overflow-wrap:anywhere]"
       >
-        <div className="text-4xl">🎁</div>
+        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-accent-500/10 text-accent-400">
+          <GiftIcon className="h-7 w-7" />
+        </div>
         <div>
           <h1 className="text-xl font-bold text-dark-50">
             {t('landing.giftClaim.title', 'You have a gift!')}

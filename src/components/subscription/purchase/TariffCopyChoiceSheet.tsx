@@ -48,12 +48,12 @@ export function TariffCopyChoiceSheet({
       title={tariff ? t('subscription.copies.title', { name: tariff.name }) : ''}
     >
       <p className="mb-4 text-sm text-dark-400">{t('subscription.copies.description')}</p>
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         {copies.map((copy) => (
           <button
             key={copy.id}
             type="button"
-            className="btn-secondary w-full py-3 text-sm"
+            className="bc-btn-glass inline-flex min-h-12 w-full items-center justify-center rounded-full px-5 py-2.5 text-center text-sm font-semibold leading-snug transition-colors"
             onClick={() => navigate(`/subscriptions/${copy.id}/renew`)}
           >
             {copy.end_date
@@ -63,7 +63,7 @@ export function TariffCopyChoiceSheet({
         ))}
         <button
           type="button"
-          className="btn-primary w-full py-3 text-sm"
+          className="bc-btn-main inline-flex min-h-12 w-full items-center justify-center rounded-full px-5 py-2.5 text-center text-sm font-semibold leading-snug transition-colors"
           onClick={() => tariff && onBuyAnother(tariff)}
         >
           {t('subscription.copies.buyAnother')}

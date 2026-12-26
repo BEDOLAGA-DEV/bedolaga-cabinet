@@ -33,8 +33,8 @@ import {
   UserIcon,
   GamepadIcon,
   ClipboardIcon,
+  StarIcon,
   TicketIcon,
-  InfoIcon,
   CogIcon,
   WheelIcon,
   PlusIcon,
@@ -89,7 +89,7 @@ export function CommandPalette({
     ...(hasPolls ? [{ label: t('nav.polls'), icon: ClipboardIcon, path: '/polls' }] : []),
     ...(hasRaffles ? [{ label: t('nav.raffles'), icon: TicketIcon, path: '/raffles' }] : []),
     ...(wheelEnabled ? [{ label: t('nav.wheel'), icon: WheelIcon, path: '/wheel' }] : []),
-    { label: t('nav.info'), icon: InfoIcon, path: '/info' },
+    { label: t('nav.loyalty'), icon: StarIcon, path: '/info' },
     { label: t('nav.profile'), icon: UserIcon, path: '/profile' },
     ...(isAdmin ? [{ label: t('admin.nav.title'), icon: CogIcon, path: '/admin' }] : []),
   ];

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { SettingsNavIcon } from './SettingsNavIcon';
 import { useRef, useEffect, useState } from 'react';
 import { SETTINGS_TREE } from './constants';
 import { StarIcon } from './icons';
@@ -122,7 +123,7 @@ export function SettingsMobileTabs({
                   : 'bg-dark-800/50 text-dark-400 active:bg-dark-700'
               }`}
             >
-              {item.icon && <span className="text-sm">{item.icon}</span>}
+              {item.icon && <SettingsNavIcon icon={item.icon} />}
               <span className="whitespace-nowrap">{t(`admin.settings.${item.id}`)}</span>
             </button>
           );
@@ -143,7 +144,7 @@ export function SettingsMobileTabs({
                   : 'bg-dark-800/50 text-dark-400 active:bg-dark-700'
               }`}
             >
-              <span className="text-sm">{group.icon}</span>
+              <SettingsNavIcon icon={group.icon} />
               <span className="whitespace-nowrap">{t(`admin.settings.groups.${group.id}`)}</span>
             </button>
           );

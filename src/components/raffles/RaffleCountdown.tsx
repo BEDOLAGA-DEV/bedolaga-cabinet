@@ -14,13 +14,13 @@ export function RaffleCountdown({ drawAt }: { drawAt: string }) {
     [parts.seconds, t('raffle.countdown.seconds')],
   ];
   return (
-    <div className="grid grid-cols-4 gap-2" role="timer" aria-live="off">
+    <div className="bc-steps-grid gap-2" role="timer" aria-live="off">
       {cells.map(([value, label]) => (
-        <div key={label} className="rounded-xl bg-dark-800/70 px-2 py-3 text-center">
+        <div key={label} className="bc-step rounded-2xl px-2 py-3 text-center">
           <div className="text-2xl font-bold tabular-nums text-dark-50">
             {String(value).padStart(2, '0')}
           </div>
-          <div className="text-xs text-dark-400">{label}</div>
+          <div className="mt-0.5 break-words text-xs text-dark-400">{label}</div>
         </div>
       ))}
     </div>

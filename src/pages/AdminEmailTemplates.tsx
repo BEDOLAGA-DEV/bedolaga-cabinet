@@ -289,7 +289,7 @@ function TemplateEditor({
         <div className="flex min-w-0 flex-1 basis-48 items-start gap-2 sm:items-center sm:gap-3">
           <button
             onClick={onClose}
-            className="mt-0.5 flex-shrink-0 rounded-lg p-1 transition-colors hover:bg-dark-700 sm:mt-0"
+            className="bc-back mt-0.5 flex-shrink-0 rounded-full p-1 transition-colors hover:bg-dark-700 sm:mt-0"
           >
             <BackIcon />
           </button>

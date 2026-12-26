@@ -117,18 +117,18 @@ export default function Subscriptions() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between gap-3">
-        <h1 className="truncate text-xl font-bold" style={{ color: g.text }}>
+        <h1 className="truncate text-[22px] font-extrabold tracking-[-0.02em] text-dark-50 sm:text-[28px]">
           {t('subscriptions.title', 'Мои подписки')}
         </h1>
         {/* «+ Купить ещё» — только если уже есть платная активная подписка */}
         {!isLoading && !hasLegacy && hasActivePaid && (
           <button
             onClick={() => navigate('/subscription/purchase')}
-            className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-medium transition-colors"
+            className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors"
             style={{
-              background: 'rgba(var(--color-accent-400), 0.1)',
-              color: 'rgb(var(--color-accent-400))',
-              border: '1px solid rgba(var(--color-accent-400), 0.2)',
+              background: 'var(--bc-chip)',
+              color: g.text,
+              border: `1px solid ${g.cardBorder}`,
             }}
           >
             <PlusIcon className="h-4 w-4" />

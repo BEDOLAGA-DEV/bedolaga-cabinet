@@ -19,6 +19,9 @@ const SURFACES = [
   '.bento-card-hover',
   '.bento-card-glow',
   '.card',
+  '.bc-card',
+  '.bc-offer',
+  '.bc-tariff-list',
   // Карточки списков админки: общего класса у них нет, только один и тот же набор.
   'main .rounded-xl.border.bg-dark-800\\/50',
 ].join(', ');

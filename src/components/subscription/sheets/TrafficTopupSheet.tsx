@@ -6,7 +6,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { subscriptionApi } from '../../../api/subscription';
 import { getErrorMessage } from '../../../utils/subscriptionHelpers';
 import InsufficientBalancePrompt from '../../InsufficientBalancePrompt';
-import { ChevronRightIcon } from '../../icons';
+import { ChevronRightIcon, CloseIcon, WarningIcon } from '../../icons';
 import type { PurchaseOptions, Subscription } from '../../../types';
 
 // ──────────────────────────────────────────────────────────────────
@@ -110,17 +110,18 @@ export function TrafficTopupSheet({
             onClose();
             onSelectedTrafficPackageChange(null);
           }}
-          className="text-sm text-dark-400 hover:text-dark-200"
+          className="-me-1 flex h-9 w-9 items-center justify-center rounded-full text-dark-400 transition-colors hover:bg-dark-800/60 hover:text-dark-200"
           aria-label={t('common.close', 'Close')}
         >
-          ✕
+          <CloseIcon className="h-4 w-4" />
         </button>
       </div>
 
       <div
-        className={`mb-4 rounded-lg p-2 text-xs ${isDark ? 'bg-dark-700/30 text-dark-500' : 'bg-champagne-300/40 text-champagne-600'}`}
+        className={`mb-4 flex items-start gap-2 rounded-2xl px-3 py-2.5 text-xs ${isDark ? 'bg-dark-700/30 text-dark-500' : 'bg-champagne-300/40 text-champagne-600'}`}
       >
-        ⚠️ {t('subscription.additionalOptions.trafficWarning')}
+        <WarningIcon className="mt-px h-4 w-4 shrink-0" />
+        <span>{t('subscription.additionalOptions.trafficWarning')}</span>
       </div>
 
       {!trafficPackages || trafficPackages.length === 0 ? (
@@ -132,12 +133,12 @@ export function TrafficTopupSheet({
           {/* Лист сидит в карточке с большими полями: на телефоне плитке в две
               колонки оставалось ~78 px, и «Безлимит» и цены рвались посреди слова.
               Поля плитки меньше, крупный шрифт — с sm, цены не рвутся. */}
-          <div className="grid grid-cols-2 gap-2 sm:gap-3">
+          <div className="bc-period-preview-grid gap-2 sm:gap-3">
             {trafficPackages.map((pkg) => (
               <button
                 key={pkg.gb}
                 onClick={() => onSelectedTrafficPackageChange(pkg.gb)}
-                className={`min-w-0 rounded-xl border px-2 py-3 text-center transition-all sm:p-4 ${
+                className={`min-w-0 overflow-hidden rounded-2xl border px-2.5 py-3 text-center transition-all sm:p-4 ${
                   selectedTrafficPackage === pkg.gb
                     ? 'border-accent-500 bg-accent-500/10'
                     : isDark
@@ -145,9 +146,9 @@ export function TrafficTopupSheet({
                       : 'border-champagne-300/60 bg-champagne-200/40 hover:border-champagne-400'
                 }`}
               >
-                <div className="text-base font-semibold text-dark-100 sm:text-lg">
+                <div className="break-words text-base font-semibold leading-snug text-dark-100 sm:text-lg">
                   {pkg.is_unlimited
-                    ? '♾️ ' + t('subscription.additionalOptions.unlimited')
+                    ? t('subscription.additionalOptions.unlimited')
                     : `${pkg.gb} ${t('common.units.gb')}`}
                 </div>
                 {pkg.discount_percent != null && pkg.discount_percent > 0 && (
@@ -162,10 +163,10 @@ export function TrafficTopupSheet({
                   pkg.discount_percent > 0 &&
                   pkg.base_price_kopeks ? (
                     <div className="flex flex-wrap items-baseline justify-center gap-x-1">
-                      <span className="whitespace-nowrap text-sm text-dark-500 line-through">
+                      <span className="text-sm text-dark-500 line-through">
                         {formatPrice(pkg.base_price_kopeks)}
                       </span>
-                      <span className="whitespace-nowrap">{formatPrice(pkg.price_kopeks)}</span>
+                      <span>{formatPrice(pkg.price_kopeks)}</span>
                     </div>
                   ) : (
                     formatPrice(pkg.price_kopeks)

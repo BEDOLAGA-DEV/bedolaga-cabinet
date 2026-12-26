@@ -43,12 +43,12 @@ export const buttonVariants = cva(
         ],
       },
       size: {
-        sm: 'h-8 px-3 text-sm rounded-linear',
-        md: 'h-10 px-4 text-sm rounded-linear',
-        lg: 'h-12 px-6 text-base rounded-linear-lg',
-        icon: 'h-10 w-10 rounded-linear',
-        'icon-sm': 'h-8 w-8 rounded-linear',
-        'icon-lg': 'h-12 w-12 rounded-linear-lg',
+        sm: 'min-h-9 px-4 py-2 text-center text-sm leading-tight rounded-full',
+        md: 'min-h-11 px-5 py-2.5 text-center text-sm leading-tight rounded-full',
+        lg: 'min-h-12 px-6 py-2.5 text-center text-base leading-tight rounded-full',
+        icon: 'h-10 w-10 rounded-full',
+        'icon-sm': 'h-8 w-8 rounded-full',
+        'icon-lg': 'h-12 w-12 rounded-full',
       },
       fullWidth: {
         true: 'w-full',

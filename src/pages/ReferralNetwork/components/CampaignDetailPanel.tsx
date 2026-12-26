@@ -141,7 +141,7 @@ export function CampaignDetailPanel({ campaignId, className }: CampaignDetailPan
                       className="flex items-center justify-between gap-2 text-sm"
                     >
                       <div className="flex min-w-0 items-center gap-2">
-                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-dark-700 text-[10px] font-medium text-dark-300">
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-dark-700 text-[11px] font-medium text-dark-300">
                           {index + 1}
                         </span>
                         <span className="truncate text-dark-200">

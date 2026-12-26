@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect } from 'react';
+import { SettingsNavIcon } from './SettingsNavIcon';
 import { useTranslation } from 'react-i18next';
 import { SETTINGS_TREE } from './constants';
 import { StarIcon, SearchIcon, CloseIcon, ChevronDownIcon } from './icons';
-import { SettingDefinition } from '../../api/adminSettings';
+import type { SettingDefinition } from '../../api/adminSettings';
 import { formatSettingKey } from './utils';
 import { cn } from '../../lib/utils';
 
@@ -246,7 +247,7 @@ export function SettingsTreeSidebar({
                   : 'text-dark-400 hover:bg-dark-800/50 hover:text-dark-200',
               )}
             >
-              {item.icon && <span className="text-sm">{item.icon}</span>}
+              {item.icon && <SettingsNavIcon icon={item.icon} />}
               <span className="text-sm font-medium">{t(`admin.settings.${item.id}`, item.id)}</span>
             </button>
           );
@@ -281,7 +282,7 @@ export function SettingsTreeSidebar({
                     : 'text-dark-400 hover:bg-dark-800/50 hover:text-dark-200',
                 )}
               >
-                <span className="text-sm">{group.icon}</span>
+                <SettingsNavIcon icon={group.icon} />
                 <span className="flex-1 text-left text-sm font-medium">
                   {t(`admin.settings.groups.${group.id}`, group.id)}
                 </span>

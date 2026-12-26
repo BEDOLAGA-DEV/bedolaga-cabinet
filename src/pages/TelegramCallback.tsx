@@ -1,4 +1,5 @@
 import { getLocalizedApiErrorMessage } from '../utils/api-error-display';
+import { CloseIcon } from '../components/icons';
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -88,7 +89,9 @@ export default function TelegramCallback() {
     return (
       <div className="min-h-viewport flex items-center justify-center bg-dark-950 px-4 py-8">
         <div className="w-full max-w-md text-center">
-          <div className="mb-4 text-5xl text-error-500">✗</div>
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-error-500/10 text-error-500">
+            <CloseIcon className="h-7 w-7" />
+          </div>
           <h2 className="mb-2 text-lg font-semibold text-dark-50">{t('auth.loginFailed')}</h2>
           <p className="mb-6 text-sm text-dark-400">{error}</p>
           <button onClick={() => navigate('/login')} className="btn-primary">

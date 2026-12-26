@@ -14,25 +14,27 @@ const SUMMARY_STATUSES: TicketStatus[] = ['active', 'pending_profile', 'won', 'b
 export function TicketRow({ ticket }: { ticket: UserTicket }) {
   const { t, i18n } = useTranslation();
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-dark-800/50 px-4 py-3">
-      <div className="min-w-0">
+    <li className="bc-tariff-row is-static flex flex-wrap items-center justify-between gap-3">
+      <div className="min-w-0 flex-1">
         {ticket.live_number != null ? (
           <div className="text-lg font-bold tabular-nums text-dark-50">
             {t('raffle.tickets.number', { number: ticket.live_number })}
           </div>
         ) : (
           (ticket.status === 'active' || ticket.status === 'pending_profile') && (
-            <div className="text-sm text-dark-300">{t('raffle.tickets.numberLater')}</div>
+            <div className="text-sm font-medium text-dark-200">
+              {t('raffle.tickets.numberLater')}
+            </div>
           )
         )}
-        <div className="font-mono text-xs text-dark-400">{ticket.public_code}</div>
-        <div className="text-xs text-dark-400">
+        <div className="mt-0.5 font-mono text-xs text-dark-400">{ticket.public_code}</div>
+        <div className="mt-0.5 text-xs text-dark-400">
           {t('raffle.tickets.issued', { date: formatDateTime(ticket.issued_at, i18n.language) })}
           {ticket.expires_at &&
             ` · ${t('raffle.tickets.expires', { date: formatDate(ticket.expires_at, i18n.language) })}`}
         </div>
         {ticket.carry_over && (
-          <div className="text-xs text-accent-400">{t('raffle.tickets.carryOver')}</div>
+          <div className="mt-0.5 text-xs text-accent-400">{t('raffle.tickets.carryOver')}</div>
         )}
       </div>
       <TicketStatusBadge status={ticket.status} />
@@ -55,12 +57,18 @@ export default function RaffleTickets() {
   const pages = data ? Math.max(1, Math.ceil(data.total / LIMIT)) : 1;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex items-center gap-3">
-        <Link to={`/raffles/${id}`} className="btn-ghost" aria-label={t('common.back')}>
+        <Link
+          to={`/raffles/${id}`}
+          className="bc-back flex h-10 w-10 shrink-0 items-center justify-center border transition-colors"
+          aria-label={t('common.back')}
+        >
           <BackIcon className="h-5 w-5" />
         </Link>
-        <h1 className="text-2xl font-bold text-dark-50 sm:text-3xl">{t('raffle.myTickets')}</h1>
+        <h1 className="min-w-0 break-words text-2xl font-bold tracking-[-0.02em] text-dark-50 sm:text-3xl">
+          {t('raffle.myTickets')}
+        </h1>
       </div>
       {isLoading && (
         <SkeletonGroup className="space-y-3">
@@ -77,13 +85,16 @@ export default function RaffleTickets() {
       )}
       {data && (
         <>
-          <section className="bento-card space-y-3">
-            <div className="text-lg font-semibold text-dark-100">
+          <section className="bc-card space-y-3 rounded-3xl border p-5 sm:p-6">
+            <div className="text-[17px] font-bold tracking-[-0.01em] tabular-nums text-dark-50">
               {t('raffle.myTicketsCount', { count: held })}
             </div>
             <div className="flex flex-wrap gap-2">
               {SUMMARY_STATUSES.filter((s) => (data.by_status[s] ?? 0) > 0).map((status) => (
-                <span key={status} className="flex items-center gap-1.5 text-sm text-dark-300">
+                <span
+                  key={status}
+                  className="inline-flex items-center gap-1.5 text-sm tabular-nums text-dark-300"
+                >
                   <TicketStatusBadge status={status} />
                   {data.by_status[status]}
                 </span>
@@ -94,9 +105,11 @@ export default function RaffleTickets() {
             )}
           </section>
           {data.items.length === 0 ? (
-            <p className="text-dark-400">{t('raffle.tickets.empty')}</p>
+            <div className="bc-card rounded-3xl border p-6 text-center text-sm text-dark-400">
+              {t('raffle.tickets.empty')}
+            </div>
           ) : (
-            <ul className="space-y-2">
+            <ul className="bc-tariff-list">
               {data.items.map((ticket) => (
                 <TicketRow key={ticket.public_code} ticket={ticket} />
               ))}
@@ -106,18 +119,18 @@ export default function RaffleTickets() {
             <div className="flex items-center justify-center gap-3">
               <button
                 type="button"
-                className="btn-secondary"
+                className="bc-btn-glass inline-flex min-h-10 items-center justify-center rounded-full px-4 text-sm font-semibold transition-colors disabled:opacity-40"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => p - 1)}
               >
                 {t('common.back')}
               </button>
-              <span className="text-sm text-dark-300">
+              <span className="text-sm tabular-nums text-dark-300">
                 {page} / {pages}
               </span>
               <button
                 type="button"
-                className="btn-secondary"
+                className="bc-btn-glass inline-flex min-h-10 items-center justify-center rounded-full px-4 text-sm font-semibold transition-colors disabled:opacity-40"
                 disabled={page >= pages}
                 onClick={() => setPage((p) => p + 1)}
               >

@@ -14,19 +14,28 @@ function PendingLandingPurchaseRow({ purchase }: { purchase: PendingLandingPurch
   const { activate, busy, error, choice } = useOwnerPurchaseActivation(onActivated);
 
   return (
-    <li className="space-y-3 border-t border-dark-800/50 pt-3 first:border-t-0 first:pt-0">
+    <li className="space-y-3 border-t border-white/[0.06] pt-3 first:border-t-0 first:pt-0">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="truncate font-medium text-dark-100">{purchase.tariff_name ?? '—'}</p>
-          <p className="text-sm text-dark-400">
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold text-dark-50 [overflow-wrap:anywhere]">
+            {purchase.tariff_name ?? '—'}
+          </p>
+          <p className="text-sm tabular-nums text-dark-400">
             {t('landing.pendingPurchasePeriod', { days: purchase.period_days })}
           </p>
         </div>
         {activated ? (
-          <span className="text-sm text-success-400">{t('landing.purchaseActivated')}</span>
+          <span className="text-sm font-medium text-success-400">
+            {t('landing.purchaseActivated')}
+          </span>
         ) : (
           !choice && (
-            <Button size="sm" loading={busy} onClick={() => activate(purchase.token)}>
+            <Button
+              size="sm"
+              className="rounded-full"
+              loading={busy}
+              onClick={() => activate(purchase.token)}
+            >
               {t('landing.activate')}
             </Button>
           )
@@ -60,7 +69,7 @@ export default function PendingLandingPurchases() {
 
   return (
     <Card>
-      <h2 className="mb-4 text-lg font-semibold text-dark-100">
+      <h2 className="mb-4 text-[17px] font-bold tracking-[-0.01em] text-dark-50">
         {t('landing.pendingPurchasesTitle')}
       </h2>
       <ul className="space-y-3">
