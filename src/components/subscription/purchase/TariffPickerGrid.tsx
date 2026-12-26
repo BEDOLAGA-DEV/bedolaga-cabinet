@@ -173,25 +173,26 @@ export function TariffPickerGrid({
                 }`}
               >
                 {tariff.is_highlighted && !isCurrentTariff && <BestValueBadge className="mb-2" />}
-                <div className="mb-3 flex items-start justify-between gap-3">
-                  <div>
-                    <div className="text-lg font-semibold text-dark-100">{tariff.name}</div>
-                    {tariff.description && (
-                      <div className="mt-1 whitespace-pre-line text-sm text-dark-400">
-                        {tariff.description}
-                      </div>
+                <div className="mb-3">
+                  {/* Не хватает места рядом с названием — бейдж целиком уходит под него. */}
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+                    <div className="min-w-0 break-words text-lg font-semibold text-dark-100">
+                      {tariff.name}
+                    </div>
+                    {(action === 'chooseCopy' || isCurrentTariff) && (
+                      <span className="badge-success max-w-full text-xs">
+                        {t(
+                          action === 'chooseCopy'
+                            ? 'subscription.copies.owned'
+                            : 'subscription.currentTariff',
+                        )}
+                      </span>
                     )}
                   </div>
-                  {action === 'chooseCopy' ? (
-                    <span className="badge-success shrink-0 whitespace-nowrap text-xs">
-                      {t('subscription.copies.owned')}
-                    </span>
-                  ) : (
-                    isCurrentTariff && (
-                      <span className="badge-success shrink-0 whitespace-nowrap text-xs">
-                        {t('subscription.currentTariff')}
-                      </span>
-                    )
+                  {tariff.description && (
+                    <div className="mt-1.5 whitespace-pre-line break-words text-sm text-dark-400">
+                      {tariff.description}
+                    </div>
                   )}
                 </div>
                 <div className="mb-3 flex flex-wrap gap-4 text-sm">

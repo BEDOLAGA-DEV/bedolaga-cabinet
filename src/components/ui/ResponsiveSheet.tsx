@@ -85,7 +85,7 @@ export function ResponsiveSheet({
         className={`relative flex max-h-[calc(100dvh-2rem)] w-full ${WIDTH[size]} flex-col overflow-hidden rounded-2xl border border-dark-700 bg-dark-900 shadow-2xl`}
       >
         <div className="flex items-center justify-between gap-3 px-5 pb-3 pt-5">
-          <h3 className="text-lg font-semibold text-dark-50">{title}</h3>
+          <h3 className="min-w-0 break-words text-lg font-semibold text-dark-50">{title}</h3>
           <button
             type="button"
             onClick={onClose}
