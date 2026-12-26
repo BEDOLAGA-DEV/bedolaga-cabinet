@@ -19,8 +19,8 @@ function error(detail: unknown, status = 400) {
   });
 }
 
-it('keeps 207 admin literals unique across all new categories', () => {
-  expect(ADMIN_ERROR_LITERAL_KEYS).toHaveLength(207);
+it('keeps 208 admin literals unique across all new categories', () => {
+  expect(ADMIN_ERROR_LITERAL_KEYS).toHaveLength(208);
   const entries = [
     ...ADMIN_ERROR_LITERAL_KEYS,
     ...AUTH_ERROR_LITERAL_KEYS,
