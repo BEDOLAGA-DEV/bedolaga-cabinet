@@ -434,16 +434,6 @@ export default function Login() {
       ))}
     </div>
   );
-  const botButton = (
-    <button
-      type="button"
-      onClick={() => setBotOpen(true)}
-      className="btn-ghost mt-1 min-h-11 w-full"
-    >
-      {t('auth.loginWithBot')}
-    </button>
-  );
-
   return (
     <div
       className="flex min-h-[100dvh] items-center justify-center px-4 sm:px-6 lg:px-8"
@@ -809,7 +799,11 @@ export default function Login() {
                         referralCode={referralCode || undefined}
                         hideUnavailable={isEmailAuthEnabled || oauthProviders.length > 0}
                         wide
-                        botMode={{ active: botOpen, onBack: () => setBotOpen(false) }}
+                        botMode={{
+                          active: botOpen,
+                          onOpen: hasBotLogin ? () => setBotOpen(true) : undefined,
+                          onBack: () => setBotOpen(false),
+                        }}
                       />
                     )}
                     {isEmailAuthEnabled && !botOpen && (
@@ -836,15 +830,11 @@ export default function Login() {
                         {t('auth.otherLoginMethods', 'Other sign-in methods')}
                         <ChevronDownIcon className="h-4 w-4 text-dark-400 group-open:rotate-180" />
                       </summary>
-                      <div className="mt-2 space-y-1">
-                        {providerButtons}
-                        {hasBotLogin && botButton}
-                      </div>
+                      <div className="mt-2">{providerButtons}</div>
                     </details>
                   ) : (
                     providerButtons
                   ))}
-                {!botOpen && hasBotLogin && oauthProviders.length === 0 && botButton}
               </div>
             )}
           </div>

@@ -252,6 +252,7 @@
     "loginFailed": "登录失败",
     "telegramWidgetBlocked": "Telegram登录小部件不可用。请使用机器人登录：",
     "deepLinkIntro": "直接在机器人中确认登录 — 无需手机号：",
+    "bot": "机器人",
     "loginWithBot": "通过机器人登录",
     "backToWidget": "返回小部件登录",
     "openBotToLogin": "打开机器人登录",

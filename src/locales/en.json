@@ -265,6 +265,7 @@
     "loginFailed": "Login Failed",
     "telegramWidgetBlocked": "Telegram login widget is unavailable. Use the bot to sign in:",
     "deepLinkIntro": "Confirm sign-in right in the bot — no phone number needed:",
+    "bot": "Bot",
     "loginWithBot": "Login via bot",
     "backToWidget": "Back to widget login",
     "openBotToLogin": "Open bot to sign in",
