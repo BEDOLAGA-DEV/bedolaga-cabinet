@@ -1,3 +1,4 @@
+import { getLocalizedApiErrorMessage } from '@/utils/api-error-display';
 import { useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -110,9 +111,9 @@ export default function AdminPolicies() {
       queryClient.invalidateQueries({ queryKey: ['admin-policies'] });
       setDeleteConfirm(null);
     },
-    onError: () => {
+    onError: (err: unknown) => {
       setDeleteConfirm(null);
-      setFormError(t('admin.policies.errors.deleteFailed'));
+      setFormError(getLocalizedApiErrorMessage(err, t('admin.policies.errors.deleteFailed'), t));
     },
   });
 

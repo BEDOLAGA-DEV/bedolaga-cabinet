@@ -46,3 +46,9 @@ LICENSE
 .codex/
 AGENTS.md
 **/AGENTS.md
+
+# Playwright UI-смоук (запускается с хоста против стенда)
+e2e/
+playwright.config.ts
+playwright-report/
+test-results/

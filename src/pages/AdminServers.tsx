@@ -1,3 +1,4 @@
+import { usePermissionStore } from '@/store/permissions';
 import { localizeOwnedResultMessage } from '../utils/owned-result-message';
 import { useNavigate } from 'react-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -20,6 +21,7 @@ import { getFlagEmoji as getCountryFlag } from '../utils/subscriptionHelpers';
 import { Skeleton, SkeletonGroup } from '../components/ui/skeleton';
 
 export default function AdminServers() {
+  const canEdit = usePermissionStore((state) => state.hasPermission('servers:edit'));
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -183,13 +185,15 @@ export default function AdminServers() {
                   </button>
 
                   {/* Edit */}
-                  <button
-                    onClick={() => navigate(`/admin/servers/${server.id}/edit`)}
-                    className="flex flex-1 justify-center rounded-lg bg-dark-700 p-2 text-dark-300 transition-colors hover:bg-dark-600 hover:text-dark-100 sm:flex-none"
-                    title={t('admin.servers.edit')}
-                  >
-                    <EditIcon />
-                  </button>
+                  {canEdit && (
+                    <button
+                      onClick={() => navigate(`/admin/servers/${server.id}/edit`)}
+                      className="flex flex-1 justify-center rounded-lg bg-dark-700 p-2 text-dark-300 transition-colors hover:bg-dark-600 hover:text-dark-100 sm:flex-none"
+                      title={t('admin.servers.edit')}
+                    >
+                      <EditIcon />
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

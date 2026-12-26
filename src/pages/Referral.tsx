@@ -10,6 +10,8 @@ import { copyToClipboard } from '../utils/clipboard';
 import { brandingApi } from '../api/branding';
 import { partnerApi } from '../api/partners';
 import { withdrawalApi } from '../api/withdrawals';
+import { getLocalizedApiErrorMessage } from '../utils/api-error-display';
+import { refreshAfterWithdrawalChange } from '../utils/withdrawalRefresh';
 import { CampaignCard } from '../components/partner/CampaignCard';
 import { useCurrency } from '../hooks/useCurrency';
 import { StatCard } from '@/components/stats';
@@ -511,10 +513,8 @@ export default function Referral() {
   // Withdrawal cancel mutation
   const cancelWithdrawalMutation = useMutation({
     mutationFn: withdrawalApi.cancel,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['withdrawal-balance'] });
-      queryClient.invalidateQueries({ queryKey: ['withdrawal-history'] });
-    },
+    // The held amount returns to the balance.
+    onSuccess: () => refreshAfterWithdrawalChange(queryClient),
   });
 
   const isLevelsScheme = terms?.scheme === 'levels';
@@ -1105,6 +1105,27 @@ export default function Referral() {
                 ))}
               </dl>
 
+              {((withdrawalBalance.pending_held ?? 0) > 0 ||
+                (withdrawalBalance.maturing_kopeks ?? 0) > 0) && (
+                <div className="mt-3 space-y-1 text-sm text-dark-400">
+                  {(withdrawalBalance.pending_held ?? 0) > 0 && (
+                    <p>
+                      {t('referral.withdrawal.pendingHeld', {
+                        amount: formatWithCurrency((withdrawalBalance.pending_held ?? 0) / 100),
+                      })}
+                    </p>
+                  )}
+                  {(withdrawalBalance.maturing_kopeks ?? 0) > 0 && (
+                    <p>
+                      {t('referral.withdrawal.maturing', {
+                        amount: formatWithCurrency((withdrawalBalance.maturing_kopeks ?? 0) / 100),
+                        days: withdrawalBalance.earning_hold_days ?? 0,
+                      })}
+                    </p>
+                  )}
+                </div>
+              )}
+
               <div className="mt-5 flex">
                 <ActionButton
                   tone="success"
@@ -1134,6 +1155,15 @@ export default function Referral() {
 
           {/* Withdrawal History */}
           <Section title={t('referral.withdrawal.history')}>
+            {cancelWithdrawalMutation.isError && (
+              <p role="alert" className="mb-3 text-sm text-error-400">
+                {getLocalizedApiErrorMessage(
+                  cancelWithdrawalMutation.error,
+                  t('referral.withdrawal.cancelError'),
+                  t,
+                )}
+              </p>
+            )}
             {withdrawalHistory?.items && withdrawalHistory.items.length > 0 ? (
               withdrawalHistory.items.map((item) => (
                 <ListRow
@@ -1151,6 +1181,17 @@ export default function Referral() {
                       >
                         {t(`referral.withdrawal.status.${item.status}`, item.status)}
                       </span>
+                      {item.status === 'pending' && item.is_amount_held && (
+                        <span className="whitespace-nowrap text-xs font-normal text-dark-400">
+                          {t('referral.withdrawal.amountHeld')}
+                        </span>
+                      )}
+                      {(item.status === 'rejected' || item.status === 'cancelled') &&
+                        item.is_hold_released && (
+                          <span className="whitespace-nowrap text-xs font-normal text-dark-400">
+                            {t('referral.withdrawal.holdReleased')}
+                          </span>
+                        )}
                     </span>
                   }
                   subtitle={

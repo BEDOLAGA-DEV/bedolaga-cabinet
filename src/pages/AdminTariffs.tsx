@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router';
+import { usePermissionStore } from '@/store/permissions';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { tariffsApi, type TariffListItem } from '../api/tariffs';
@@ -38,7 +39,7 @@ import {
 
 interface SortableTariffCardProps {
   tariff: TariffListItem;
-  onEdit: () => void;
+  onEdit?: () => void;
   onDelete: () => void;
   onToggle: () => void;
   onToggleTrial: () => void;
@@ -171,13 +172,15 @@ function SortableTariffCard({
                 <GiftIcon />
               </button>
 
-              <button
-                onClick={onEdit}
-                className="rounded-lg bg-dark-700 p-2 text-dark-300 transition-colors hover:bg-dark-600 hover:text-dark-100"
-                title={t('admin.tariffs.edit')}
-              >
-                <EditIcon />
-              </button>
+              {onEdit && (
+                <button
+                  onClick={onEdit}
+                  className="rounded-lg bg-dark-700 p-2 text-dark-300 transition-colors hover:bg-dark-600 hover:text-dark-100"
+                  title={t('admin.tariffs.edit')}
+                >
+                  <EditIcon />
+                </button>
+              )}
 
               <button
                 onClick={onDelete}
@@ -197,6 +200,8 @@ function SortableTariffCard({
 // ============ Main Page ============
 
 export default function AdminTariffs() {
+  const canCreate = usePermissionStore((state) => state.hasPermission('tariffs:create'));
+  const canEdit = usePermissionStore((state) => state.hasPermission('tariffs:edit'));
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -335,13 +340,15 @@ export default function AdminTariffs() {
               {t('admin.tariffs.saveOrder')}
             </button>
           )}
-          <button
-            onClick={() => navigate('/admin/tariffs/create')}
-            className="flex items-center justify-center gap-2 rounded-lg bg-accent-500 px-4 py-2 text-on-accent transition-colors hover:bg-accent-600"
-          >
-            <PlusIcon />
-            {t('admin.tariffs.create')}
-          </button>
+          {canCreate && (
+            <button
+              onClick={() => navigate('/admin/tariffs/create')}
+              className="flex items-center justify-center gap-2 rounded-lg bg-accent-500 px-4 py-2 text-on-accent transition-colors hover:bg-accent-600"
+            >
+              <PlusIcon />
+              {t('admin.tariffs.create')}
+            </button>
+          )}
         </div>
       </div>
 
@@ -371,7 +378,7 @@ export default function AdminTariffs() {
                 <SortableTariffCard
                   key={tariff.id}
                   tariff={tariff}
-                  onEdit={() => navigate(`/admin/tariffs/${tariff.id}/edit`)}
+                  onEdit={canEdit ? () => navigate(`/admin/tariffs/${tariff.id}/edit`) : undefined}
                   onDelete={() => handleDelete(tariff)}
                   onToggle={() => toggleMutation.mutate(tariff.id)}
                   onToggleTrial={() => toggleTrialMutation.mutate(tariff.id)}

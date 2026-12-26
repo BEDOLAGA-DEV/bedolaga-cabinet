@@ -16,6 +16,7 @@ import { tariffAction, type TariffActionKind } from './tariffAction';
 const TARIFF_ACTION_LABEL: Record<Exclude<TariffActionKind, 'current-daily' | 'switch'>, string> = {
   extend: 'subscription.extend',
   moveToTariff: 'subscription.cta.moveToTariff',
+  chooseCopy: 'subscription.copies.choose',
   purchase: 'subscription.purchase',
 };
 
@@ -39,6 +40,8 @@ export interface TariffPickerGridProps {
   switchSelection?: boolean;
   onSelectTariff: (tariff: Tariff) => void;
   onSwitchTariff: (tariffId: number) => void;
+  /** Тариф уже есть: спросить, продлить имеющуюся подписку или купить ещё одну. */
+  onChooseCopy?: (tariff: Tariff) => void;
 }
 
 export function TariffPickerGrid({
@@ -51,11 +54,18 @@ export function TariffPickerGrid({
   switchSelection = false,
   onSelectTariff,
   onSwitchTariff,
+  onChooseCopy = onSelectTariff,
 }: TariffPickerGridProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { formatAmount, currencySymbol } = useCurrency();
   const { applyPromoDiscount } = usePromoDiscount();
+
+  const copiesEnabled = Boolean(
+    purchaseOptions &&
+      'tariff_copies_enabled' in purchaseOptions &&
+      purchaseOptions.tariff_copies_enabled,
+  );
 
   const formatPrice = (kopeks: number) =>
     kopeks === 0
@@ -66,7 +76,7 @@ export function TariffPickerGrid({
 
   const visible = tariffs
     .filter((tariff) => {
-      if (isMultiTariff && tariff.is_purchased) return false;
+      if (isMultiTariff && tariff.is_purchased && !copiesEnabled) return false;
       if (subscription?.is_trial && tariff.name.toLowerCase().includes('trial')) return false;
       return true;
     })
@@ -174,11 +184,18 @@ export function TariffPickerGrid({
               <span className="min-w-0 break-words text-base font-semibold leading-snug text-dark-50">
                 {tariff.name}
               </span>
-              {current && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-accent-500/15 px-2 py-0.5 text-[11px] font-medium text-accent-300">
+              {action === 'chooseCopy' ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-success-500/15 px-2 py-0.5 text-[11px] font-medium text-success-400">
                   <CheckIcon className="h-3 w-3" />
-                  {t('subscription.currentTariff')}
+                  {t('subscription.copies.owned')}
                 </span>
+              ) : (
+                current && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-accent-500/15 px-2 py-0.5 text-[11px] font-medium text-accent-300">
+                    <CheckIcon className="h-3 w-3" />
+                    {t('subscription.currentTariff')}
+                  </span>
+                )
               )}
               {tariff.is_highlighted && !current && <BestValueBadge />}
             </div>
@@ -248,7 +265,9 @@ export function TariffPickerGrid({
       onClick={() =>
         chosen.action === 'switch'
           ? onSwitchTariff(chosen.tariff.id)
-          : onSelectTariff(chosen.tariff)
+          : chosen.action === 'chooseCopy'
+            ? onChooseCopy(chosen.tariff)
+            : onSelectTariff(chosen.tariff)
       }
       className="btn-primary mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-full px-5 py-2.5 text-center text-base font-semibold leading-snug"
       aria-label={
@@ -283,6 +302,7 @@ export function TariffPickerGrid({
       )}
 
       {isMultiTariff &&
+        !copiesEnabled &&
         purchaseOptions &&
         'all_tariffs_purchased' in purchaseOptions &&
         purchaseOptions.all_tariffs_purchased && (
@@ -304,7 +324,6 @@ export function TariffPickerGrid({
             </button>
           </div>
         )}
-
       {visible.length > 0 && (
         <div role="radiogroup" aria-label={t('subscription.tariffs', 'Тарифы')}>
           {periodic.length > 0 && <div className="bc-tariff-list">{periodic.map(renderRow)}</div>}

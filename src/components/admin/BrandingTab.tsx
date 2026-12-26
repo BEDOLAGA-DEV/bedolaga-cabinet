@@ -7,6 +7,7 @@ import { LITE_MODE_QUERY_KEY, writeLiteModeHint } from '../../hooks/useLiteMode'
 import { UploadIcon, TrashIcon, PencilIcon, CheckIcon, CloseIcon } from './icons';
 import { Toggle } from './Toggle';
 import { BrandName } from '../BrandName';
+import { SnowToggle } from './SnowToggle';
 
 /** Пример для подсказки: «connection» оранжевым, как в логотипе. */
 const BRAND_NAME_EXAMPLE = 'berlin{#FF8A00}connection';
@@ -348,7 +349,11 @@ export function BrandingTab({ accentColor = '#3b82f6' }: BrandingTabProps) {
 
       {/* Анимированный фон кабинета больше не настраивается: у пользователя
           фирменные обои (components/backgrounds/BrandWallpaper). Редактор
-          скрыт, сохранённая настройка на экранах пользователя не применяется. */}
+          скрыт, сохранённая настройка на экранах пользователя не применяется.
+          Переключатель сезонного снега оставлен отдельно. */}
+      <div className="rounded-2xl border border-dark-700/50 bg-dark-800/50 p-6">
+        <SnowToggle />
+      </div>
 
       {/* Fullscreen & Email toggles */}
       <div className="rounded-2xl border border-dark-700/50 bg-dark-800/50 p-6">

@@ -21,6 +21,11 @@ export interface AnimationEnabled {
   enabled: boolean;
 }
 
+/** Снег поверх фона кабинета. */
+export interface SnowEnabled {
+  enabled: boolean;
+}
+
 export interface FullscreenEnabled {
   enabled: boolean;
 }
@@ -296,6 +301,23 @@ export const brandingApi = {
       '/cabinet/branding/animation-config',
       config,
     );
+    return response.data;
+  },
+
+  // Get snow enabled (public, no auth required)
+  getSnowEnabled: async (): Promise<SnowEnabled> => {
+    try {
+      const response = await apiClient.get<SnowEnabled>('/cabinet/branding/snow');
+      return response.data;
+    } catch {
+      // Бот старее кабинета — настройки ещё нет, значит снег выключен.
+      return { enabled: false };
+    }
+  },
+
+  // Update snow enabled (admin only)
+  updateSnowEnabled: async (enabled: boolean): Promise<SnowEnabled> => {
+    const response = await apiClient.patch<SnowEnabled>('/cabinet/branding/snow', { enabled });
     return response.data;
   },
 

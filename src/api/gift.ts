@@ -1,4 +1,5 @@
 import apiClient from './client';
+import type { AccountTariffChoiceAnswer } from '@/utils/tariffChoice';
 
 // Types
 
@@ -86,6 +87,12 @@ export interface GiftPurchaseStatus {
   tariff_name: string | null;
   period_days: number | null;
   warning: string | null;
+  /** Claimable values for sharing; `purchase_token` is only a short display id. */
+  gift_code?: string | null;
+  bot_claim_url?: string | null;
+  cabinet_claim_url?: string | null;
+  /** `failed` because the money was returned. */
+  refunded?: boolean;
 }
 
 export interface PendingGift {
@@ -164,8 +171,19 @@ export const giftApi = {
     return data;
   },
 
-  activateGiftCode: async (code: string): Promise<ActivateGiftResponse> => {
-    const { data } = await apiClient.post<ActivateGiftResponse>('/cabinet/gift/activate', { code });
+  /**
+   * `ask_tariff_choice`: в мультитарифе, если тариф подарка уже есть, бэкенд
+   * отвечает 409 `tariff_choice_required`; повтор с `answer` активирует.
+   */
+  activateGiftCode: async (
+    code: string,
+    answer?: AccountTariffChoiceAnswer,
+  ): Promise<ActivateGiftResponse> => {
+    const { data } = await apiClient.post<ActivateGiftResponse>('/cabinet/gift/activate', {
+      code,
+      ask_tariff_choice: true,
+      ...answer,
+    });
     return data;
   },
 };

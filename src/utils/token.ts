@@ -202,6 +202,25 @@ export function clearStaleSessionIfNeeded(freshInitData: string | null): void {
   } catch {}
 }
 
+const CONCURRENT_ROTATION_DETAIL = 'Refresh token was already rotated';
+const ROTATION_WAIT_MS = 3000;
+const ROTATION_POLL_MS = 150;
+
+function isConcurrentRotation(err: unknown): boolean {
+  return axios.isAxiosError(err) && err.response?.data?.detail === CONCURRENT_ROTATION_DETAIL;
+}
+
+/** Waits briefly for another tab to store the refresh token that replaced `previous`. */
+async function waitForRotatedRefreshToken(previous: string): Promise<string | null> {
+  const deadline = Date.now() + ROTATION_WAIT_MS;
+  for (;;) {
+    const current = tokenStorage.getRefreshToken();
+    if (current && current !== previous) return current;
+    if (Date.now() >= deadline) return null;
+    await new Promise((resolve) => setTimeout(resolve, ROTATION_POLL_MS));
+  }
+}
+
 class TokenRefreshManager {
   private isRefreshing = false;
   private refreshPromise: Promise<string | null> | null = null;
@@ -219,6 +238,14 @@ class TokenRefreshManager {
    */
   lastFailureWasTransport = false;
 
+  /**
+   * True when the most recent refresh was explicitly refused by the backend
+   * (401/403): the refresh token is no longer usable. Other failures (5xx,
+   * transport errors) may be temporary. Set together with
+   * `lastFailureWasTransport`, before the shared promise resolves.
+   */
+  lastFailureWasRejection = false;
+
   setRefreshEndpoint(endpoint: string): void {
     this.refreshEndpoint = endpoint;
   }
@@ -229,6 +256,7 @@ class TokenRefreshManager {
     }
 
     this.lastFailureWasTransport = false;
+    this.lastFailureWasRejection = false;
 
     const refreshToken = tokenStorage.getRefreshToken();
     if (!refreshToken) {
@@ -249,11 +277,12 @@ class TokenRefreshManager {
   }
 
   // Uses plain axios (not apiClient) to avoid circular dependency
-  private async doRefresh(refreshToken: string): Promise<string | null> {
+  private async doRefresh(refreshToken: string, attempt = 0): Promise<string | null> {
     try {
-      const response = await axios.post<{ access_token?: string }>(
+      const response = await axios.post<{ access_token?: string; refresh_token?: string }>(
         this.refreshEndpoint,
-        { refresh_token: refreshToken },
+        // `rotate`: we store the refresh token from the response, so it may be replaced.
+        { refresh_token: refreshToken, rotate: true },
         // Without an explicit timeout this inherits axios's default of 0 (no
         // timeout): on the persisted-token bootstrap path an unreachable backend
         // would hang the refresh indefinitely, pinning the app on a blank loader.
@@ -261,9 +290,18 @@ class TokenRefreshManager {
       );
 
       const newAccessToken = response.data.access_token;
+      const newRefreshToken = response.data.refresh_token;
 
       if (newAccessToken) {
-        tokenStorage.setAccessToken(newAccessToken);
+        // The backend rotates the refresh token on every refresh and treats a
+        // replaced one presented again as a stolen copy (all sessions end).
+        // setTokens also updates the Telegram CloudStorage backup, which would
+        // otherwise restore the replaced token after a WebView storage wipe.
+        if (newRefreshToken) {
+          tokenStorage.setTokens(newAccessToken, newRefreshToken);
+        } else {
+          tokenStorage.setAccessToken(newAccessToken);
+        }
         return newAccessToken;
       }
 
@@ -274,6 +312,16 @@ class TokenRefreshManager {
       // here and silently fall through to a login redirect. Distinguish a
       // transport-level failure (no response) from an invalid/expired token (a
       // 4xx response) and surface the service-unavailable screen for the former.
+      const status = axios.isAxiosError(err) ? err.response?.status : undefined;
+      if (status === 401 && attempt === 0 && isConcurrentRotation(err)) {
+        // Another tab refreshed with the same token a moment ago. Its new
+        // refresh token lands in the shared localStorage; continue with it.
+        const rotated = await waitForRotatedRefreshToken(refreshToken);
+        if (rotated) return this.doRefresh(rotated, attempt + 1);
+      }
+      if (status === 401 || status === 403) {
+        this.lastFailureWasRejection = true;
+      }
       if (isBackendUnavailableError(err)) {
         this.lastFailureWasTransport = true;
         void reportPossibleBackendDown();

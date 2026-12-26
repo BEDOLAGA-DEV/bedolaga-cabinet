@@ -1,3 +1,4 @@
+import { usePermissionStore } from '@/store/permissions';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -65,6 +66,7 @@ function StatusBadge({ status }: { status: string }) {
 
 // Main component
 export default function AdminBroadcasts() {
+  const canSend = usePermissionStore((state) => state.hasPermission('broadcasts:send'));
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { capabilities } = usePlatform();
@@ -141,13 +143,15 @@ export default function AdminBroadcasts() {
           >
             <RefreshIcon />
           </button>
-          <button
-            onClick={() => navigate('/admin/broadcasts/create')}
-            className="flex items-center gap-2 rounded-lg bg-accent-500 px-4 py-2 text-on-accent transition-colors hover:bg-accent-600"
-          >
-            <PlusIcon />
-            <span className="hidden sm:inline">{t('admin.broadcasts.create')}</span>
-          </button>
+          {canSend && (
+            <button
+              onClick={() => navigate('/admin/broadcasts/create')}
+              className="flex items-center gap-2 rounded-lg bg-accent-500 px-4 py-2 text-on-accent transition-colors hover:bg-accent-600"
+            >
+              <PlusIcon />
+              <span className="hidden sm:inline">{t('admin.broadcasts.create')}</span>
+            </button>
+          )}
         </div>
       </div>
 

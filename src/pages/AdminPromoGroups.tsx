@@ -23,6 +23,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import { useRecalculation } from './adminPromoGroups/useRecalculation';
 
 export default function AdminPromoGroups() {
+  const canCreate = usePermissionStore((state) => state.hasPermission('promo_groups:create'));
   const { t } = useTranslation();
   const { formatWithCurrency } = useCurrency();
   const navigate = useNavigate();
@@ -85,14 +86,16 @@ export default function AdminPromoGroups() {
               {t('admin.promoGroups.recalculate')}
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => navigate('/admin/promo-groups/create')}
-            className="btn-primary flex items-center justify-center gap-2"
-          >
-            <PlusIcon />
-            {t('admin.promoGroups.addGroup')}
-          </button>
+          {canCreate && (
+            <button
+              type="button"
+              onClick={() => navigate('/admin/promo-groups/create')}
+              className="btn-primary flex items-center justify-center gap-2"
+            >
+              <PlusIcon />
+              {t('admin.promoGroups.addGroup')}
+            </button>
+          )}
         </div>
       </div>
 
@@ -197,13 +200,15 @@ export default function AdminPromoGroups() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => navigate(`/admin/promo-groups/${group.id}/edit`)}
-                    className="rounded-lg bg-dark-700 p-2 text-dark-300 transition-colors hover:bg-dark-600 hover:text-dark-100"
-                    title={t('admin.promoGroups.actions.edit')}
-                  >
-                    <EditIcon />
-                  </button>
+                  {canEdit && (
+                    <button
+                      onClick={() => navigate(`/admin/promo-groups/${group.id}/edit`)}
+                      className="rounded-lg bg-dark-700 p-2 text-dark-300 transition-colors hover:bg-dark-600 hover:text-dark-100"
+                      title={t('admin.promoGroups.actions.edit')}
+                    >
+                      <EditIcon />
+                    </button>
+                  )}
                   <button
                     onClick={() => setDeleteConfirm(group.id)}
                     className="rounded-lg bg-dark-700 p-2 text-dark-300 transition-colors hover:bg-error-500/20 hover:text-error-400"

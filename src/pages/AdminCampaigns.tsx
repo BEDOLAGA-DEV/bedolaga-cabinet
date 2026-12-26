@@ -1,3 +1,4 @@
+import { usePermissionStore } from '@/store/permissions';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -21,6 +22,7 @@ import { StatCard } from '../components/stats';
 import { usePlatform } from '../platform/hooks/usePlatform';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { Skeleton, SkeletonGroup } from '../components/ui/skeleton';
+import { getLocalizedApiErrorMessage } from '../utils/api-error-display';
 
 const PAGE_SIZE = 50;
 
@@ -65,14 +67,18 @@ const formatRubles = (kopeks: number) => {
 
 // Main Component
 export default function AdminCampaigns() {
+  const canEdit = usePermissionStore((state) => state.hasPermission('campaigns:edit'));
+  const canViewStats = usePermissionStore((state) => state.hasPermission('campaigns:stats'));
+  const canCreate = usePermissionStore((state) => state.hasPermission('campaigns:create'));
+  const canDelete = usePermissionStore((state) => state.hasPermission('campaigns:delete'));
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { capabilities } = usePlatform();
 
-  const [deleteConfirm, setDeleteConfirm] = useState<number | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<CampaignListItem | null>(null);
   const deleteDialogRef = useFocusTrap<HTMLDivElement>(deleteConfirm !== null, {
-    onEscape: () => setDeleteConfirm(null),
+    onEscape: () => closeDeleteDialog(),
   });
 
   // Queries
@@ -114,6 +120,40 @@ export default function AdminCampaigns() {
     },
   });
 
+  // Separate from the card toggle so a failure here is shown only in the dialog.
+  const deactivateMutation = useMutation({
+    mutationFn: campaignsApi.toggleCampaign,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-campaigns'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-campaigns-overview'] });
+      setDeleteConfirm(null);
+    },
+  });
+
+  const openDeleteDialog = (campaign: CampaignListItem) => {
+    deleteMutation.reset();
+    deactivateMutation.reset();
+    setDeleteConfirm(campaign);
+  };
+
+  const closeDeleteDialog = () => {
+    setDeleteConfirm(null);
+    deleteMutation.reset();
+    deactivateMutation.reset();
+  };
+
+  // The backend refuses to delete a campaign that already has registrations.
+  const deleteBlocked = (deleteConfirm?.registrations_count ?? 0) > 0;
+  const dialogError = deleteMutation.isError
+    ? getLocalizedApiErrorMessage(deleteMutation.error, t('admin.campaigns.confirm.deleteError'), t)
+    : deactivateMutation.isError
+      ? getLocalizedApiErrorMessage(
+          deactivateMutation.error,
+          t('admin.campaigns.confirm.deactivateError'),
+          t,
+        )
+      : null;
+
   const campaigns = campaignsData?.pages.flatMap((p) => p.campaigns) ?? [];
 
   return (
@@ -135,13 +175,15 @@ export default function AdminCampaigns() {
             <p className="text-sm text-dark-400">{t('admin.campaigns.subtitle')}</p>
           </div>
         </div>
-        <button
-          onClick={() => navigate('/admin/campaigns/create')}
-          className="flex items-center justify-center gap-2 rounded-lg bg-accent-500 px-4 py-2 text-on-accent transition-colors hover:bg-accent-600"
-        >
-          <PlusIcon />
-          {t('admin.campaigns.createButton')}
-        </button>
+        {canCreate && (
+          <button
+            onClick={() => navigate('/admin/campaigns/create')}
+            className="flex items-center justify-center gap-2 rounded-lg bg-accent-500 px-4 py-2 text-on-accent transition-colors hover:bg-accent-600"
+          >
+            <PlusIcon />
+            {t('admin.campaigns.createButton')}
+          </button>
+        )}
       </div>
 
       {/* Overview */}
@@ -239,13 +281,15 @@ export default function AdminCampaigns() {
 
                 <div className="flex items-center gap-2 border-t border-dark-700 pt-3 sm:border-0 sm:pt-0">
                   {/* Stats */}
-                  <button
-                    onClick={() => navigate(`/admin/campaigns/${campaign.id}/stats`)}
-                    className="flex flex-1 justify-center rounded-lg bg-dark-700 p-2 text-dark-300 transition-colors hover:bg-dark-600 hover:text-dark-100 sm:flex-none"
-                    title={t('admin.campaigns.table.statistics')}
-                  >
-                    <ChartIcon />
-                  </button>
+                  {canViewStats && (
+                    <button
+                      onClick={() => navigate(`/admin/campaigns/${campaign.id}/stats`)}
+                      className="flex flex-1 justify-center rounded-lg bg-dark-700 p-2 text-dark-300 transition-colors hover:bg-dark-600 hover:text-dark-100 sm:flex-none"
+                      title={t('admin.campaigns.table.statistics')}
+                    >
+                      <ChartIcon />
+                    </button>
+                  )}
 
                   {/* Toggle Active */}
                   <button
@@ -265,23 +309,27 @@ export default function AdminCampaigns() {
                   </button>
 
                   {/* Edit */}
-                  <button
-                    onClick={() => navigate(`/admin/campaigns/${campaign.id}/edit`)}
-                    className="flex flex-1 justify-center rounded-lg bg-dark-700 p-2 text-dark-300 transition-colors hover:bg-dark-600 hover:text-dark-100 sm:flex-none"
-                    title={t('admin.campaigns.table.edit')}
-                  >
-                    <EditIcon />
-                  </button>
+                  {canEdit && (
+                    <button
+                      onClick={() => navigate(`/admin/campaigns/${campaign.id}/edit`)}
+                      className="flex flex-1 justify-center rounded-lg bg-dark-700 p-2 text-dark-300 transition-colors hover:bg-dark-600 hover:text-dark-100 sm:flex-none"
+                      title={t('admin.campaigns.table.edit')}
+                    >
+                      <EditIcon />
+                    </button>
+                  )}
 
                   {/* Delete */}
-                  <button
-                    onClick={() => setDeleteConfirm(campaign.id)}
-                    className="flex flex-1 justify-center rounded-lg bg-dark-700 p-2 text-dark-300 transition-colors hover:bg-error-500/20 hover:text-error-400 sm:flex-none"
-                    title={t('admin.campaigns.table.delete')}
-                    disabled={campaign.registrations_count > 0}
-                  >
-                    <TrashIcon />
-                  </button>
+                  {canDelete && (
+                    <button
+                      onClick={() => openDeleteDialog(campaign)}
+                      className="flex flex-1 justify-center rounded-lg bg-dark-700 p-2 text-dark-300 transition-colors hover:bg-error-500/20 hover:text-error-400 sm:flex-none"
+                      title={t('admin.campaigns.table.delete')}
+                      aria-label={t('admin.campaigns.table.delete')}
+                    >
+                      <TrashIcon />
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -309,7 +357,7 @@ export default function AdminCampaigns() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
             className="absolute inset-0 bg-dark-950/60"
-            onClick={() => setDeleteConfirm(null)}
+            onClick={closeDeleteDialog}
             aria-hidden="true"
           />
           <div
@@ -317,26 +365,66 @@ export default function AdminCampaigns() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="campaign-delete-title"
+            aria-describedby="campaign-delete-text"
             tabIndex={-1}
-            className="relative w-full max-w-sm rounded-xl bg-dark-800 p-6"
+            className="relative w-full max-w-sm rounded-2xl bg-dark-800 p-6"
           >
             <h3 id="campaign-delete-title" className="mb-2 text-lg font-semibold text-dark-100">
-              {t('admin.campaigns.confirm.deleteTitle')}
+              {deleteBlocked
+                ? t('admin.campaigns.confirm.blockedTitle')
+                : t('admin.campaigns.confirm.deleteTitle')}
             </h3>
-            <p className="mb-6 text-dark-400">{t('admin.campaigns.confirm.deleteText')}</p>
-            <div className="flex justify-end gap-3">
-              <button
-                onClick={() => setDeleteConfirm(null)}
-                className="px-4 py-2 text-dark-300 transition-colors hover:text-dark-100"
-              >
-                {t('admin.campaigns.confirm.cancel')}
+            <div id="campaign-delete-text" className="space-y-2 text-sm text-dark-400">
+              {deleteBlocked ? (
+                <>
+                  <p>
+                    {t('admin.campaigns.confirm.blockedText', {
+                      count: deleteConfirm.registrations_count,
+                    })}
+                  </p>
+                  <p>
+                    {deleteConfirm.is_active
+                      ? t('admin.campaigns.confirm.blockedDeactivateHint')
+                      : t('admin.campaigns.confirm.blockedAlreadyInactive')}
+                  </p>
+                </>
+              ) : (
+                <p>{t('admin.campaigns.confirm.deleteText')}</p>
+              )}
+            </div>
+            {dialogError && (
+              <p role="alert" className="mt-3 text-sm text-error-400">
+                {dialogError}
+              </p>
+            )}
+            <div className="mt-6 flex flex-wrap justify-end gap-3">
+              <button type="button" onClick={closeDeleteDialog} className="btn-secondary">
+                {deleteBlocked
+                  ? t('admin.campaigns.confirm.close')
+                  : t('admin.campaigns.confirm.cancel')}
               </button>
-              <button
-                onClick={() => deleteMutation.mutate(deleteConfirm)}
-                className="rounded-lg bg-error-500 px-4 py-2 text-white transition-colors hover:bg-error-600"
-              >
-                {t('admin.campaigns.confirm.delete')}
-              </button>
+              {deleteBlocked ? (
+                canEdit &&
+                deleteConfirm.is_active && (
+                  <button
+                    type="button"
+                    onClick={() => deactivateMutation.mutate(deleteConfirm.id)}
+                    disabled={deactivateMutation.isPending}
+                    className="btn-primary"
+                  >
+                    {t('admin.campaigns.confirm.deactivate')}
+                  </button>
+                )
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => deleteMutation.mutate(deleteConfirm.id)}
+                  disabled={deleteMutation.isPending}
+                  className="btn-danger"
+                >
+                  {t('admin.campaigns.confirm.delete')}
+                </button>
+              )}
             </div>
           </div>
         </div>

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { SettingDefinition, adminSettingsApi } from '../../api/adminSettings';
+import { SettingDefinition } from '../../api/adminSettings';
+import { useSettingMutations } from './useSettingMutations';
 import { StarIcon } from './icons';
 import { SettingsTableRow } from './SettingsTableRow';
 
@@ -12,22 +12,8 @@ interface FavoritesTabProps {
 
 export function FavoritesTab({ settings, isFavorite, toggleFavorite }: FavoritesTabProps) {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
 
-  const updateSettingMutation = useMutation({
-    mutationFn: ({ key, value }: { key: string; value: string }) =>
-      adminSettingsApi.updateSetting(key, value),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-settings'] });
-    },
-  });
-
-  const resetSettingMutation = useMutation({
-    mutationFn: (key: string) => adminSettingsApi.resetSetting(key),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-settings'] });
-    },
-  });
+  const { updateSettingMutation, resetSettingMutation } = useSettingMutations();
 
   if (settings.length === 0) {
     return (

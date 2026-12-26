@@ -382,6 +382,15 @@ export const API_ERROR_TEMPLATE_EXAMPLES = [
     url: '/cabinet/admin/legal-pages/public-offer',
   },
   {
+    key: 'template023',
+    raw: 'Unsupported language: masked-1',
+    params: {
+      param1: 'masked-1',
+    },
+    method: 'put',
+    url: '/cabinet/admin/legal-pages/raffle-pd-consent',
+  },
+  {
     key: 'template024',
     raw: 'Privacy policy for language masked-1 already exists',
     params: {
@@ -1286,5 +1295,23 @@ export const API_ERROR_TEMPLATE_EXAMPLES = [
     },
     method: 'post',
     url: '/cabinet/subscription/devices/purchase',
+  },
+  {
+    key: 'template095',
+    raw: "Setting 'REMNAWAVE_API_URL' controls infrastructure or trust and can only be changed by an owner listed in ADMIN_IDS/ADMIN_EMAILS.",
+    params: {
+      param1: 'REMNAWAVE_API_URL',
+    },
+    method: 'put',
+    url: '/cabinet/admin/settings/REMNAWAVE_API_URL',
+  },
+  {
+    key: 'template095',
+    raw: "Setting 'REMNAWAVE_API_URL' controls infrastructure or trust and can only be changed by an owner listed in ADMIN_IDS/ADMIN_EMAILS.",
+    params: {
+      param1: 'REMNAWAVE_API_URL',
+    },
+    method: 'delete',
+    url: '/cabinet/admin/settings/REMNAWAVE_API_URL',
   },
 ] as const;

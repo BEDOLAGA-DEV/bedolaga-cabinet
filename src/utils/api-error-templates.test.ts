@@ -36,10 +36,10 @@ function apiError(raw: string, url?: string, method = 'post', baseURL = '/api') 
     response: Object.freeze({ status: 429, data: Object.freeze({ detail: raw }) }),
   });
 }
-it('has 94 unique source templates and 140 route examples', () => {
-  expect(API_ERROR_TEMPLATE_RULES).toHaveLength(94);
-  expect(API_ERROR_TEMPLATE_EXAMPLES).toHaveLength(140);
-  expect(new Set(API_ERROR_TEMPLATE_RULES.map((rule) => rule.key)).size).toBe(94);
+it('has 95 unique source templates and 143 route examples', () => {
+  expect(API_ERROR_TEMPLATE_RULES).toHaveLength(95);
+  expect(API_ERROR_TEMPLATE_EXAMPLES).toHaveLength(143);
+  expect(new Set(API_ERROR_TEMPLATE_RULES.map((rule) => rule.key)).size).toBe(95);
 });
 it.each(Object.keys(resources) as (keyof typeof resources)[])(
   'renders every source-derived route in %s without changing params or classifiers',

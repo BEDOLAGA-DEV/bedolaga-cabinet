@@ -28,6 +28,8 @@ import { getGlassColors } from '@/utils/glassTheme';
 export interface DeviceCardsProps {
   subscription: Subscription;
   subscriptionId: number | undefined;
+  /** Встроенный вид без внешней карточки (например, внутри SubscriptionLite). */
+  standalone?: boolean;
 }
 
 type Device = {
@@ -85,7 +87,11 @@ export function platformKind(device: Pick<Device, 'platform' | 'device_model'>):
  * ведёт на подключение. Замена upstream-<DevicesPanel> только по виду:
  * запросы, ключ кэша ['devices', id] и логика правки те же.
  */
-export function DeviceCards({ subscription, subscriptionId }: DeviceCardsProps) {
+export function DeviceCards({
+  subscription,
+  subscriptionId,
+  standalone = false,
+}: DeviceCardsProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -156,9 +162,18 @@ export function DeviceCards({ subscription, subscriptionId }: DeviceCardsProps) 
   return (
     <section aria-labelledby="device-cards-title">
       <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h2 id="device-cards-title" className="text-lg font-bold tracking-tight text-dark-50">
-          {t('subscription.myDevices')}
-        </h2>
+        {standalone ? (
+          <h1
+            id="device-cards-title"
+            className="text-2xl font-bold tracking-[-0.02em] text-dark-50 sm:text-3xl"
+          >
+            {t('subscription.myDevices')}
+          </h1>
+        ) : (
+          <h2 id="device-cards-title" className="text-lg font-bold tracking-tight text-dark-50">
+            {t('subscription.myDevices')}
+          </h2>
+        )}
         {data && (
           <span className="text-sm font-medium tabular-nums text-dark-400">
             {unlimited

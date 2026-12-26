@@ -9,10 +9,25 @@ import type {
   OAuthProvider,
   RegisterResponse,
   ServerCompleteResponse,
+  ServerConfirmResponse,
   TokenResponse,
   User,
   UserAvatarResponse,
 } from '../types';
+
+// Deep-link poll secrets by token. Kept in memory only: polling runs in the
+// page that requested the token, and a secret that outlives it is useless.
+const deepLinkPollSecrets = new Map<string, string>();
+const MAX_DEEP_LINK_POLL_SECRETS = 8;
+
+function rememberDeepLinkPollSecret(token: string, secret: string): void {
+  deepLinkPollSecrets.set(token, secret);
+  while (deepLinkPollSecrets.size > MAX_DEEP_LINK_POLL_SECRETS) {
+    const oldest = deepLinkPollSecrets.keys().next().value;
+    if (oldest === undefined) break;
+    deepLinkPollSecrets.delete(oldest);
+  }
+}
 
 export const authApi = {
   loginTelegram: async (
@@ -163,6 +178,12 @@ export const authApi = {
     return response.data;
   },
 
+  /** Ends every cabinet session of the user, this one included. */
+  logoutAll: async (): Promise<{ message: string; revoked_sessions?: number }> => {
+    const response = await apiClient.post('/cabinet/auth/logout/all');
+    return response.data;
+  },
+
   logout: async (refreshToken: string): Promise<void> => {
     await apiClient.post('/cabinet/auth/logout', {
       refresh_token: refreshToken,
@@ -217,7 +238,10 @@ export const authApi = {
     return response.data;
   },
 
-  verifyEmailChange: async (code: string): Promise<{ message: string; email: string }> => {
+  verifyEmailChange: async (
+    code: string,
+  ): Promise<{ message: string; new_email: string; session?: TokenResponse | null }> => {
+    // A successful change ends every session; `session` is the new one for this client.
     const response = await apiClient.post('/cabinet/auth/email/change/verify', {
       code,
     });
@@ -330,8 +354,20 @@ export const authApi = {
     return response.data;
   },
 
-  unlinkProvider: async (provider: string): Promise<{ success: boolean }> => {
-    const response = await apiClient.post<{ success: boolean }>(
+  /** Finish a link opened in the external browser with the code that browser showed. */
+  linkServerConfirm: async (state: string, code: string): Promise<ServerConfirmResponse> => {
+    const response = await apiClient.post<ServerConfirmResponse>(
+      '/cabinet/auth/account/link/server-confirm',
+      { state, code },
+    );
+    return response.data;
+  },
+
+  unlinkProvider: async (
+    provider: string,
+  ): Promise<{ success: boolean; session?: TokenResponse | null }> => {
+    // Unlinking ends every session; `session` is the new one for this client.
+    const response = await apiClient.post<{ success: boolean; session?: TokenResponse | null }>(
       `/cabinet/auth/account/unlink/${encodeURIComponent(provider)}`,
     );
     return response.data;
@@ -349,10 +385,15 @@ export const authApi = {
   }> => {
     const response = await apiClient.post<{
       token: string;
+      poll_secret?: string;
       bot_username: string;
       expires_in: number;
     }>('/cabinet/auth/deeplink/request');
-    return response.data;
+    const { poll_secret: pollSecret, ...rest } = response.data;
+    // Only the browser that requested the link may collect the session: the
+    // secret stays in this page's memory and is never put into the bot link.
+    if (pollSecret) rememberDeepLinkPollSecret(rest.token, pollSecret);
+    return rest;
   },
 
   pollDeepLinkToken: async (token: string, campaignSlug?: string | null): Promise<AuthResponse> => {
@@ -364,9 +405,14 @@ export const authApi = {
     // which triggers checkAdminStatus() → 401 → safeRedirectToLogin() → infinite reload.
     const response = await apiClient.post<AuthResponse>(
       '/cabinet/auth/deeplink/poll',
-      { token, campaign_slug: campaignSlug || undefined },
+      {
+        token,
+        poll_secret: deepLinkPollSecrets.get(token),
+        campaign_slug: campaignSlug || undefined,
+      },
       { validateStatus: (status) => status === 200 },
     );
+    deepLinkPollSecrets.delete(token);
     return response.data;
   },
 

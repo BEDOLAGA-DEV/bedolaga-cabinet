@@ -189,6 +189,10 @@ export interface PartnerSettings {
   withdrawal_requisites_text: string;
   partner_section_visible: boolean;
   referral_program_enabled: boolean;
+  /** Earnings become withdrawable after N days (0 = at once). */
+  withdrawal_earning_hold_days?: number;
+  /** Risk score from which approval needs explicit confirmation (0 = never). */
+  withdrawal_risk_confirm_threshold?: number;
   /** Поля, закреплённые в .env: из кабинета их не изменить. */
   env_locked?: string[];
 }
@@ -200,6 +204,8 @@ export interface PartnerSettingsUpdate {
   withdrawal_requisites_text?: string;
   partner_section_visible?: boolean;
   referral_program_enabled?: boolean;
+  withdrawal_earning_hold_days?: number;
+  withdrawal_risk_confirm_threshold?: number;
 }
 
 export const partnerApi = {

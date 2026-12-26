@@ -57,3 +57,8 @@ DESIGN.json
 
 # Локальные архивы исходников — не для репозитория
 *.zip
+
+# Playwright (UI-смоук против стенда E2E бота)
+playwright-report/
+test-results/
+blob-report/

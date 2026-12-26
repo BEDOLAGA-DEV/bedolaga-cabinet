@@ -18,12 +18,14 @@ import SubscriptionCardExpired from '../components/dashboard/SubscriptionCardExp
 import { hasLegacySubscription } from '../utils/legacySubscription';
 import TrialOfferCard from '../components/dashboard/TrialOfferCard';
 import ReminderCards from '../components/dashboard/ReminderCards';
+import RaffleHomeBanner from '../components/dashboard/RaffleHomeBanner';
 import StatsGrid from '../components/dashboard/StatsGrid';
 import HomeOverview from '../components/dashboard/home/HomeOverview';
 import { useFeatureFlags } from '../hooks/useFeatureFlags';
 import { giftApi } from '../api/gift';
 import { promoApi } from '../api/promo';
 import PendingGiftCard from '../components/dashboard/PendingGiftCard';
+import PendingLandingPurchases from '../components/dashboard/PendingLandingPurchases';
 import SubscriptionListCard from '../components/subscription/SubscriptionListCard';
 import { DeviceLimitSheet } from '../components/subscription/DeviceLimitSheet';
 import { API } from '../config/constants';
@@ -420,6 +422,8 @@ export default function Dashboard() {
       {/* Pending Gift Activations */}
       {pendingGifts && pendingGifts.length > 0 && <PendingGiftCard gifts={pendingGifts} />}
 
+      <PendingLandingPurchases />
+
       {/* Multi-tariff: show subscription cards (max 3) — только когда подписки
           реально есть. Пустой случай (нет подписок) ведёт блок ниже (триал/покупка),
           иначе кнопка покупки дублировалась. */}
@@ -548,6 +552,8 @@ export default function Dashboard() {
         />
       )}
 
+      {/* Ближайший розыгрыш */}
+      <RaffleHomeBanner />
       {/* Fortune Wheel Banner */}
       {wheelConfig?.is_enabled && (
         <Link to="/wheel" className="bento-card-hover group flex items-center justify-between">

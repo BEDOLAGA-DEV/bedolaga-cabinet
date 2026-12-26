@@ -79,6 +79,14 @@ export default function Support() {
   );
   const [selectedTicket, setSelectedTicket] = useState<TicketDetail | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
+  const detailRef = useRef<HTMLDivElement>(null);
+  const openedTicketId = selectedTicket?.id;
+  // On narrow screens the form and the conversation sit below the ticket list.
+  useEffect(() => {
+    if (!showCreateForm && openedTicketId === undefined) return;
+    if (window.matchMedia?.('(min-width: 1024px)').matches) return;
+    detailRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  }, [showCreateForm, openedTicketId]);
   const [newTitle, setNewTitle] = useState('');
   const [newMessage, setNewMessage] = useState('');
   const [replyMessage, setReplyMessage] = useState('');
@@ -489,7 +497,8 @@ export default function Support() {
         {/* Ticket Detail / Create Form. На телефоне пустую заглушку «выберите
             обращение» не показываем — список уже над ней. */}
         <Card
-          className={`lg:col-span-2 ${!showCreateForm && !selectedTicket ? 'hidden lg:block' : ''}`}
+          ref={detailRef}
+          className={`scroll-mt-24 lg:col-span-2 ${!showCreateForm && !selectedTicket ? 'hidden lg:block' : ''}`}
         >
           {showCreateForm ? (
             <div>

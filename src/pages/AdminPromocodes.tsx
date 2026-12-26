@@ -1,3 +1,4 @@
+import { usePermissionStore } from '@/store/permissions';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -60,6 +61,8 @@ const formatDate = (date: string | null): string => {
 };
 
 export default function AdminPromocodes() {
+  const canEdit = usePermissionStore((state) => state.hasPermission('promocodes:edit'));
+  const canCreate = usePermissionStore((state) => state.hasPermission('promocodes:create'));
   const { t } = useTranslation();
   const { formatPositive } = useCurrency();
   const navigate = useNavigate();
@@ -111,13 +114,15 @@ export default function AdminPromocodes() {
             <p className="text-sm text-dark-400">{t('admin.promocodes.subtitle')}</p>
           </div>
         </div>
-        <button
-          onClick={() => navigate('/admin/promocodes/create')}
-          className="flex items-center justify-center gap-2 rounded-lg bg-accent-500 px-4 py-2 text-on-accent transition-colors hover:bg-accent-600"
-        >
-          <PlusIcon />
-          {t('admin.promocodes.addPromocode')}
-        </button>
+        {canCreate && (
+          <button
+            onClick={() => navigate('/admin/promocodes/create')}
+            className="flex items-center justify-center gap-2 rounded-lg bg-accent-500 px-4 py-2 text-on-accent transition-colors hover:bg-accent-600"
+          >
+            <PlusIcon />
+            {t('admin.promocodes.addPromocode')}
+          </button>
+        )}
       </div>
 
       {/* Stats Overview */}
@@ -253,13 +258,15 @@ export default function AdminPromocodes() {
                   >
                     <ChartIcon />
                   </button>
-                  <button
-                    onClick={() => navigate(`/admin/promocodes/${promo.id}/edit`)}
-                    className="flex flex-1 justify-center rounded-lg bg-dark-700 p-2 text-dark-300 transition-colors hover:bg-dark-600 hover:text-dark-100 sm:flex-none"
-                    title={t('admin.promocodes.actions.edit')}
-                  >
-                    <EditIcon />
-                  </button>
+                  {canEdit && (
+                    <button
+                      onClick={() => navigate(`/admin/promocodes/${promo.id}/edit`)}
+                      className="flex flex-1 justify-center rounded-lg bg-dark-700 p-2 text-dark-300 transition-colors hover:bg-dark-600 hover:text-dark-100 sm:flex-none"
+                      title={t('admin.promocodes.actions.edit')}
+                    >
+                      <EditIcon />
+                    </button>
+                  )}
                   <button
                     onClick={() => setDeleteConfirm(promo.id)}
                     className="flex flex-1 justify-center rounded-lg bg-dark-700 p-2 text-dark-300 transition-colors hover:bg-error-500/20 hover:text-error-400 sm:flex-none"

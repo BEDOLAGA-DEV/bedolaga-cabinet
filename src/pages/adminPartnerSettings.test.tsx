@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -44,10 +44,14 @@ const state: { payload: PartnerSettings } = {
   },
 };
 
+const update = vi.hoisted(() => vi.fn());
 vi.mock('@/api/partners', () => ({
   partnerApi: {
     getPartnerSettings: () => Promise.resolve(state.payload),
-    updatePartnerSettings: () => Promise.resolve(state.payload),
+    updatePartnerSettings: (data: unknown) => {
+      update(data);
+      return Promise.resolve(state.payload);
+    },
   },
 }));
 
@@ -106,4 +110,19 @@ describe('поля, закреплённые в .env', () => {
     ).toBe(false);
     expect(screen.queryByText('Задано в .env')).toBeNull();
   });
+});
+
+it('выключенный вывод не отправляет свои поля, даже если в них осталось неверное значение', async () => {
+  const before = state.payload;
+  state.payload = { ...before, withdrawal_enabled: false, withdrawal_cooldown_days: 9999 };
+  await renderPage();
+  const form = document.querySelector('form');
+  if (!form) throw new Error('no form');
+  fireEvent.submit(form);
+  await waitFor(() => expect(update).toHaveBeenCalled());
+  const sent = update.mock.calls[0][0] as Record<string, unknown>;
+  expect(sent.withdrawal_enabled).toBe(false);
+  expect(sent.partner_section_visible).toBe(true);
+  expect(Object.keys(sent).filter((key) => /^withdrawal_(?!enabled)/.test(key))).toEqual([]);
+  state.payload = before;
 });

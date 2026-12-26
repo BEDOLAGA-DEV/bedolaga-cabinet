@@ -25,7 +25,8 @@ export function useBackgroundConsumer() {
   }, []);
 }
 
-export function BackgroundHost() {
+/** Нужен ли сейчас фоновый слой: true, пока на экране есть хоть один AppShell. */
+export function useBackgroundActive(): boolean {
   const active = useBackgroundConsumers((s) => s.count > 0);
   const [mounted, setMounted] = useState(active);
 
@@ -41,9 +42,12 @@ export function BackgroundHost() {
     return () => clearTimeout(timer);
   }, [active]);
 
-  if (!mounted) return null;
+  return mounted;
+}
+
+export function BackgroundHost() {
   // Везде фирменные обои; настройка анимированного фона в админке скрыта,
   // чтобы два фона не спорили (BackgroundRenderer остаётся для лендингов
   // покупки со своим фоном — см. QuickPurchase).
-  return <BrandWallpaper />;
+  return useBackgroundActive() ? <BrandWallpaper /> : null;
 }

@@ -47,6 +47,9 @@ const literalKeys = new Map<string, string>([
   ['Platega recurrent disabled', 'recurringDisabled'],
   ['Lava recurrent disabled', 'recurringDisabled'],
   ['Cashera recurrent disabled', 'recurringDisabled'],
+  // Recurrent checkouts answer the copy limit as a bare code (ValueError → 400).
+  ['max_subscriptions_reached', 'maxSubscriptionsReached'],
+  ['Maximum number of subscriptions reached', 'maxSubscriptionsReached'],
 ]);
 
 // Excludes maintenance/blacklisted (operator reasons), generic provider codes,
@@ -66,11 +69,25 @@ const codeKeys = new Map<string, string>([
   ['legal_consent_required', 'legalConsent'],
   ['channel_subscription_required', 'channelSubscription'],
   ['email_unverified_local', 'emailUnverifiedLocal'],
+  ['email_in_use_link_in_profile', 'emailInUseLinkInProfile'],
+  ['account_login_required', 'accountLoginRequired'],
+  ['login_required_to_verify', 'loginRequiredToVerify'],
   ['checkout_already_processed', 'checkoutProcessed'],
+  ['purchase_refunded', 'purchaseRefunded'],
+  ['switch_terms_changed', 'switchTermsChanged'],
   ['subscription_tariff_mismatch', 'tariffMismatch'],
   ['subscription_selection_required', 'subscriptionSelection'],
   ['tariff_required', 'tariffRequired'],
+  ['max_subscriptions_reached', 'maxSubscriptionsReached'],
 ]);
+
+// One code, two situations: the email change asks to sign in, not to reopen the link.
+function codeKey(code: string, url: string | undefined): string | undefined {
+  if (code === 'login_required_to_verify' && url?.startsWith('/cabinet/auth/email/change')) {
+    return 'loginRequiredToChangeEmail';
+  }
+  return codeKeys.get(code);
+}
 
 // Closed field-label map: backend paths never become arbitrary translation keys.
 const validationFieldKeys = new Map<string, string>([
@@ -187,7 +204,7 @@ export function getLocalizedApiErrorMessage(err: unknown, fallback: string, t: T
     if (owned !== undefined) return owned;
     const message =
       typeof detail.message === 'string' && detail.message ? detail.message : fallback;
-    const key = typeof detail.code === 'string' ? codeKeys.get(detail.code) : undefined;
+    const key = typeof detail.code === 'string' ? codeKey(detail.code, err.config?.url) : undefined;
     return key ? translate(t, key, message) : message;
   }
   return fallback;

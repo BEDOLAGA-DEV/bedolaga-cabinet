@@ -18,6 +18,9 @@ interface DateFieldProps {
   max?: string;
   /** Override the trigger button classes. */
   className?: string;
+  disabled?: boolean;
+  /** Имя поля для скринридера; выбранная дата добавляется сама. */
+  ariaLabel?: string;
 }
 
 const LOCALES = { ru, en: enUS, zh: zhCN, fa: faIR } as const;
@@ -45,7 +48,16 @@ function NavChevron({ orientation }: { orientation?: 'left' | 'right' | 'up' | '
  * Month/weekday names follow the UI language (date-fns locale), navigation uses
  * the shared barrel chevrons, theming via the .rdp-dark variable overrides.
  */
-export function DateField({ value, onChange, placeholder, min, max, className }: DateFieldProps) {
+export function DateField({
+  value,
+  onChange,
+  placeholder,
+  min,
+  max,
+  className,
+  disabled: fieldDisabled,
+  ariaLabel,
+}: DateFieldProps) {
   const { i18n } = useTranslation();
   const [open, setOpen] = useState(false);
 
@@ -72,6 +84,8 @@ export function DateField({ value, onChange, placeholder, min, max, className }:
       <Popover.Trigger asChild>
         <button
           type="button"
+          disabled={fieldDisabled}
+          aria-label={ariaLabel && `${ariaLabel}: ${display || placeholder || ''}`}
           className={
             className ??
             'flex min-w-[8rem] items-center justify-start gap-2 whitespace-nowrap rounded-lg border border-dark-600 bg-dark-800 px-3 py-1.5 text-sm text-dark-200 transition-colors hover:border-dark-500'

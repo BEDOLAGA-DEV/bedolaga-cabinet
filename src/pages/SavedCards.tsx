@@ -13,6 +13,7 @@ import type { SbpRecurringInfo, SubscriptionListItem } from '../types';
 
 import { Card } from '@/components/data-display/Card';
 import { Button } from '@/components/primitives/Button';
+import { SavedMethodIcon, SavedMethodLabel } from '@/components/SavedPaymentMethod';
 import { BackIcon, CreditCardIcon, RefreshIcon } from '@/components/icons';
 import { staggerContainer, staggerItem } from '@/components/motion/transitions';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
@@ -243,12 +244,11 @@ export default function SavedCards() {
                     className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-accent-400"
                     style={{ background: 'var(--bc-chip)' }}
                   >
-                    <CreditCardIcon className="h-5 w-5" />
+                    <SavedMethodIcon method={card} />
                   </span>
                   <div className="min-w-0">
                     <div className="font-medium text-dark-100 [overflow-wrap:anywhere]">
-                      {card.title ||
-                        `${card.card_type || t('balance.savedCards.card')} ${card.card_last4 ? `*${card.card_last4}` : ''}`}
+                      <SavedMethodLabel method={card} />
                     </div>
                     <div className="text-xs text-dark-500">
                       {t('balance.savedCards.linkedAt', {
