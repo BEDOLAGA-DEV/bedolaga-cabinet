@@ -245,6 +245,7 @@
     }
   },
   "auth": {
+    "otherLoginMethods": "Другие способы входа",
     "login": "Вход",
     "register": "Регистрация",
     "logout": "Выход",
@@ -272,6 +273,7 @@
     "loginFailed": "Ошибка входа",
     "telegramWidgetBlocked": "Виджет входа через Telegram недоступен. Войдите через бота:",
     "deepLinkIntro": "Подтвердите вход прямо в боте — без ввода номера телефона:",
+    "bot": "Бот",
     "loginWithBot": "Войти через бота",
     "backToWidget": "Назад к входу через виджет",
     "openBotToLogin": "Открыть бота для входа",
