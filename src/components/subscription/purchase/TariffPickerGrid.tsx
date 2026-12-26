@@ -162,7 +162,7 @@ export function TariffPickerGrid({
             return (
               <div
                 key={tariff.id}
-                className={`bento-card-hover p-5 text-left transition-all ${
+                className={`bento-card-hover flex flex-col p-5 text-left transition-all ${
                   isCurrentTariff
                     ? 'bento-card-glow border-accent-500'
                     : tariff.is_highlighted
@@ -173,7 +173,7 @@ export function TariffPickerGrid({
                 }`}
               >
                 {tariff.is_highlighted && !isCurrentTariff && <BestValueBadge className="mb-2" />}
-                <div className="mb-3 flex items-start justify-between">
+                <div className="mb-3 flex items-start justify-between gap-3">
                   <div>
                     <div className="text-lg font-semibold text-dark-100">{tariff.name}</div>
                     {tariff.description && (
@@ -183,16 +183,18 @@ export function TariffPickerGrid({
                     )}
                   </div>
                   {action === 'chooseCopy' ? (
-                    <span className="badge-success text-xs">{t('subscription.copies.owned')}</span>
+                    <span className="badge-success shrink-0 whitespace-nowrap text-xs">
+                      {t('subscription.copies.owned')}
+                    </span>
                   ) : (
                     isCurrentTariff && (
-                      <span className="badge-success text-xs">
+                      <span className="badge-success shrink-0 whitespace-nowrap text-xs">
                         {t('subscription.currentTariff')}
                       </span>
                     )
                   )}
                 </div>
-                <div className="flex flex-wrap gap-4 text-sm">
+                <div className="mb-3 flex flex-wrap gap-4 text-sm">
                   <div className="flex items-center gap-1.5">
                     <ArrowDownIcon className="h-4 w-4 text-accent-400" />
                     <span className="font-medium text-dark-200">
@@ -217,7 +219,7 @@ export function TariffPickerGrid({
                   )}
                 </div>
                 {/* Price info */}
-                <div className="mt-3 border-t border-dark-700/50 pt-3 text-sm text-dark-400">
+                <div className="mt-auto border-t border-dark-700/50 pt-3 text-sm text-dark-400">
                   {(() => {
                     const promoDaily = dailyPriceQuote(tariff, applyPromoDiscount);
                     if (promoDaily) {
