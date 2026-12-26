@@ -6,9 +6,9 @@ import { safeSession } from '@/utils/safeStorage';
 
 /**
  * full — всё; light и sparse — меньше снежинок и DPR 1; static — только
- * неподвижные сугробы без анимации; off — слоя нет.
+ * неподвижные сугробы без анимации. Ниже не опускаемся: они почти ничего не стоят.
  */
-const LEVELS = ['full', 'light', 'sparse', 'static', 'off'] as const;
+const LEVELS = ['full', 'light', 'sparse', 'static'] as const;
 export type SnowLevel = (typeof LEVELS)[number];
 
 export type PerformanceClass = 'LOW' | 'AVERAGE' | 'HIGH';

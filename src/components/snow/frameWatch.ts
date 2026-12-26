@@ -2,9 +2,9 @@
  * Успевает ли устройство: решение по интервалам между кадрами.
  *
  * Не считаются медленными: возврат из фона (один длинный интервал) и экран,
- * который сам работает на 30 Гц (режим энергосбережения iOS). Ровные 30 кадров
- * бывают и от перегрузки, поэтому один раз делается проверка: снег на полсекунды
- * замирает, и если кадры пошли чаще — виноват он.
+ * который сам работает на 30 Гц (режим энергосбережения iOS). Рваные кадры и ровные
+ * 30 бывают и из-за самой страницы (тяжёлый фон, запись экрана), поэтому сначала
+ * проверка: снег на полсекунды убирается, и только если кадры стали лучше — виноват он.
  */
 const WINDOW_MS = 1500;
 const WARM_UP_MS = 1500;
@@ -19,6 +19,10 @@ const HOPELESS_MS = 45;
 /** Медиана больше этой — экран или страница идёт примерно в 30 кадров. */
 const HALF_RATE_MS = 26;
 const SLOW_SHARE = 0.2;
+/** Без снега рваных кадров стало хотя бы на столько меньше — виноват снег. */
+const RELIEF_SHARE = 0.5;
+/** Страница рвёт кадры сама; снег проверяется снова, только если стало настолько хуже. */
+const WORSE_BY = 0.2;
 /** Рвётся каждый третий кадр — второе окно для верности не нужно. */
 const SEVERE_SHARE = 0.33;
 
@@ -37,10 +41,6 @@ function slowShare(frames: number[]): number {
   return frames.filter((frame) => frame > limit).length / Math.max(1, frames.length);
 }
 
-export function isSlowWindow(frames: number[]): boolean {
-  return slowShare(frames) >= SLOW_SHARE;
-}
-
 export class FrameWatch {
   private frames: number[] = [];
   private elapsed = 0;
@@ -50,6 +50,10 @@ export class FrameWatch {
   private probing = false;
   /** Проверено: 30 кадров — частота экрана, а не следствие снега. */
   private halfRateIsNative = false;
+  /** Доля рваных кадров, из-за которой идёт проверка; null — проверяются ровные 30 кадров. */
+  private suspectShare: number | null = null;
+  /** Столько кадров страница рвёт и без снега. */
+  private pageShare = 0;
 
   /** После паузы кадры снова разгоняются — их не судим. */
   restart(warmUp = WARM_UP_MS): void {
@@ -86,14 +90,18 @@ export class FrameWatch {
     const typical = median(this.frames);
     const share = slowShare(this.frames);
     this.clearWindow();
-    if (share >= SLOW_SHARE) {
+    const limit = this.pageShare > 0 ? this.pageShare + WORSE_BY : SLOW_SHARE;
+    if (share >= limit) {
       this.badWindows++;
       if (this.badWindows < 2 && share < SEVERE_SHARE) return 'ok';
-      this.restart(SHORT_WARM_UP_MS);
-      return 'slow';
+      this.badWindows = 0;
+      this.suspectShare = share;
+      this.probing = true;
+      return 'probe';
     }
     this.badWindows = 0;
     if (typical > HALF_RATE_MS && !this.halfRateIsNative) {
+      this.suspectShare = null;
       this.probing = true;
       return 'probe';
     }
@@ -101,10 +109,14 @@ export class FrameWatch {
   }
 
   private finishProbe(): FrameVerdict {
-    const faster = median(this.frames) < HALF_RATE_MS;
-    this.halfRateIsNative = !faster;
+    const guilty =
+      this.suspectShare === null
+        ? median(this.frames) < HALF_RATE_MS
+        : slowShare(this.frames) <= this.suspectShare * RELIEF_SHARE;
+    if (this.suspectShare === null) this.halfRateIsNative = !guilty;
+    else if (!guilty) this.pageShare = this.suspectShare;
     this.restart(SHORT_WARM_UP_MS);
-    return faster ? 'slow' : 'resume';
+    return guilty ? 'slow' : 'resume';
   }
 
   private clearWindow(): void {

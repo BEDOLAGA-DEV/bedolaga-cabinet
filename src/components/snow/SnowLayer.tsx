@@ -5,7 +5,7 @@ import { currentLevel, rememberLevel, snowSupported } from './deviceLevel';
 import { SnowScene } from './snowScene';
 
 export default function SnowLayer(): ReactNode {
-  const [enabled, setEnabled] = useState(() => snowSupported() && currentLevel() !== 'off');
+  const [enabled, setEnabled] = useState(snowSupported);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
 
@@ -14,10 +14,7 @@ export default function SnowLayer(): ReactNode {
     const page = pageRef.current;
     if (!enabled || !canvas || !page) return;
     try {
-      const scene = new SnowScene({ canvas, page }, currentLevel(), (level) => {
-        rememberLevel(level);
-        if (level === 'off') setEnabled(false);
-      });
+      const scene = new SnowScene({ canvas, page }, currentLevel(), rememberLevel);
       return () => {
         scene.dispose();
       };

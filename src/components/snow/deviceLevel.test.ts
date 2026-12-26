@@ -46,18 +46,17 @@ describe('уровень снега', () => {
     expect(startingLevel({ userAgent: browser })).toBe('full');
   });
 
-  it('спускается до полного отключения и дальше не идёт', () => {
+  it('спускается до неподвижного снега и дальше не идёт', () => {
     expect(lowerLevel('full')).toBe('light');
     expect(lowerLevel('sparse')).toBe('static');
-    expect(lowerLevel('static')).toBe('off');
-    expect(lowerLevel('off')).toBe('off');
+    expect(lowerLevel('static')).toBe('static');
   });
 
   it('сниженный уровень помнится до конца сессии, мусор в хранилище не мешает', () => {
-    rememberLevel('off');
-    expect(currentLevel()).toBe('off');
+    rememberLevel('static');
+    expect(currentLevel()).toBe('static');
     sessionStorage.setItem('snow_level', 'nonsense');
-    expect(currentLevel()).not.toBe('off');
+    expect(currentLevel()).not.toBe('static');
   });
 });
 

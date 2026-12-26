@@ -1,6 +1,6 @@
 import { getMobileDpr } from '@/hooks/useAnimationLoop';
 import { canvasScale, lowerLevel, type SnowLevel } from './deviceLevel';
-import { FrameWatch, isSlowWindow } from './frameWatch';
+import { FrameWatch } from './frameWatch';
 import { watchPageActivity } from './pageActivity';
 import { PileViews } from './pileViews';
 import { BallViews } from './ballViews';
@@ -35,12 +35,9 @@ const PILE_TICK_MS = 100;
 const TAP_MOVE = 5;
 const TAP_MS = 350;
 const CLICKABLE = 'a, button, input, select, textarea, label, summary, [role="button"], [tabindex]';
-/** Неподвижный снег проверяется один раз: спустя паузу, по стольким миллисекундам кадров. */
-const STATIC_CHECK_DELAY_MS = 3000;
-const STATIC_CHECK_MS = 2500;
 
 const isLight = () => document.documentElement.classList.contains('light');
-const isAnimated = (level: SnowLevel) => level !== 'static' && level !== 'off';
+const isAnimated = (level: SnowLevel) => level !== 'static';
 
 /** Нажали, но не потянули: отдаём нажатие тому, что под снегом. */
 function passClick(layer: HTMLElement, x: number, y: number): void {
@@ -103,8 +100,6 @@ export class SnowScene {
   /** Проверка частоты кадров: снежинки на полсекунды замирают. */
   private frozen = false;
   private pileTimer: ReturnType<typeof setTimeout> | undefined;
-  private staticTimer: ReturnType<typeof setTimeout> | undefined;
-  private staticRaf = 0;
 
   constructor(
     private readonly layers: SceneLayers,
@@ -220,16 +215,12 @@ export class SnowScene {
     if (!this.activity.active) return;
     this.startLoop();
     this.growSoon();
-    this.checkStatic();
   }
 
   private sleep() {
     this.stopLoop();
     clearTimeout(this.pileTimer);
     this.pileTimer = undefined;
-    clearTimeout(this.staticTimer);
-    this.staticTimer = undefined;
-    cancelAnimationFrame(this.staticRaf);
   }
 
   /** Шаг вниз запоминается на сессию: следующая страница не будет тормозить заново. */
@@ -245,10 +236,10 @@ export class SnowScene {
       clearTimeout(this.pileTimer);
       this.pileTimer = undefined;
       this.piles.setGrabbable(false);
-      for (const { field } of this.tracker.surfaces) field.fill();
+      // Сугробы остаются такими, какие успели намести: скачок в размере заметнее всего.
       this.piles.sync(this.tracker.surfaces);
-      this.checkStatic();
     } else {
+      this.layers.canvas.style.visibility = 'visible';
       this.allocate();
       this.fillFlakes();
     }
@@ -261,6 +252,7 @@ export class SnowScene {
     if (this.idle()) return;
     this.allocate();
     this.layers.canvas.style.visibility = 'visible';
+    this.frozen = false;
     this.watch.restart();
     this.rafTime = performance.now();
     this.stepTime = this.rafTime;
@@ -289,7 +281,11 @@ export class SnowScene {
       this.degrade();
       return;
     }
-    if (verdict !== 'ok') this.frozen = verdict === 'probe';
+    if (verdict !== 'ok') {
+      this.frozen = verdict === 'probe';
+      // Полноэкранный холст сам по себе нагружает слабый экран: проверка — без него.
+      this.layers.canvas.style.visibility = this.frozen ? 'hidden' : 'visible';
+    }
 
     const delta = time - this.stepTime;
     if (delta < this.frameInterval) return;
@@ -327,27 +323,6 @@ export class SnowScene {
       this.piles.paint(this.tracker.surfaces);
       this.growSoon();
     }, PILE_TICK_MS);
-  }
-
-  /** Анимации уже нет, а кадры всё равно рвутся — убираем и неподвижный снег. */
-  private checkStatic() {
-    if (this.level !== 'static' || this.staticTimer) return;
-    this.staticTimer = setTimeout(() => {
-      const frames: number[] = [];
-      let elapsed = 0;
-      let last = performance.now();
-      const sample = (time: number) => {
-        const delta = time - last;
-        last = time;
-        if (delta > 0 && delta < 400) {
-          frames.push(delta);
-        }
-        elapsed += delta;
-        if (elapsed < STATIC_CHECK_MS) this.staticRaf = requestAnimationFrame(sample);
-        else if (frames.length === 0 || isSlowWindow(frames)) this.degrade();
-      };
-      this.staticRaf = requestAnimationFrame(sample);
-    }, STATIC_CHECK_DELAY_MS);
   }
 
   // ── Снежинки ──────────────────────────────────────────────────────────

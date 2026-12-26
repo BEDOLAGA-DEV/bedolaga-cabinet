@@ -47,8 +47,8 @@ export function TariffCopyChoiceSheet({
       onClose={onClose}
       title={tariff ? t('subscription.copies.title', { name: tariff.name }) : ''}
     >
-      <p className="mb-4 text-sm text-dark-400">{t('subscription.copies.description')}</p>
-      <div className="space-y-2">
+      <div className="space-y-2 px-6 pb-6 pt-4 sm:px-5 sm:pt-0">
+        <p className="pb-2 text-sm text-dark-400">{t('subscription.copies.description')}</p>
         {copies.map((copy) => (
           <button
             key={copy.id}
