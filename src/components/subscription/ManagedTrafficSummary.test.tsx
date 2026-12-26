@@ -18,7 +18,9 @@ vi.mock('react-i18next', () => ({
         ) ?? key,
   }),
 }));
-vi.mock('@/utils/formatTraffic', () => ({ formatTraffic: (gb: number) => `${gb} GB` }));
+vi.mock('@/utils/formatTraffic', () => ({
+  formatTraffic: (gb: number) => (gb >= 1000 ? `${(gb / 1000).toFixed(1)} TB` : `${gb} GB`),
+}));
 vi.mock('@/utils/uiLocale', () => ({ uiLocale: () => 'en-US' }));
 afterEach(cleanup);
 
@@ -39,7 +41,23 @@ describe('managed traffic balances', () => {
         }}
       />,
     );
-    expect(screen.getAllByText('0 GB')).toHaveLength(2);
+    expect(screen.getAllByText('0 GB')).toHaveLength(1);
+  });
+  it.each([
+    ['there are no packages', 80, 80, '80 GB'],
+    ['rounding hides the package', 1129.2, 1079.2, '1.1 TB'],
+  ])('shows one figure when %s', (_case, total, base, shown) => {
+    render(
+      <ManagedTrafficSummary
+        subscription={{
+          traffic_accounting_mode: 'managed',
+          traffic_remaining_gb: total,
+          base_traffic_remaining_gb: base,
+        }}
+      />,
+    );
+    expect(screen.getAllByText(shown)).toHaveLength(1);
+    expect(screen.queryByText('Из них по тарифу')).toBeNull();
   });
   it('shows total and base separately without adding base twice', () => {
     render(

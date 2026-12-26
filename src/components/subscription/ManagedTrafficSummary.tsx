@@ -21,14 +21,13 @@ export default function ManagedTrafficSummary({ subscription, refreshed, classNa
   const next = latest('next_traffic_refresh_at');
   if (latest('traffic_accounting_mode') !== 'managed') return null;
   const nextDate = next ? new Date(next) : null;
+  const total = isBalance(remaining) ? formatTraffic(remaining) : '—';
+  const planShare = isBalance(base) ? formatTraffic(base) : null;
   const rows = [
-    {
-      key: 'available',
-      value: isBalance(remaining) ? formatTraffic(remaining) : '—',
-      prominent: true,
-    },
-    ...(isBalance(base)
-      ? [{ key: 'baseRemaining', value: formatTraffic(base), prominent: false }]
+    { key: 'available', value: total, prominent: true },
+    // Same figure on screen as the total (no packages, or lost to rounding): the row adds nothing.
+    ...(planShare !== null && planShare !== total
+      ? [{ key: 'baseRemaining', value: planShare, prominent: false }]
       : []),
     ...(nextDate && Number.isFinite(nextDate.getTime())
       ? [
