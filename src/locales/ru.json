@@ -6222,6 +6222,7 @@
           "periodDays": "{{count}} д",
           "noNodeUsage": "За этот период трафика по нодам не было",
           "deviceSince": "с {{date}}",
+          "deviceUpdated": "обновлено {{date}}",
           "sbpShort": "СБП",
           "cancelTitle": "Отменить подписку",
           "cancelButton": "Отменить подписку",

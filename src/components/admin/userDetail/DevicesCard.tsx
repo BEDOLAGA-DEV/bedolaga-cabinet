@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ClientAppBadge } from '@/components/devices/ClientAppBadge';
 import { CheckIcon, DevicesIcon, EditIcon, XIcon } from '@/components/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 import { useDestructiveConfirm } from '@/platform/hooks/useNativeDialog';
@@ -11,7 +12,9 @@ export interface DeviceRow {
   hwid: string;
   platform: string;
   device_model: string;
+  client_app?: string | null;
   created_at: string | null;
+  updated_at?: string | null;
   local_name?: string | null;
 }
 
@@ -55,6 +58,12 @@ export function DevicesCard({
   const confirmDestructive = useDestructiveConfirm();
   const [editing, setEditing] = useState<{ hwid: string; name: string } | null>(null);
   const ns = 'admin.users.detail';
+
+  // Неразрывные пробелы: на узком экране дата переносится целиком вместе с подписью.
+  const dateLabel = (key: 'deviceSince' | 'deviceUpdated', date?: string | null) =>
+    date
+      ? t(`${ns}.subscription.${key}`, { date: formatShortDate(date) }).replace(/ /g, '\u00a0')
+      : null;
 
   const save = async () => {
     if (editing && (await onRename(editing.hwid, editing.name))) setEditing(null);
@@ -116,9 +125,8 @@ export function DevicesCard({
             const subtitle = [
               device.local_name?.trim() ? device.device_model : null,
               device.platform,
-              device.created_at
-                ? t(`${ns}.subscription.deviceSince`, { date: formatShortDate(device.created_at) })
-                : null,
+              dateLabel('deviceSince', device.created_at),
+              dateLabel('deviceUpdated', device.updated_at),
             ].filter(Boolean);
             return (
               <li key={device.hwid} className="flex items-center gap-3 py-2.5" title={device.hwid}>
@@ -146,11 +154,14 @@ export function DevicesCard({
                       className="input py-1.5 text-sm"
                     />
                   ) : (
-                    <div className="truncate text-sm font-medium text-dark-100">
-                      {deviceDisplayName(device)}
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <div className="min-w-0 truncate text-sm font-medium text-dark-100">
+                        {deviceDisplayName(device)}
+                      </div>
+                      <ClientAppBadge app={device.client_app} />
                     </div>
                   )}
-                  <div className="mt-0.5 truncate text-xs text-dark-500">
+                  <div className="mt-0.5 break-words text-xs text-dark-500">
                     {subtitle.join(' · ')}
                   </div>
                 </div>

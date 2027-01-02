@@ -5226,6 +5226,7 @@
           "periodDays": "{{count}} روز",
           "noNodeUsage": "در این بازه ترافیکی روی نودها نبود",
           "deviceSince": "از {{date}}",
+          "deviceUpdated": "به‌روزرسانی {{date}}",
           "sbpShort": "SBP",
           "cancelTitle": "لغو اشتراک",
           "cancelButton": "لغو اشتراک",

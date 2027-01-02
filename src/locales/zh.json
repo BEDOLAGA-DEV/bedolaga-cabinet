@@ -5170,6 +5170,7 @@
           "periodDays": "{{count}}天",
           "noNodeUsage": "该时段没有节点流量",
           "deviceSince": "自 {{date}}",
+          "deviceUpdated": "更新于 {{date}}",
           "sbpShort": "SBP",
           "cancelTitle": "取消订阅",
           "cancelButton": "取消订阅",

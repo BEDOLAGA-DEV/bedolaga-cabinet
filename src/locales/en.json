@@ -6272,6 +6272,7 @@
           "periodDays": "{{count}}d",
           "noNodeUsage": "No node traffic in this period",
           "deviceSince": "since {{date}}",
+          "deviceUpdated": "updated {{date}}",
           "sbpShort": "SBP",
           "cancelTitle": "Cancel subscription",
           "cancelButton": "Cancel subscription",
