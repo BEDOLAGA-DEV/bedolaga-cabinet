@@ -161,7 +161,11 @@ export interface Device {
   hwid: string;
   platform: string;
   device_model: string;
+  /** VPN client read by the bot from the panel's User-Agent, e.g. "Happ 4.12.0". */
+  client_app?: string | null;
   created_at: string | null;
+  /** Last subscription refresh from this device. */
+  updated_at?: string | null;
   /**
    * User-set local alias persisted in the bot DB (`user_device_aliases`).
    * `null` when the user hasn't renamed the device — clients fall back

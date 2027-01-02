@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { subscriptionApi } from '@/api/subscription';
 import { CheckIcon, PencilIcon, PhoneIcon, TrashIcon, XIcon } from '@/components/icons';
+import { ClientAppBadge } from '@/components/devices/ClientAppBadge';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 import { DEVICE_ALIAS_MAX_LENGTH } from '@/constants/devices';
 import { useHaptic } from '@/platform';
@@ -175,8 +176,11 @@ export function DevicesPanel({
                         }}
                       />
                     ) : (
-                      <div className="truncate text-sm font-semibold text-dark-50">
-                        {displayName}
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <div className="min-w-0 truncate text-sm font-semibold text-dark-50">
+                          {displayName}
+                        </div>
+                        <ClientAppBadge app={device.client_app} />
                       </div>
                     )}
                     <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-dark-400">

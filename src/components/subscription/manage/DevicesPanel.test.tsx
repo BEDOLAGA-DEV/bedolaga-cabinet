@@ -20,7 +20,14 @@ vi.mock('@/api/subscription', () => ({
     getDevices: async () => ({
       total: 1,
       device_limit: 2,
-      devices: [{ hwid, platform: 'Android', device_model: 'Masked phone' }],
+      devices: [
+        {
+          hwid,
+          platform: 'Android',
+          device_model: 'Masked phone',
+          client_app: 'Happ 4.12.0',
+        },
+      ],
     }),
   },
 }));
@@ -36,4 +43,12 @@ it('exposes the entire exact HWID as selectable text without hover and without p
   expect(identifier.classList.contains('select-all')).toBe(true);
   expect(identifier.classList.contains('break-all')).toBe(true);
   expect(identifier.children).toHaveLength(0);
+});
+it('shows which client app the device uses', async () => {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <DevicesPanel subscription={{ id: 7 } as Subscription} subscriptionId={7} />
+    </QueryClientProvider>,
+  );
+  expect(await screen.findByText('Happ 4.12.0')).toBeTruthy();
 });
